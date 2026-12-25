@@ -4,13 +4,14 @@
  * optional webhook for Arcanum.
  *
  * Usage:
- *   TELEGRAM_BOT_TOKEN="..." APP_URL="https://tarot-kuzminklk-projects.vercel.app" node scripts/setup-telegram-bot.mjs
+ *   TELEGRAM_BOT_TOKEN="..." APP_URL="https://tarot-beta-seven.vercel.app" node scripts/setup-telegram-bot.mjs
  */
 
 const token = process.env.TELEGRAM_BOT_TOKEN?.trim();
-const appUrl = (
-	process.env.APP_URL?.trim() || 'https://tarot-kuzminklk-projects.vercel.app'
-).replace(/\/+$/, '');
+const appUrl = (process.env.APP_URL?.trim() || 'https://tarot-beta-seven.vercel.app').replace(
+	/\/+$/,
+	'',
+);
 const webhookSecret = process.env.TELEGRAM_WEBHOOK_SECRET?.trim();
 
 if (!token) {

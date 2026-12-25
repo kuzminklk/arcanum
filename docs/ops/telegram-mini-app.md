@@ -14,7 +14,7 @@ Run the included setup script against your deployed Vercel HTTPS URL:
 
 ```bash
 TELEGRAM_BOT_TOKEN="<PASTE_DEDICATED_TOKEN>" \
-APP_URL="https://tarot-kuzminklk-projects.vercel.app" \
+APP_URL="https://tarot-beta-seven.vercel.app" \
 SET_WEBHOOK=1 \
 node scripts/setup-telegram-bot.mjs
 ```
