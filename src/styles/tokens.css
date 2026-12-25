@@ -1,0 +1,96 @@
+:root,
+[data-theme='dark'] {
+	--ink-950: #0b090e;
+	--ink-900: #120f18;
+	--ink-850: #1a1523;
+	--vellum-100: #faf4e8;
+	--vellum-200: #f2e9d8;
+	--vellum-300: #e3d5bc;
+	--gold-400: #e2ba52;
+	--gold-500: #d4a838;
+	--gold-800: #7a5600;
+
+	--bg: var(--ink-950);
+	--bg-raised: var(--ink-900);
+	--bg-surface: var(--ink-850);
+	--bg-alt: var(--vellum-200);
+
+	--fg: #efe6d5;
+	--fg-strong: var(--vellum-100);
+	--fg-dim: #cabda6;
+	--muted: #9c8f7a;
+
+	--accent: var(--gold-500);
+	--accent-bright: var(--gold-400);
+	--accent-ink: var(--ink-950);
+	--accent-text: var(--gold-400);
+
+	--line: rgba(239, 230, 213, 0.16);
+	--line-strong: rgba(239, 230, 213, 0.34);
+	--line-gold: rgba(212, 168, 56, 0.44);
+	--grain-opacity: 0.028;
+}
+
+[data-theme='light'] {
+	--bg: #f4ecdd;
+	--bg-raised: #ebe0cc;
+	--bg-surface: #e3d5bc;
+	--bg-alt: #e3d5bc;
+
+	--fg: #120f16;
+	--fg-strong: #07050a;
+	--fg-dim: #393240;
+	--muted: #62584d;
+
+	--accent: #d4a838;
+	--accent-bright: #c59724;
+	--accent-ink: #120f16;
+	--accent-text: #7a5600;
+
+	--line: rgba(18, 15, 22, 0.16);
+	--line-strong: rgba(18, 15, 22, 0.34);
+	--line-gold: rgba(122, 86, 0, 0.42);
+	--grain-opacity: 0.018;
+}
+
+:root {
+	--font-display: var(--font-prata), 'Times New Roman', Georgia, serif;
+	--font-oracle: var(--font-cormorant), Georgia, serif;
+	--font-sans: var(--font-golos), -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+	--font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, Menlo, monospace;
+
+	--container: 1320px;
+	--container-narrow: 920px;
+	--gutter: clamp(1rem, 3.2vw, 2.75rem);
+	--section-y: clamp(3rem, 6.5vw, 6.25rem);
+	--header-h: 3.75rem;
+
+	--safe-top: max(env(safe-area-inset-top, 0px), var(--tg-safe-top, 0px));
+	--safe-bottom: max(env(safe-area-inset-bottom, 0px), var(--tg-safe-bottom, 0px));
+	--content-safe-top: var(--tg-content-safe-top, 0px);
+
+	--text-xs: 0.75rem;
+	--text-sm: 0.875rem;
+	--text-base: 1rem;
+	--text-lg: 1.125rem;
+	--text-xl: 1.35rem;
+	--text-2xl: clamp(1.55rem, 2.8vw, 2.2rem);
+	--text-3xl: clamp(1.95rem, 4.2vw, 3.25rem);
+	--text-hero: clamp(2.15rem, 5.2vw, 4.1rem);
+
+	--space-1: 0.25rem;
+	--space-2: 0.5rem;
+	--space-3: 0.75rem;
+	--space-4: 1rem;
+	--space-5: 1.25rem;
+	--space-6: 1.5rem;
+	--space-8: 2rem;
+	--space-10: 2.5rem;
+	--space-12: 3rem;
+
+	--radius: 1px;
+	--dur-fast: 180ms;
+	--dur: 380ms;
+	--dur-slow: 680ms;
+	--ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
