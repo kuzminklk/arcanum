@@ -1,0 +1,159 @@
+## About
+
+### Description
+
+«Арканум» (_Arcanum_) is a trilingual (`ru`, `be`, `en`) Tarot Telegram Mini App and AI Stargazer crafted by [Digital Belarus](https://digital-belarus.vercel.app). Seekers step before an engraved nocturnal altar inside Telegram (or any web browser), choose from four ritual spreads, shuffle and draw from all **78 public-domain 1909 Pamela Colman Smith Tarot plates**, reveal upright and reversed cards with native Telegram haptics, and consult **Stargazer Aurelius** (`Аурелий` / `Аўрэлій`) — a hybrid artificial-intelligence oracle with multi-turn follow-up dialogue, astronomical lunar phase awareness, and a local browser-only Grimoire reading journal. Contact: kuzminkdk@gmail.com · +375 29 850-79-80 · @kuzminklk.
+
+The visual language is **Nocturnal Arcana** — a gilded engraved grimoire in two modes, **Night Ink** (`#0b090e` / `#efe6d5`) and **Daylight Vellum** (`#f4ecdd` / `#e3d5bc` / `#120f16`), seasoned with one restrained **alchemical gold** accent (`#d4a838`, paired with burnished ochre `#7a5600` for accessible light-surface typography), Prata and Cormorant Garamond serifs, Golos Text interface copy, JetBrains Mono astronomical read-outs, 1 px hairlines with astrolabe corner ticks, and all 78 first-edition 1909 _Rider–Waite–Smith_ plates processed reproducibly into gilded nocturnal etchings.
+
+### Technologies
+
+Development: Visual Studio Code, Antigravity Agent Team (Lead Architect, Visual Designer, Tarot Lore Researcher, Core Developers)  
+Framework: Next.js 16 (App Router), React 19, TypeScript (strict)  
+Internationalisation: next-intl 4 — Russian (`ru`, default), Belarusian (`be`), English (`en`)  
+Telegram Integration: Official Telegram Mini Apps WebApp SDK (`ready`, `expand`, `safeAreaInset`, `HapticFeedback`, `BackButton`, native share) + Bot API `/api/telegram` webhook  
+AI Oracle Engine: Hybrid stateless `/api/oracle` supporting live Gemini / OpenAI / DeepSeek / OpenRouter keys plus a built-in zero-key Symbolic Arcana Synthesis Engine  
+Styling: hand-written CSS Modules, CSS custom properties, semantic design tokens  
+Graphics: Python 3 + Pillow gilded etching generator over public-domain 1909 Wikimedia Commons scans, custom inline SVG alchemical sigils  
+Formatting and checks: Prettier, ESLint, TypeScript, Vitest, custom i18n parity script  
+Deployment: Vercel (`kuzminklk-projects`)  
+Version control: Git, GitHub
+
+### Documentation
+
+- [AGENTS.md](AGENTS.md) — project guide for artificial-intelligence agents
+- [docs/specs](docs/specs) — feature specifications and acceptance criteria
+- [docs/decisions](docs/decisions) — architecture decision records
+- [docs/design](docs/design) — visual language, typography and 1909 image credits
+- [docs/content](docs/content) — trilingual policy and Belarusian Tarot glossary
+- [docs/ops](docs/ops) — Vercel deployment and Telegram Mini App setup runbooks
+- [docs/qa](docs/qa) — launch and production verification reports
+
+## State
+
+### Path
+
+Built in Antigravity (`Gemini Carbon (High, Orchestrator)`) as a coordinated researcher, designer and developer team aligned with the `/digital-belarus/` sibling conventions.
+
+1. Audited `/digital-belarus/`, `/rubens/`, `/brows/` and `/telegram/retro-game/` conventions, including Telegram Web iframe CSP requirements and `pnpm` supply-chain workspace settings
+2. Verified the complete 78-card December 1909 _Rider–Waite–Smith_ ("Roses & Lilies") public-domain scan set on Wikimedia Commons
+3. Designed the **Nocturnal Arcana** gilded grimoire token system (Night Ink + Daylight Vellum + alchemical gold spice) and generated 78 gilded `.webp` card etchings, card back, Aurelius astrolabe portrait, brand icons and localized Open Graph plates
+4. Authored the complete 78-card trilingual (`ru`, `be`, `en`) Tarot compendium (234 statically generated card detail pages) and synchronized UI message catalogues
+5. Implemented the hybrid `/api/oracle` AI Stargazer (live LLM adapter + deterministic-combinatorial Symbolic Arcana Synthesis Engine with astronomical lunar telemetry, elemental dignities, Yes/No polarity scales and multi-turn follow-up chat)
+6. Built the tactile Telegram Mini App Ritual Altar (cryptographic shuffle, 78-card fan picker, 3D plate flip with haptics, local `localStorage` Grimoire journal, Telegram share and `/api/telegram` Bot webhook)
+7. Verified with `pnpm check` (TypeScript, ESLint, i18n parity, Vitest), published to GitHub (`kuzminklk/tarot`) and deployed production on Vercel
+
+### Pages
+
+| Route                   | Contents                                                                                                                         |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `/{locale}`             | Ritual Altar (4 spreads, tactile 78-card draw & flip, AI Stargazer Aurelius & follow-up chat) + 3-part editorial overview        |
+| `/{locale}/deck`        | 78-Card Arcana Compendium with Major/Suit tabs and instant search                                                                |
+| `/{locale}/deck/[slug]` | 78 statically pre-rendered Arcana pages (`234` localized routes) with upright/reversed meanings, symbolism and Stargazer counsel |
+| `/{locale}/grimoire`    | Client-side `localStorage` reading journal with JSON export and purge controls                                                   |
+| `/{locale}/credits`     | Public attribution for Pamela Colman Smith & A. E. Waite (1909 PD), typography and studio art                                    |
+| `/{locale}/privacy`     | Transparent zero-cookie, zero-analytics, stateless `/api/oracle` privacy policy                                                  |
+| `/api/oracle`           | Stateless POST endpoint for prophecies and follow-up Stargazer dialogue                                                          |
+| `/api/telegram`         | Ready Telegram Bot webhook (`/start`, `/daily`, `/fate`, `/help`) opening the Mini App                                           |
+
+### To-dos
+
+- Create a dedicated `@BotFather` bot username (e.g. `@arcanum_fate_bot`) and run `scripts/setup-telegram-bot.mjs` to bind its Menu Button and `/api/telegram` webhook while keeping `@sun_priest_bot` reserved for `@digital_belarus_sun`
+- Optionally set `GEMINI_API_KEY`, `DEEPSEEK_API_KEY` or `ORACLE_API_KEY` in Vercel project environment variables for server-hosted LLM streaming alongside the built-in Symbolic Engine
+- Add optional shareable PNG reading-card export for Telegram Stories
+
+## Usage
+
+### Requirements
+
+Node.js 24+, pnpm 11+, Python 3.10+ with Pillow (for art regeneration only).
+
+### Install
+
+```bash
+pnpm install
+```
+
+### Run
+
+```bash
+pnpm dev          # http://localhost:3000 → redirects to /ru
+```
+
+### Build
+
+```bash
+pnpm build        # production build, 250+ localized static routes + API endpoints
+pnpm start        # serve the production build
+```
+
+### Check
+
+```bash
+pnpm check        # typecheck + lint + locale parity + unit tests
+pnpm format       # write Prettier formatting
+```
+
+### Regenerate art
+
+```bash
+python3 scripts/generate-tarot-art.py     # 78 gilded 1909 RWS plates + card back + Aurelius seal
+python3 scripts/generate-brand-assets.py  # mark.svg, favicon.ico and app icons
+python3 scripts/generate-og.py            # per-locale Open Graph plates (ru, be, en)
+```
+
+### Connect a dedicated Telegram Bot
+
+```bash
+TELEGRAM_BOT_TOKEN="<your-botfather-token>" \
+APP_URL="https://tarot-kuzminklk-projects.vercel.app" \
+SET_WEBHOOK=1 \
+node scripts/setup-telegram-bot.mjs
+```
+
+### Clone
+
+```bash
+git clone https://github.com/kuzminklk/tarot
+```
+
+## Structure
+
+```text
+messages/               ru.json (source), be.json, en.json — every UI string
+public/
+  cards/                78 gilded 1909 RWS .webp plates + card-back.webp
+  brand/                mark.svg, wizard-aurelius.webp
+  og/                   per-locale Open Graph images (ru.png, be.png, en.png)
+scripts/                i18n parity check, tarot etching pipeline, brand/OG generators, Telegram bot setup
+src/app/
+  [locale]/             locale layout; altar home, deck hub, 78 deck/[slug] routes,
+                        grimoire, credits, privacy and localized 404
+  api/oracle/           stateless hybrid LLM + Symbolic Arcana Synthesis endpoint
+  api/telegram/         Telegram Bot webhook launching the Mini App
+src/components/
+  altar/                interactive RitualAltar (shuffle, fan, 3D flip, Stargazer chat)
+  brand/                inline SVG alchemical marks, astrolabe divider and suit glyphs
+  deck/                 filterable 78-card DeckBrowser
+  grimoire/             localStorage GrimoireJournal
+  layout/               sticky Header, mobile TMA dock, editorial Footer
+  telegram/             Telegram WebApp SDK context, safe-area & theme sync
+src/content/tarot/      78-card manifest, spread definitions and trilingual Arcana lore
+src/i18n/               routing, request config and navigation helpers
+src/lib/                Oracle engine, lunar astronomy, Telegram SDK/HMAC helpers, SEO
+src/styles/             tokens.css, base.css, components.css
+tests/                  Vitest unit & contract tests (deck, oracle, lunar, Telegram auth)
+docs/                   specs, decisions, design, content, ops, qa
+```
+
+## Content & language policy
+
+User-facing content is Russian, Belarusian and English; code, comments and documentation are English. Russian is the primary source catalogue; Belarusian uses literary orthography (`ў`, `і`, `ё`) and traditional Arcana terminology documented in [docs/content/translation-notes.md](docs/content/translation-notes.md).
+
+## Credits
+
+Tarot illustrations adapted from the public-domain December 1909 first edition of the _Rider–Waite–Smith_ tarot deck, illustrated by **Pamela Colman Smith** (1878–1951) under the direction of **Arthur Edward Waite** (1857–1942), published in London by William Rider & Son (`Category:Rider-Waite tarot deck (Roses & Lilies)` on Wikimedia Commons, Public Domain). Gilded nocturnal plate processing, astrolabe emblems and software architecture by [Digital Belarus](https://digital-belarus.vercel.app); full attribution in [docs/design/image-credits.md](docs/design/image-credits.md) and on the public `/credits` page. Typefaces: Prata, Cormorant Garamond, Golos Text and JetBrains Mono (SIL Open Font License).
+
+## License
+
+MIT — see [LICENSE](LICENSE).
