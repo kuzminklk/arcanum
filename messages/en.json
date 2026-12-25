@@ -1,0 +1,256 @@
+{
+	"meta": {
+		"siteName": "Arcanum",
+		"homeTitle": "Arcanum — Tarot & AI Stargazer Aurelius",
+		"homeDescription": "Trilingual Tarot Telegram Mini App and sanctuary: 78 engraved 1909 Pamela Colman Smith plates, four spreads, AI Stargazer Aurelius, and a local Grimoire.",
+		"deckTitle": "Compendium of 78 Arcana",
+		"deckDescription": "Complete reference for all 78 cards of Pamela Colman Smith’s 1909 Tarot in gilded nocturnal etching: upright and reversed meanings, symbolism, and counsel.",
+		"grimoireTitle": "Personal Grimoire",
+		"grimoireDescription": "Your local browser-only journal of saved Tarot spreads and dialogues with Stargazer Aurelius.",
+		"creditsTitle": "Sources & Attribution",
+		"creditsDescription": "Public-domain provenance of the December 1909 Tarot plates, open font licences, and studio-generated astrolabe engravings.",
+		"privacyTitle": "Privacy Policy",
+		"privacyDescription": "Zero cookies, zero analytics, and zero server storage of readings: transparent AI Stargazer processing and local-only Grimoire persistence.",
+		"notFoundTitle": "Arcana Not Found",
+		"ogAlt": "Arcanum — Tarot & AI Stargazer Aurelius · 78 Engraved Arcana"
+	},
+	"nav": {
+		"skipToContent": "Skip to altar",
+		"altar": "Altar",
+		"deck": "78 Codex",
+		"grimoire": "Grimoire",
+		"credits": "Credits",
+		"privacy": "Privacy",
+		"themeDark": "Night",
+		"themeLight": "Vellum",
+		"switchToLight": "Switch to daylight vellum theme",
+		"switchToDark": "Switch to night ink theme",
+		"menuOpen": "Open menu",
+		"menuClose": "Close menu",
+		"telegramBadge": "Telegram"
+	},
+	"altar": {
+		"eyebrow": "Arcanum · Nocturnal Observatory",
+		"title": "Mirror of Fate & Stargazer Aurelius",
+		"subtitle": "Choose a spread, whisper your inquiry, and draw from 78 engraved 1909 Tarot plates. AI Stargazer Aurelius weaves symbols, elemental dignities, and the lunar phase into a clear reading.",
+		"telegramGreeting": "The stars welcome you before the altar, {name}.",
+		"lunarPrefix": "Moon",
+		"spreadLabel": "Choose a ritual spread",
+		"questionLabel": "Your inquiry to the Arcana (optional)",
+		"questionPlaceholder": "What question do you bring before the mirror of fate?",
+		"sampleQuestionsLabel": "Sample inquiries",
+		"clearQuestion": "Clear",
+		"beginShuffleBtn": "Shuffle the 78 Plates",
+		"shufflingStatus": "Shuffling and cutting the engraved deck…",
+		"deckReadyPrompt": "Draw plates from the ribbon: {picked} of {total}",
+		"autoPickBtn": "Let Fate Draw",
+		"resetBtn": "New Ritual",
+		"tapCardToReveal": "Reveal",
+		"revealAllBtn": "Reveal All Plates",
+		"uprightTag": "Upright",
+		"reversedTag": "Reversed",
+		"consultWizardBtn": "Consult Stargazer Aurelius",
+		"consultingStatus": "Aurelius weighs elemental dignities and engraved correspondences…",
+		"wizardName": "Aurelius",
+		"wizardTitle": "AI Stargazer · Keeper of the 78 Plates",
+		"engineLiveTag": "Live LLM Oracle",
+		"engineSymbolicTag": "Symbolic Synthesis",
+		"readingHeading": "Reading of the Spread",
+		"positionsHeading": "Voices of the Positions",
+		"synthesisHeading": "Alchemical Synthesis",
+		"counselHeading": "Stargazer’s Counsel",
+		"verdictHeading": "Scales of the Oracle",
+		"verdictYes": "Yes · The Path Opens",
+		"verdictNo": "No · Not Under Current Terms",
+		"verdictConditional": "Conditional · Requires a Key",
+		"elementalHeading": "Elemental Balance",
+		"saveGrimoireBtn": "Save to Grimoire",
+		"savedGrimoireTag": "Saved in Grimoire",
+		"shareTelegramBtn": "Share on Telegram",
+		"copyReadingBtn": "Copy",
+		"copiedTag": "Copied",
+		"shareTextIntro": "✦ Arcanum · Reading by Stargazer Aurelius",
+		"followUpHeading": "Ask Stargazer Aurelius Further",
+		"followUpPlaceholder": "Ask about a specific card, timing, or hidden shadow…",
+		"followUpSendBtn": "Ask",
+		"followUpThinking": "Aurelius studies the plates…",
+		"followUpSuggestions": [
+			"What is the chief warning hidden in this spread?",
+			"Which practical step should I take first?",
+			"What do these plates suggest about timing and pace?",
+			"Illuminate the final card of this spread more deeply."
+		],
+		"settingsBtn": "AI Key",
+		"settingsTitle": "Personal LLM API Key (Optional)",
+		"settingsHint": "Aurelius’s Symbolic Arcana Engine works out of the box with zero keys. To use live Gemini (AIza…), OpenAI, or OpenRouter (sk-…) generation, your key stays strictly in this device’s localStorage.",
+		"apiKeyPlaceholder": "AIza... or sk-...",
+		"apiKeySaveBtn": "Save Key",
+		"apiKeyClearBtn": "Clear",
+		"apiKeySavedTag": "Personal key active"
+	},
+	"home": {
+		"ritualsNumber": "01",
+		"ritualsTitle": "Four Rituals Before the Mirror",
+		"ritualsIntro": "Each spread matches a distinct scale of inquiry — from a single dawn compass to a five-plate examination of a major crossroads.",
+		"featuredNumber": "02",
+		"featuredTitle": "The Engraved 1909 Deck",
+		"featuredIntro": "All 78 plates of Pamela Colman Smith and Arthur Edward Waite’s first London edition are rendered in gilded nocturnal etching with full trilingual commentary.",
+		"featuredCta": "Explore All 78 Arcana",
+		"featuredSlugs": [
+			"00-the-fool",
+			"01-the-magician",
+			"02-the-high-priestess",
+			"10-wheel-of-fortune",
+			"17-the-star",
+			"19-the-sun"
+		],
+		"oracleNumber": "03",
+		"oracleTitle": "How Stargazer Aurelius Reads",
+		"oracleLead": "Tarot here is not fatalistic certainty, but an exacting mirror of archetypes clarifying the geometry of your own choice.",
+		"oracleBody": "Arcanum’s hybrid oracle unites astronomical lunar telemetry, Hermetic elemental dignities (Fire, Water, Air, Earth, and Aether), Major Arcana weight, and live language synthesis — without storing a single question on a server.",
+		"oraclePillars": [
+			{
+				"title": "Cryptographic Deck Shuffle",
+				"body": "All 78-card permutations and reversal draws use the browser’s Web Crypto API directly on your device."
+			},
+			{
+				"title": "Hybrid LLM & Elemental Synthesis",
+				"body": "Pairs live LLM providers with a built-in deterministic-combinatorial Symbolic Engine and multi-turn Q&A."
+			},
+			{
+				"title": "Grimoire-Grade Privacy",
+				"body": "No accounts, cookies, or trackers: saved readings reside solely in your browser or Telegram WebView localStorage."
+			}
+		],
+		"disclaimer": "Readings are crafted for cultural entertainment, symbolic reflection, and personal contemplation, never as medical, legal, or financial advice."
+	},
+	"deckPage": {
+		"eyebrow": "Complete Compendium · 78 Etchings",
+		"title": "Codex of the Seventy-Eight Arcana",
+		"intro": "Study the iconography, astrological attributions, and upright and reversed facets of every Major and Minor Arcana plate.",
+		"searchPlaceholder": "Search by card name, numeral, or keyword…",
+		"filterAll": "All (78)",
+		"filterMajor": "Major (22)",
+		"filterWands": "Wands (14)",
+		"filterCups": "Cups (14)",
+		"filterSwords": "Swords (14)",
+		"filterPentacles": "Pentacles (14)",
+		"countLabel": "Plates shown: {count}",
+		"cardLinkLabel": "Read plate",
+		"noResults": "No engraved plate matched your query. Try clearing the search or switching suit tabs."
+	},
+	"cardPage": {
+		"backToDeck": "Back to 78 Arcana Codex",
+		"majorArcana": "Major Arcana",
+		"minorArcana": "Minor Arcana",
+		"suitLabel": "Order / Suit",
+		"elementLabel": "Element",
+		"astrologyLabel": "Astrology",
+		"polarityLabel": "Yes / No Scales",
+		"polarityYes": "Yes · Favourable",
+		"polarityNo": "No · Caution",
+		"polarityConditional": "Conditional · Key Required",
+		"keywordsTitle": "Key Facets",
+		"uprightTitle": "Upright Position",
+		"reversedTitle": "Reversed Position",
+		"counselTitle": "Counsel of Stargazer Aurelius",
+		"symbolismTitle": "1909 Plate Iconography",
+		"askWithCardCta": "Draw With This Arcana at the Altar",
+		"prevLabel": "Previous",
+		"nextLabel": "Next"
+	},
+	"grimoirePage": {
+		"eyebrow": "Local Archive · Device Only",
+		"title": "Personal Grimoire of Readings",
+		"intro": "Your saved prophecies and follow-up dialogues with Aurelius rest here. Entries never leave your browser; export them as JSON or clear the ledger anytime.",
+		"emptyTitle": "Your Grimoire Pages Are Still Blank",
+		"emptyBody": "Complete a spread at the Altar and tap “Save to Grimoire” to record the drawn plates and the Stargazer’s counsel.",
+		"emptyCta": "Enter the Altar",
+		"countLabel": "Saved readings: {count}",
+		"exportBtn": "Export JSON",
+		"clearAllBtn": "Clear Grimoire",
+		"clearConfirmBtn": "Confirm Clear",
+		"cancelBtn": "Cancel",
+		"deleteBtn": "Delete",
+		"noQuestionLabel": "Silent inquiry before the mirror",
+		"spreadTag": "Spread",
+		"followUpsCount": "Follow-up exchanges recorded: {count}"
+	},
+	"creditsPage": {
+		"eyebrow": "Provenance & Licences",
+		"title": "Image & Typography Credits",
+		"intro": "Arcanum is built exclusively upon verified public-domain historical artworks, open-source fonts, and studio-generated geometric engravings.",
+		"sections": [
+			{
+				"number": "01",
+				"title": "Rider–Waite–Smith Tarot Deck (December 1909, Public Domain)",
+				"body": "All 78 card illustrations were drawn by Pamela Colman Smith (1878–1951) under the direction of Arthur Edward Waite (1857–1942) and first published in London by William Rider & Son in December 1909 (“Roses & Lilies” edition). Archival scans are sourced from Wikimedia Commons (Category:Rider-Waite tarot deck (Roses & Lilies)) in the Public Domain (PD-1909 / PD-old-70)."
+			},
+			{
+				"number": "02",
+				"title": "Studio Gilded Nocturnal Etching & Astrolabe Plates",
+				"body": "A reproducible Python + Pillow pipeline (scripts/generate-tarot-art.py) transforms the 1909 scans through a four-stop Nocturnal Arcana duotone/tritone LUT (obsidian, umber, burnished bronze-gold, vellum). The symmetrical astrolabe card back, Aurelius’s celestial seal, inline SVG suit glyphs, and Open Graph plates are studio-generated and licensed under MIT."
+			},
+			{
+				"number": "03",
+				"title": "Typography (SIL Open Font License 1.1)",
+				"body": "Display serif Prata (Cyreal), oracle voice Cormorant Garamond (Christian Thalmann), UI grotesque Golos Text (ParaType), and monospace telemetry JetBrains Mono are self-hosted at build time with zero external CDN requests."
+			},
+			{
+				"number": "04",
+				"title": "Engineering — Digital Belarus",
+				"body": "Application architecture, hybrid Symbolic Arcana Engine, and trilingual 78-card compendium crafted by Digital Belarus (Daniel Kuzmin, Minsk)."
+			}
+		],
+		"backHome": "Return to Altar"
+	},
+	"privacyPage": {
+		"eyebrow": "Data Policy",
+		"title": "Privacy & AI Transparency",
+		"updated": "Updated 25 December 2026",
+		"intro": "Arcanum is engineered around zero personal data collection: there is no user database, no advertising pixel, no analytics tracker, and no cookie.",
+		"sections": [
+			{
+				"number": "01",
+				"title": "Zero Cookies & Zero Third-Party Analytics",
+				"body": "Your active language (ru, be, en) lives strictly in the page URL. Neither the web site nor the Telegram Mini App sets tracking cookies or loads external analytics scripts."
+			},
+			{
+				"number": "02",
+				"title": "Device-Only Browser Storage (localStorage)",
+				"body": "Your visual theme preference (arcanum-theme), saved Grimoire readings (arcanum-grimoire-v1), and optional personal LLM API key (arcanum-oracle-key-v1) reside strictly inside your browser or Telegram WebView localStorage and may be cleared at any moment."
+			},
+			{
+				"number": "03",
+				"title": "Stateless AI Stargazer Processing",
+				"body": "When consulting Aurelius, POST /api/oracle processes your drawn cards and inquiry ephemerally in memory without database writes or prompt logging. When a server or personal LLM provider (Gemini, OpenAI, DeepSeek, OpenRouter) is active, the spread context is sent over HTTPS solely to generate that single response."
+			},
+			{
+				"number": "04",
+				"title": "Telegram Mini App Client Context",
+				"body": "When opened inside Telegram, the official telegram-web-app.js client bridge adapts safe-area insets, haptic feedback, and your display first_name in the greeting banner. Your Telegram account identifier is never persisted."
+			},
+			{
+				"number": "05",
+				"title": "Developer Contact",
+				"body": "Questions regarding the application or source code: Daniel Kuzmin (Digital Belarus), e-mail kuzminkdk@gmail.com, phone +375 29 850-79-80, Telegram @kuzminklk."
+			}
+		],
+		"backHome": "Return to Altar"
+	},
+	"notFound": {
+		"code": "Error 404 · Uninscribed Plate",
+		"title": "This Page Rests Beyond the Veil",
+		"body": "The requested route or Arcana slug does not exist in the observatory codex. Return to the main altar to begin a fresh reading.",
+		"cta": "Return to Altar"
+	},
+	"footer": {
+		"tagline": "Trilingual Tarot sanctuary and AI Stargazer Aurelius for Telegram and the web.",
+		"attribution": "Card artwork: Pamela Colman Smith & A. E. Waite, December 1909 (Public Domain, Wikimedia Commons). Gilded nocturnal etching & code: Digital Belarus.",
+		"creditsLink": "Sources & Licences",
+		"privacyLink": "Privacy",
+		"studioLabel": "Digital Belarus",
+		"channelLabel": "Telegram Channel",
+		"locationLabel": "Minsk · Belarus"
+	}
+}
