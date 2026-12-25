@@ -1,0 +1,564 @@
+.altarSection {
+	padding-block: var(--space-6) var(--space-12);
+	border-bottom: 1px solid var(--line);
+}
+
+.heroHeader {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-3);
+	margin-bottom: var(--space-6);
+}
+
+.topBar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--space-3);
+}
+
+.title {
+	font-size: var(--text-hero);
+	letter-spacing: 0.02em;
+	max-width: 18ch;
+}
+
+.subtitle {
+	font-size: var(--text-lg);
+	color: var(--fg-dim);
+	max-width: 58ch;
+}
+
+.greetingBanner {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--space-2);
+	padding: 0.4rem 0.75rem;
+	border: 1px solid var(--line-gold);
+	background-color: var(--bg-raised);
+	font-family: var(--font-oracle);
+	font-style: italic;
+	font-size: 1.05rem;
+	color: var(--accent-text);
+	align-self: flex-start;
+}
+
+.settingsPanel {
+	margin-bottom: var(--space-5);
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-3);
+}
+
+.settingsRow {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--space-2);
+}
+
+.settingsInput {
+	flex: 1 1 240px;
+}
+
+.spreadGrid {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: var(--space-3);
+	margin-bottom: var(--space-6);
+}
+
+@media (max-width: 980px) {
+	.spreadGrid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+@media (max-width: 520px) {
+	.spreadGrid {
+		grid-template-columns: 1fr;
+	}
+}
+
+.spreadCard {
+	text-align: left;
+	padding: var(--space-4);
+	background-color: var(--bg-raised);
+	border: 1px solid var(--line);
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-2);
+	transition:
+		border-color var(--dur-fast) var(--ease-out),
+		background-color var(--dur-fast) var(--ease-out);
+}
+
+.spreadCard:hover {
+	border-color: var(--line-strong);
+}
+
+.spreadCardActive {
+	border-color: var(--accent);
+	background-color: var(--bg-surface);
+}
+
+.spreadMeta {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	font-family: var(--font-mono);
+	font-size: var(--text-xs);
+	letter-spacing: 0.1em;
+	color: var(--accent-text);
+}
+
+.spreadTitle {
+	font-family: var(--font-display);
+	font-size: 1.1rem;
+	color: var(--fg-strong);
+}
+
+.spreadDesc {
+	font-size: var(--text-sm);
+	color: var(--fg-dim);
+	line-height: 1.48;
+}
+
+.questionBox {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-3);
+	margin-bottom: var(--space-6);
+}
+
+.labelRow {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--space-2);
+}
+
+.chipsRow {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--space-2);
+}
+
+.chipBtn {
+	padding: 0.35rem 0.7rem;
+	border: 1px solid var(--line);
+	background-color: var(--bg-raised);
+	font-size: var(--text-xs);
+	color: var(--fg-dim);
+	text-align: left;
+	transition:
+		border-color var(--dur-fast) var(--ease-out),
+		color var(--dur-fast) var(--ease-out);
+}
+
+.chipBtn:hover {
+	border-color: var(--accent);
+	color: var(--fg-strong);
+}
+
+.actionRow {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--space-3);
+}
+
+.fanChamber {
+	margin-top: var(--space-5);
+	padding: var(--space-5);
+	border: 1px solid var(--line-gold);
+	background-color: var(--bg-raised);
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-4);
+}
+
+.fanHeader {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--space-3);
+}
+
+.fanRibbon {
+	display: flex;
+	gap: 0.45rem;
+	overflow-x: auto;
+	padding-block: var(--space-3);
+	scrollbar-width: thin;
+}
+
+.fanBackBtn {
+	flex: 0 0 66px;
+	height: 112px;
+	position: relative;
+	border: 1px solid var(--line-gold);
+	background-color: #0b090e;
+	background-image: url('/cards/card-back.webp');
+	background-size: cover;
+	background-position: center;
+	transition:
+		transform var(--dur-fast) var(--ease-out),
+		border-color var(--dur-fast) var(--ease-out);
+}
+
+.fanBackBtn:hover:not(:disabled) {
+	transform: translateY(-8px);
+	border-color: var(--accent-bright);
+}
+
+.fanBackBtnPicked {
+	opacity: 0.16;
+	transform: scale(0.92);
+	pointer-events: none;
+}
+
+.fanIndex {
+	position: absolute;
+	bottom: 4px;
+	right: 5px;
+	padding: 1px 4px;
+	background: rgba(11, 9, 14, 0.84);
+	color: #e2ba52;
+	font-family: var(--font-mono);
+	font-size: 0.6rem;
+}
+
+.shufflingDeck {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: var(--space-4);
+	padding-block: var(--space-8);
+}
+
+.shuffleCardAnim {
+	width: 84px;
+	height: 142px;
+	border: 1px solid var(--accent);
+	background-image: url('/cards/card-back.webp');
+	background-size: cover;
+	animation: riffle 540ms var(--ease-out) infinite alternate;
+}
+
+.shuffleCardAnim:nth-child(2) {
+	animation-delay: 140ms;
+}
+
+.shuffleCardAnim:nth-child(3) {
+	animation-delay: 280ms;
+}
+
+@keyframes riffle {
+	from {
+		transform: translateY(-6px) rotate(-3deg);
+	}
+	to {
+		transform: translateY(6px) rotate(3deg);
+	}
+}
+
+.slotsGrid {
+	margin-top: var(--space-6);
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(205px, 1fr));
+	gap: var(--space-5);
+}
+
+.slotColumn {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: var(--space-3);
+}
+
+.slotPositionHeader {
+	text-align: center;
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+
+.slotNumber {
+	font-family: var(--font-mono);
+	font-size: 0.7rem;
+	letter-spacing: 0.12em;
+	color: var(--accent-text);
+	text-transform: uppercase;
+}
+
+.slotTitle {
+	font-family: var(--font-display);
+	font-size: 1rem;
+	color: var(--fg-strong);
+}
+
+.cardStage {
+	width: 196px;
+	height: 336px;
+	perspective: 1100px;
+}
+
+.emptySlot {
+	width: 100%;
+	height: 100%;
+	border: 1px dashed var(--line-strong);
+	background-color: var(--bg-raised);
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: var(--space-2);
+	padding: var(--space-3);
+	text-align: center;
+	color: var(--muted);
+	font-size: var(--text-xs);
+}
+
+.flipButton {
+	width: 100%;
+	height: 100%;
+	padding: 0;
+	position: relative;
+	transform-style: preserve-3d;
+	transition: transform var(--dur-slow) var(--ease-out);
+}
+
+.flipButtonRevealed {
+	transform: rotateY(180deg);
+}
+
+.cardFace {
+	position: absolute;
+	inset: 0;
+	backface-visibility: hidden;
+	border: 1px solid var(--line-gold);
+	overflow: hidden;
+	background-color: #0b090e;
+}
+
+.cardFaceBack {
+	background-image: url('/cards/card-back.webp');
+	background-size: cover;
+	background-position: center;
+	display: flex;
+	align-items: flex-end;
+	justify-content: center;
+	padding-bottom: var(--space-3);
+}
+
+.tapHint {
+	padding: 0.25rem 0.55rem;
+	background: rgba(11, 9, 14, 0.88);
+	border: 1px solid #d4a838;
+	color: #f2e9d8;
+	font-family: var(--font-mono);
+	font-size: 0.65rem;
+	letter-spacing: 0.09em;
+	text-transform: uppercase;
+}
+
+.cardFaceFront {
+	transform: rotateY(180deg);
+}
+
+.cardArt {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.cardArtReversed {
+	transform: rotate(180deg);
+}
+
+.cardCaption {
+	text-align: center;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: var(--space-1);
+	max-width: 220px;
+}
+
+.cardNameLink {
+	font-family: var(--font-display);
+	font-size: 1.02rem;
+	color: var(--fg-strong);
+	border-bottom: 1px solid var(--line);
+}
+
+.cardNameLink:hover {
+	border-bottom-color: var(--accent);
+	color: var(--accent-text);
+}
+
+.cardEpithet {
+	font-family: var(--font-oracle);
+	font-style: italic;
+	font-size: 0.95rem;
+	color: var(--fg-dim);
+}
+
+.keywordsRow {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 4px;
+	margin-top: 2px;
+}
+
+.prophecyChamber {
+	margin-top: var(--space-8);
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-6);
+}
+
+.wizardMasthead {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--space-4);
+	padding-bottom: var(--space-4);
+	border-bottom: 1px solid var(--line);
+}
+
+.wizardIdentity {
+	display: flex;
+	align-items: center;
+	gap: var(--space-4);
+}
+
+.wizardAvatar {
+	width: 68px;
+	height: 68px;
+	border: 1px solid var(--accent);
+	object-fit: cover;
+	flex-shrink: 0;
+}
+
+.wizardBadges {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--space-2);
+}
+
+.verdictPlate {
+	padding: var(--space-4) var(--space-5);
+	border: 1px solid var(--accent);
+	background-color: var(--bg);
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-2);
+}
+
+.verdictValue {
+	font-family: var(--font-display);
+	font-size: var(--text-2xl);
+	color: var(--accent-text);
+	text-transform: uppercase;
+	letter-spacing: 0.08em;
+}
+
+.positionsList {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-4);
+}
+
+.positionItem {
+	padding: var(--space-4);
+	border: 1px solid var(--line);
+	background-color: var(--bg);
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-2);
+}
+
+.positionTop {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: var(--space-2);
+	border-bottom: 1px solid var(--line);
+	padding-bottom: var(--space-2);
+}
+
+.elementalMeter {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--space-2);
+	margin-top: var(--space-2);
+}
+
+.counselSeal {
+	padding: var(--space-5);
+	border: 1px solid var(--line-gold);
+}
+
+.followUpBox {
+	border-top: 1px solid var(--line);
+	padding-top: var(--space-5);
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-4);
+}
+
+.chatThread {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-3);
+}
+
+.chatBubbleUser {
+	align-self: flex-end;
+	max-width: 82%;
+	padding: var(--space-3) var(--space-4);
+	border: 1px solid var(--line-strong);
+	background-color: var(--bg);
+	font-size: var(--text-sm);
+}
+
+.chatBubbleWizard {
+	align-self: flex-start;
+	max-width: 90%;
+	padding: var(--space-4);
+	border: 1px solid var(--line-gold);
+	background-color: var(--bg);
+	font-family: var(--font-oracle);
+	font-size: 1.15rem;
+	line-height: 1.58;
+}
+
+.followUpForm {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--space-2);
+}
+
+.followUpInput {
+	flex: 1 1 240px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.flipButton {
+		transform: none !important;
+	}
+
+	.flipButtonRevealed .cardFaceBack {
+		display: none;
+	}
+
+	.cardFaceFront {
+		transform: none;
+	}
+}

@@ -1,0 +1,81 @@
+.layout {
+	display: grid;
+	grid-template-columns: minmax(240px, 340px) minmax(0, 1fr);
+	gap: var(--space-8);
+	align-items: start;
+}
+
+@media (max-width: 820px) {
+	.layout {
+		grid-template-columns: 1fr;
+	}
+}
+
+.plateCol {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-4);
+}
+
+.plateBox {
+	border: 1px solid var(--line-gold);
+	background-color: #0b090e;
+	max-width: 340px;
+}
+
+.plateImg {
+	width: 100%;
+	height: auto;
+	aspect-ratio: 360 / 620;
+	object-fit: cover;
+}
+
+.specsList {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: var(--space-3);
+	padding: var(--space-4);
+	border: 1px solid var(--line);
+	background-color: var(--bg-raised);
+}
+
+.specItem {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+
+.contentCol {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-6);
+}
+
+.keywords {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--space-2);
+}
+
+.meaningsGrid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: var(--space-4);
+}
+
+@media (max-width: 680px) {
+	.meaningsGrid {
+		grid-template-columns: 1fr;
+	}
+}
+
+.pager {
+	margin-top: var(--space-8);
+	padding-top: var(--space-5);
+	border-top: 1px solid var(--line);
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--space-3);
+}
