@@ -1,0 +1,9 @@
+node_modules
+.next
+pnpm-lock.yaml
+public/cards
+public/og
+public/brand
+.cache
+__pycache__
+*.pyc

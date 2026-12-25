@@ -1,0 +1,32 @@
+# dependencies
+node_modules/
+.pnpm-store/
+
+# next.js
+.next/
+.next-*/
+out/
+*.tsbuildinfo
+
+# testing
+coverage/
+playwright-report/
+test-results/
+
+# environment
+.env
+.env.local
+.env.*.local
+
+# python
+__pycache__/
+*.py[cod]
+
+# misc
+.DS_Store
+*.pem
+*.log
+.vercel
+
+# local asset-generation caches
+.cache/
