@@ -1,30 +1,42 @@
-# Telegram Mini App & BotFather runbook
+# Telegram Mini App & Dual-Bot runbook
 
-Operational guide for connecting **Arcanum** to a dedicated Telegram Bot without touching `@sun_priest_bot` («Жрец Солнца», reserved for `@digital_belarus_sun`).
+Operational guide for configuring **Arcanum's** two dedicated Telegram bots without touching `@sun_priest_bot` («Жрец Солнца», reserved for `@digital_belarus_sun`).
 
-## 1. Create a dedicated Tarot Bot in `@BotFather`
+## 1. Bot roster
 
-1. Open [@BotFather](https://t.me/BotFather) in Telegram and send `/newbot`.
-2. Choose a display name (e.g. `Арканум · Зеркало Судьбы`) and username (e.g. `arcanum_tarot_bot`).
-3. Copy the issued Bot HTTP API token and store it **outside** the repository (e.g. `~/.config/digital-belarus/arcanum-bot.env` with `chmod 600`). Never commit it.
+| Role                      | Handle                  | Env Variable on Vercel        | Webhook Endpoint         |
+| ------------------------- | ----------------------- | ----------------------------- | ------------------------ |
+| **Mini App Altar Bot**    | `@arcanum_fate_bot`     | `ARCANUM_TELEGRAM_BOT_TOKEN`  | `/api/telegram/arcanum`  |
+| **Stargazer Chat Wizard** | `@arcanum_aurelium_bot` | `AURELIUM_TELEGRAM_BOT_TOKEN` | `/api/telegram/aurelium` |
 
-## 2. Configure commands, Menu Button and Webhook in one command
+Store raw BotFather HTTP API tokens strictly in Vercel Environment Variables (or local `~/.config/digital-belarus/`, `chmod 600`) — never inside the repository.
 
-Run the included setup script against your deployed Vercel HTTPS URL:
+## 2. One-step live synchronization on Vercel
+
+Once `ARCANUM_TELEGRAM_BOT_TOKEN` and `AURELIUM_TELEGRAM_BOT_TOKEN` are configured in Vercel production:
 
 ```bash
-TELEGRAM_BOT_TOKEN="<PASTE_DEDICATED_TOKEN>" \
+# Check health & configuration flags (never exposes secrets)
+curl -sS "https://arcanum-fate.vercel.app/api/telegram"
+
+# Sync localized commands, descriptions, menu buttons, bot profile photos, and HMAC webhooks
+curl -sS "https://arcanum-fate.vercel.app/api/telegram?sync=1&bot_photos=1"
+```
+
+You can also run the standalone CLI helper locally:
+
+```bash
+ARCANUM_TELEGRAM_BOT_TOKEN="<ARCANUM_TOKEN>" \
+AURELIUM_TELEGRAM_BOT_TOKEN="<AURELIUM_TOKEN>" \
 APP_URL="https://arcanum-fate.vercel.app" \
 SET_WEBHOOK=1 \
 node scripts/setup-telegram-bot.mjs
 ```
 
-This configures:
+## 3. Group chat requirements for `@arcanum_aurelium_bot`
 
-- Localized `/start`, `/daily`, `/fate` and `/help` commands across `ru`, `be` and default `en`.
-- The persistent **Menu Button** (`✦ Arcanum`) opening the Mini App directly inside Telegram.
-- Optional `/api/telegram` webhook (ensure `TELEGRAM_BOT_TOKEN` is also added to Vercel Environment Variables if `SET_WEBHOOK=1` is used).
+To converse freely in «Чат Арканума» (`-1005908823714`), `@arcanum_aurelium_bot` must either be promoted to **Administrator** in the discussion supergroup (already configured) or have **Group Privacy disabled** (`/setprivacy` → `Disable` in `@BotFather`) so Telegram delivers non-command messages to `/api/telegram/aurelium`.
 
-## 3. Direct Mini App link (optional)
+## 4. Direct Mini App link (optional)
 
-In `@BotFather`, send `/newapp`, pick your new Tarot bot, provide `public/og/ru.png` (or a `640×360` banner) and set the Web App URL to `https://<production-domain>/ru`. Users can then launch the Mini App directly via `https://t.me/<bot_username>/<app_short_name>?startapp=triad`.
+In `@BotFather`, send `/newapp`, pick `@arcanum_fate_bot`, provide `public/og/ru.png` (or a `640×360` banner) and set the Web App URL to `https://arcanum-fate.vercel.app/ru`. Users can then launch the Mini App directly via `https://t.me/arcanum_fate_bot/<app_short_name>?startapp=triad`.

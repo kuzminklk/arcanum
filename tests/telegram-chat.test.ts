@@ -1,5 +1,8 @@
 import {describe, expect, it} from 'vitest';
+import {SITE} from '@/lib/site';
 import {
+	TG_AUTOMATIC_FORWARD_USER_ID,
+	TG_GROUP_ANONYMOUS_BOT_ID,
 	deriveWebhookSecret,
 	detectChatLocale,
 	drawQuickChatCard,
@@ -9,13 +12,13 @@ import {
 	verifyWebhookSecret,
 } from '@/lib/telegram-chat';
 
-describe('Telegram conversational Stargazer Aurelius logic', () => {
+describe('Telegram conversational Stargazer Aurelius (@arcanum_aurelium_bot) logic', () => {
 	const baseCtx = {
-		botUsername: 'arcanum_fate_bot',
-		botId: 9044476017,
+		botUsername: 'arcanum_aurelium_bot',
+		botId: 9103043568,
 	};
 
-	it('replies to all human messages in private chat and ignores bots/automatic forwards', () => {
+	it('replies to all human messages in private chat and ignores bots and automatic forwards', () => {
 		expect(
 			shouldBotRespondInChat({
 				...baseCtx,
@@ -27,8 +30,10 @@ describe('Telegram conversational Stargazer Aurelius logic', () => {
 		expect(
 			shouldBotRespondInChat({
 				...baseCtx,
+				chatId: SITE.telegramGroupId,
 				chatType: 'supergroup',
 				text: 'Канал опубликовал запись',
+				fromId: TG_AUTOMATIC_FORWARD_USER_ID,
 				isAutomaticForward: true,
 			}),
 		).toBe(false);
@@ -36,21 +41,105 @@ describe('Telegram conversational Stargazer Aurelius logic', () => {
 		expect(
 			shouldBotRespondInChat({
 				...baseCtx,
+				chatId: SITE.telegramGroupId,
 				chatType: 'supergroup',
-				text: 'Я другой бот',
+				text: '✦ Святилище Арканум',
+				fromId: SITE.telegramBotId,
 				fromIsBot: true,
 			}),
 		).toBe(false);
 	});
 
-	it('engages in group chat on mentions, replies to Aurelius, channel post comments, and Tarot/project questions without interrupting human-to-human replies', () => {
+	it('replies to anonymous group administrators (@GroupAnonymousBot) for both commands and chat messages', () => {
+		expect(
+			shouldBotRespondInChat({
+				...baseCtx,
+				chatId: SITE.telegramGroupId,
+				chatType: 'supergroup',
+				text: '/card',
+				fromId: TG_GROUP_ANONYMOUS_BOT_ID,
+				fromIsBot: true,
+				senderChatId: SITE.telegramGroupId,
+			}),
+		).toBe(true);
+
+		expect(
+			shouldBotRespondInChat({
+				...baseCtx,
+				chatId: SITE.telegramGroupId,
+				chatType: 'supergroup',
+				text: 'Привет! Что сегодня говорят звёзды и карты',
+				fromId: TG_GROUP_ANONYMOUS_BOT_ID,
+				fromIsBot: true,
+				senderChatId: SITE.telegramGroupId,
+			}),
+		).toBe(true);
+	});
+
+	it('partitions group slash commands cleanly between @arcanum_fate_bot and @arcanum_aurelium_bot', () => {
+		// Bare conversational & quick-draw commands belong to Aurelius
+		for (const cmd of ['/card', '/daily', '/fate', '/topic', '/about', '/start', '/help']) {
+			expect(
+				shouldBotRespondInChat({
+					...baseCtx,
+					chatId: SITE.telegramGroupId,
+					chatType: 'supergroup',
+					text: cmd,
+				}),
+			).toBe(true);
+		}
+
+		// Bare Mini-App navigation commands are yielded to @arcanum_fate_bot in shared groups
+		for (const cmd of ['/altar', '/deck', '/grimoire', '/crossroads']) {
+			expect(
+				shouldBotRespondInChat({
+					...baseCtx,
+					chatId: SITE.telegramGroupId,
+					chatType: 'supergroup',
+					text: cmd,
+				}),
+			).toBe(false);
+		}
+
+		// Explicit @username suffix overrides bare command routing
+		expect(
+			shouldBotRespondInChat({
+				...baseCtx,
+				chatId: SITE.telegramGroupId,
+				chatType: 'supergroup',
+				text: '/altar@arcanum_aurelium_bot',
+			}),
+		).toBe(true);
+
+		expect(
+			shouldBotRespondInChat({
+				...baseCtx,
+				chatId: SITE.telegramGroupId,
+				chatType: 'supergroup',
+				text: '/card@arcanum_fate_bot',
+			}),
+		).toBe(false);
+	});
+
+	it('engages in Чат Арканума on standalone messages, mentions, replies to Aurelius, and channel post comments without interrupting human-to-human replies', () => {
+		// Standalone casual message inside official «Чат Арканума»
+		expect(
+			shouldBotRespondInChat({
+				...baseCtx,
+				chatId: SITE.telegramGroupId,
+				chatType: 'supergroup',
+				text: 'Добрый вечер всем у костра',
+			}),
+		).toBe(true);
+
 		// Comment on a forwarded @arcanum_fate channel post
 		expect(
 			shouldBotRespondInChat({
 				...baseCtx,
+				chatId: SITE.telegramGroupId,
 				chatType: 'supergroup',
 				text: 'Очень красивый офорт у Звезды!',
-				replyToFromId: 777000,
+				replyToFromId: TG_AUTOMATIC_FORWARD_USER_ID,
 				replyToIsAutomaticForward: true,
 			}),
 		).toBe(true);
@@ -59,6 +148,7 @@ describe('Telegram conversational Stargazer Aurelius logic', () => {
 		expect(
 			shouldBotRespondInChat({
 				...baseCtx,
+				chatId: SITE.telegramGroupId,
 				chatType: 'supergroup',
 				text: 'Согласен с тобой, интересная карта?',
 				replyToFromId: 123456,
@@ -69,16 +159,27 @@ describe('Telegram conversational Stargazer Aurelius logic', () => {
 		expect(
 			shouldBotRespondInChat({
 				...baseCtx,
+				chatId: SITE.telegramGroupId,
 				chatType: 'supergroup',
 				text: 'Аурелий, а что ты думаешь про Башню?',
 				replyToFromId: 123456,
 			}),
 		).toBe(true);
 
-		// Standalone Tarot / project message in group
+		// Standalone message in an external group: only responds to questions or Tarot/project topics
 		expect(
 			shouldBotRespondInChat({
 				...baseCtx,
+				chatId: -1009999999999,
+				chatType: 'supergroup',
+				text: 'Пойду заварю чай',
+			}),
+		).toBe(false);
+
+		expect(
+			shouldBotRespondInChat({
+				...baseCtx,
+				chatId: -1009999999999,
 				chatType: 'supergroup',
 				text: 'Как работает расклад Перекрёсток в приложении?',
 			}),
@@ -109,8 +210,8 @@ describe('Telegram conversational Stargazer Aurelius logic', () => {
 		expect(drawn.captionHtml).toContain('?');
 		expect(drawn.photoUrl).toContain('/cards-jpg/');
 
-		const secret = deriveWebhookSecret('9044476017:TEST_TOKEN');
-		expect(verifyWebhookSecret(secret, '9044476017:TEST_TOKEN')).toBe(true);
-		expect(verifyWebhookSecret('wrong-secret', '9044476017:TEST_TOKEN')).toBe(false);
+		const secret = deriveWebhookSecret('9103043568:TEST_TOKEN');
+		expect(verifyWebhookSecret(secret, '9103043568:TEST_TOKEN')).toBe(true);
+		expect(verifyWebhookSecret('wrong-secret', '9103043568:TEST_TOKEN')).toBe(false);
 	});
 });

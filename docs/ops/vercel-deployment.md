@@ -27,14 +27,15 @@ Operational runbook for publishing **«Арканум»** (`Arcanum`) on Vercel 
 
 The application deploys and works **with zero required environment variables** thanks to the built-in Symbolic Arcana Synthesis Engine. To activate server-hosted live LLM generation or the Telegram Bot webhook, configure any of the following encrypted variables in Vercel → Project → Settings → Environment Variables:
 
-| Variable                                              | Purpose                                                                  |
-| ----------------------------------------------------- | ------------------------------------------------------------------------ |
-| `GEMINI_API_KEY`                                      | Activates Google Gemini (`gemini-2.5-flash` by default) in `/api/oracle` |
-| `DEEPSEEK_API_KEY`                                    | Activates DeepSeek (`deepseek-chat`) in `/api/oracle`                    |
-| `OPENAI_API_KEY`                                      | Activates OpenAI (`gpt-4o-mini`) in `/api/oracle`                        |
-| `ORACLE_API_KEY` / `ORACLE_BASE_URL` / `ORACLE_MODEL` | Activates any OpenAI-compatible provider (e.g. OpenRouter)               |
-| `TELEGRAM_BOT_TOKEN`                                  | Enables `/api/telegram` Bot webhook for a dedicated Tarot bot            |
-| `TELEGRAM_WEBHOOK_SECRET`                             | Optional `X-Telegram-Bot-Api-Secret-Token` verification string           |
+| Variable                                              | Purpose                                                                                         |
+| ----------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `DEEPSEEK_API_KEY`                                    | Primary live LLM provider (`deepseek-chat`) for `/api/oracle` and `@arcanum_aurelium_bot`       |
+| `GEMINI_API_KEY`                                      | Optional Google Gemini (`gemini-2.5-flash`) fallback provider in `/api/oracle`                  |
+| `OPENAI_API_KEY`                                      | Optional OpenAI (`gpt-4o-mini`) fallback provider in `/api/oracle`                              |
+| `ORACLE_API_KEY` / `ORACLE_BASE_URL` / `ORACLE_MODEL` | Optional generic OpenAI-compatible provider override                                            |
+| `ARCANUM_TELEGRAM_BOT_TOKEN`                          | Enables `/api/telegram/arcanum` Mini App launcher bot (`@arcanum_fate_bot`)                     |
+| `AURELIUM_TELEGRAM_BOT_TOKEN`                         | Enables `/api/telegram/aurelium` Stargazer chat wizard (`@arcanum_aurelium_bot`)                |
+| `TELEGRAM_WEBHOOK_SECRET`                             | Optional explicit `X-Telegram-Bot-Api-Secret-Token` override (auto-derived via HMAC if omitted) |
 
 ## Post-deploy verification
 
