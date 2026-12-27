@@ -10,22 +10,50 @@ export function AlchemicalMark({size = 28}: {size?: number}) {
 			aria-hidden="true"
 			focusable="false"
 		>
-			<rect x="4" y="4" width="24" height="24" stroke="currentColor" strokeWidth="1" />
+			<circle cx="16" cy="16" r="14" stroke="var(--accent)" strokeWidth="1" />
+			<g transform="rotate(-14 16 17)">
+				<rect
+					x="9.5"
+					y="6.5"
+					width="13"
+					height="20"
+					fill="var(--bg-raised)"
+					stroke="currentColor"
+					strokeWidth="0.9"
+				/>
+			</g>
+			<g transform="rotate(14 16 17)">
+				<rect
+					x="9.5"
+					y="6.5"
+					width="13"
+					height="20"
+					fill="var(--bg-raised)"
+					stroke="currentColor"
+					strokeWidth="0.9"
+				/>
+			</g>
 			<rect
-				x="16"
-				y="1.8"
-				width="20.08"
-				height="20.08"
-				transform="rotate(45 16 1.8)"
+				x="9"
+				y="5"
+				width="14"
+				height="22"
+				fill="var(--bg)"
 				stroke="var(--accent)"
-				strokeWidth="1"
+				strokeWidth="1.2"
 			/>
-			<circle cx="16" cy="16" r="6.5" stroke="currentColor" strokeWidth="1" />
 			<path
-				d="M17.8 11.4A4.9 4.9 0 1 0 17.8 20.6A3.9 3.9 0 1 1 17.8 11.4Z"
+				d="M16 10L17.4 14.6L22 16L17.4 17.4L16 22L14.6 17.4L10 16L14.6 14.6L16 10Z"
 				fill="var(--accent)"
 			/>
-			<circle cx="19.2" cy="16" r="1.35" fill="currentColor" />
+			<circle
+				cx="16"
+				cy="16"
+				r="2.1"
+				fill="var(--bg)"
+				stroke="currentColor"
+				strokeWidth="0.8"
+			/>
 		</svg>
 	);
 }

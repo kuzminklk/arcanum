@@ -1,285 +1,296 @@
 #!/usr/bin/env python3
-"""
-Deterministic brand mark, multi-size favicon, and PWA/iOS icon generator for
-Arcanum («Арканум»).
+"""Generate the Arcanum Application & Bot icon suite, Aurelius Wizard Bot icon, and mark.svg.
 
-Outputs:
-- public/brand/mark.svg
-- public/favicon.ico (16x16, 32x32, 48x48)
-- public/apple-touch-icon.png (180x180)
-- public/icon-192.png (192x192)
-- public/icon-512.png (512x512)
+Designed for both circular Telegram avatar masks (safe zone r <= 440 on 1024x1024)
+and square PWA / browser favicons (16..512 px) in the Nocturnal Arcana palette.
 """
 
 from __future__ import annotations
 
 import math
 from pathlib import Path
-
-from PIL import Image, ImageChops, ImageDraw
+from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parent.parent
 PUBLIC_DIR = ROOT / "public"
 BRAND_DIR = PUBLIC_DIR / "brand"
 
-# Strict 3-tone Nocturnal Arcana brand mark palette
-HEX_OBSIDIAN = "#0b090e"
-HEX_GOLD = "#d4a838"
-HEX_VELLUM = "#f2e9d8"
-
-RGB_OBSIDIAN = (11, 9, 14)
-RGB_GOLD = (212, 168, 56)
-RGB_VELLUM = (242, 233, 216)
-
-
-def fmt_pts(pts: list[tuple[float, float]]) -> str:
-    return " ".join(f"{x:.2f},{y:.2f}" for x, y in pts)
+OBSIDIAN = (11, 9, 14, 255)
+VELVET = (20, 16, 28, 255)
+UMBER = (48, 36, 23, 255)
+GOLD_DIM = (132, 100, 38, 255)
+GOLD = (212, 168, 56, 255)
+GOLD_BRIGHT = (232, 194, 92, 255)
+VELLUM = (244, 234, 213, 255)
 
 
-def star_points(
-    cx: float,
-    cy: float,
-    n: int,
-    r_outer: float,
-    r_inner: float,
-    rot_deg: float = -90.0,
-) -> list[tuple[float, float]]:
-    pts: list[tuple[float, float]] = []
-    for i in range(n * 2):
-        ang = math.radians(rot_deg + i * (180.0 / n))
-        r = r_outer if i % 2 == 0 else r_inner
-        pts.append((cx + r * math.cos(ang), cy + r * math.sin(ang)))
-    return pts
-
-
-def regular_poly_points(
-    cx: float,
-    cy: float,
-    sides: int,
-    radius: float,
-    rot_deg: float = 0.0,
-) -> list[tuple[float, float]]:
-    return [
-        (
-            cx + radius * math.cos(math.radians(rot_deg + i * 360.0 / sides)),
-            cy + radius * math.sin(math.radians(rot_deg + i * 360.0 / sides)),
+def draw_degree_ring(
+    draw: ImageDraw.ImageDraw, cx: int, cy: int, r_outer: int, ticks: int = 72, stroke: int = 5
+) -> None:
+    draw.ellipse(
+        [cx - r_outer, cy - r_outer, cx + r_outer, cy + r_outer], outline=GOLD, width=stroke
+    )
+    r_inner = r_outer - 34
+    draw.ellipse(
+        [cx - r_inner, cy - r_inner, cx + r_inner, cy + r_inner],
+        outline=GOLD_DIM,
+        width=max(2, stroke // 2),
+    )
+    for i in range(ticks):
+        ang = math.radians(i * (360.0 / ticks))
+        is_major = i % 6 == 0
+        t_len = 30 if is_major else 15
+        x1 = cx + math.cos(ang) * (r_outer - t_len)
+        y1 = cy + math.sin(ang) * (r_outer - t_len)
+        x2 = cx + math.cos(ang) * r_outer
+        y2 = cy + math.sin(ang) * r_outer
+        draw.line(
+            [(x1, y1), (x2, y2)],
+            fill=GOLD_BRIGHT if is_major else GOLD_DIM,
+            width=stroke if is_major else max(2, stroke // 2),
         )
-        for i in range(sides)
-    ]
 
 
-def crescent_svg_path(
-    cx: float,
-    cy_outer: float,
-    r_outer: float,
-    cy_inner: float,
-    r_inner: float,
-) -> str:
-    """
-    Compute exact analytical SVG path for an upward-cradling symmetric crescent
-    formed by outer circle (cx, cy_outer, r_outer) minus inner circle (cx, cy_inner, r_inner).
-    """
-    d = cy_outer - cy_inner  # positive when inner circle is shifted upward
-    # Intersection relative to outer center: y - cy_outer = -(r_outer^2 - r_inner^2 + d^2) / (2*d)
-    a = (r_outer**2 - r_inner**2 + d**2) / (2.0 * d)
-    y_int = cy_outer - a
-    x_off = math.sqrt(max(0.0, r_outer**2 - a**2))
-    lx = cx - x_off
-    rx = cx + x_off
+def make_rotated_card(
+    w: int,
+    h: int,
+    angle_deg: float,
+    fill_rgba: tuple[int, int, int, int],
+    border_rgba: tuple[int, int, int, int],
+    inner_rgba: tuple[int, int, int, int],
+    hero: bool = False,
+) -> Image.Image:
+    pad = 260
+    cw, ch = w + pad * 2, h + pad * 2
+    card = Image.new("RGBA", (cw, ch), (0, 0, 0, 0))
+    d = ImageDraw.Draw(card)
+    x0, y0 = pad, pad
+    x1, y1 = pad + w, pad + h
 
-    # From left horn (lx, y_int) -> bottom outer arc (large-arc=1, sweep=0 in SVG y-down) -> right horn (rx, y_int)
-    # -> inner cut arc back to left horn (large-arc=1, sweep=1)
-    return (
-        f"M {lx:.2f} {y_int:.2f} "
-        f"A {r_outer:.2f} {r_outer:.2f} 0 1 0 {rx:.2f} {y_int:.2f} "
-        f"A {r_inner:.2f} {r_inner:.2f} 0 1 1 {lx:.2f} {y_int:.2f} Z"
-    )
+    # Outer engraved plate
+    d.rectangle([x0, y0, x1, y1], fill=fill_rgba, outline=border_rgba, width=10 if hero else 7)
+    # Inner double hairline
+    ins = 24
+    d.rectangle([x0 + ins, y0 + ins, x1 - ins, y1 - ins], outline=inner_rgba, width=4)
+
+    # Corner ticks inside plate
+    ct = 34
+    c_ins = 40
+    for px, dx in [(x0 + c_ins, 1), (x1 - c_ins, -1)]:
+        for py, dy in [(y0 + c_ins, 1), (y1 - c_ins, -1)]:
+            d.line([(px, py), (px + dx * ct, py)], fill=border_rgba, width=5)
+            d.line([(px, py), (px, py + dy * ct)], fill=border_rgba, width=5)
+
+    mx = (x0 + x1) // 2
+    my = (y0 + y1) // 2
+
+    if hero:
+        # Radiant 8-pointed Arcana Star on central monolith card
+        pts: list[tuple[float, float]] = []
+        for i in range(16):
+            ang = math.radians(i * 22.5 - 90)
+            r = 165 if i % 2 == 0 else 56
+            pts.append((mx + math.cos(ang) * r, my - 18 + math.sin(ang) * r))
+        d.polygon(pts, fill=GOLD_BRIGHT, outline=VELLUM, width=4)
+
+        # Obsidian medallion with upward golden lunar crescent & vellum spark
+        d.ellipse([mx - 64, my - 82, mx + 64, my + 46], fill=OBSIDIAN, outline=GOLD_BRIGHT, width=5)
+
+        moon_mask = Image.new("L", (cw, ch), 0)
+        md = ImageDraw.Draw(moon_mask)
+        md.ellipse([mx - 42, my - 56, mx + 42, my + 28], fill=255)
+        md.ellipse([mx - 33, my - 72, mx + 33, my + 8], fill=0)
+        gold_layer = Image.new("RGBA", (cw, ch), VELLUM)
+        card = Image.composite(gold_layer, card, moon_mask)
+        d = ImageDraw.Draw(card)
+
+        # Vellum diamond spark above crescent
+        dr = 16
+        cy_d = my - 34
+        d.polygon([(mx, cy_d - dr), (mx + dr, cy_d), (mx, cy_d + dr), (mx - dr, cy_d)], fill=VELLUM)
+
+        # Top & bottom Roman/alchemical bars on the Tarot plate
+        d.line([(mx - 75, y0 + 78), (mx + 75, y0 + 78)], fill=GOLD_BRIGHT, width=4)
+        d.polygon(
+            [(mx, y0 + 62), (mx + 14, y0 + 78), (mx, y0 + 94), (mx - 14, y0 + 78)],
+            fill=VELLUM,
+        )
+        d.rectangle([x0 + 56, y1 - 112, x1 - 56, y1 - 58], fill=OBSIDIAN, outline=GOLD, width=4)
+        # Three miniature dots inside bottom cartouche
+        for dx in (-44, 0, 44):
+            r_dot = 9 if dx == 0 else 6
+            d.ellipse(
+                [mx + dx - r_dot, y1 - 85 - r_dot, mx + dx + r_dot, y1 - 85 + r_dot],
+                fill=VELLUM if dx == 0 else GOLD_BRIGHT,
+            )
+    else:
+        # Side fanned cards: subtle geometric lattice & diamond core
+        d.ellipse([mx - 90, my - 90, mx + 90, my + 90], outline=inner_rgba, width=4)
+        d.polygon([(mx, my - 70), (mx + 50, my), (mx, my + 70), (mx - 50, my)], outline=border_rgba, width=4)
+
+    if abs(angle_deg) > 0.01:
+        card = card.rotate(angle_deg, resample=Image.Resampling.BICUBIC, expand=False)
+    return card
 
 
-def build_mark_svg() -> str:
-    """Build clean, hand-structured 128x128 SVG brand mark."""
-    cx, cy = 64.0, 64.0
-    sq_a = fmt_pts(regular_poly_points(cx, cy, 4, 41.0, 0.0))
-    sq_b = fmt_pts(regular_poly_points(cx, cy, 4, 41.0, 45.0))
-    octa_star = fmt_pts(star_points(cx, cy, 8, 50.0, 19.5, -90.0))
-    crescent_d = crescent_svg_path(cx, 66.8, 15.2, 61.2, 13.4)
-    diamond = fmt_pts(
+def render_arcanum_master_icon() -> Image.Image:
+    """2048x2048 supersampled Gilded Tarot Triptych & Astrolabe master icon."""
+    S = 2048
+    canvas = Image.new("RGBA", (S, S), OBSIDIAN)
+    d = ImageDraw.Draw(canvas)
+    cx = cy = S // 2
+
+    # Circular-safe astrolabe ring (r=850 => r=425 on 1024x1024, safely inside circle)
+    draw_degree_ring(d, cx, cy, 850, ticks=72, stroke=7)
+
+    # Subtle cardinal compass needles behind triptych
+    for deg in (0, 90, 180, 270):
+        ang = math.radians(deg)
+        d.line(
+            [
+                (cx + math.cos(ang) * 580, cy + math.sin(ang) * 580),
+                (cx + math.cos(ang) * 805, cy + math.sin(ang) * 805),
+            ],
+            fill=GOLD_BRIGHT,
+            width=6,
+        )
+
+    # Left & right fanned Tarot plates
+    side_w, side_h = 540, 880
+    left_card = make_rotated_card(side_w, side_h, 15.5, UMBER, GOLD, GOLD_DIM, hero=False)
+    right_card = make_rotated_card(side_w, side_h, -15.5, UMBER, GOLD, GOLD_DIM, hero=False)
+
+    lw, lh = left_card.size
+    canvas.alpha_composite(left_card, (cx - lw // 2 - 210, cy - lh // 2 + 28))
+    canvas.alpha_composite(right_card, (cx - lw // 2 + 210, cy - lh // 2 + 28))
+
+    # Central hero Tarot monolith plate
+    hero_w, hero_h = 590, 960
+    hero_card = make_rotated_card(hero_w, hero_h, 0.0, VELVET, GOLD_BRIGHT, GOLD, hero=True)
+    hw, hh = hero_card.size
+    canvas.alpha_composite(hero_card, (cx - hw // 2, cy - hh // 2))
+
+    return canvas.convert("RGB")
+
+
+def render_aurelium_wizard_icon() -> Image.Image:
+    """2048x2048 supersampled circular-safe Stargazer Aurelius Bot avatar."""
+    S = 2048
+    canvas = Image.new("RGBA", (S, S), OBSIDIAN)
+    d = ImageDraw.Draw(canvas)
+    cx = cy = S // 2
+
+    draw_degree_ring(d, cx, cy, 850, ticks=96, stroke=7)
+
+    # Tilted armillary sphere orbits
+    for rx, ry in [(730, 320), (320, 730)]:
+        d.ellipse([cx - rx, cy - ry, cx + rx, cy + ry], outline=GOLD_DIM, width=5)
+
+    # Bold 12-ray Stargazer Sun-Compass
+    pts: list[tuple[float, float]] = []
+    for i in range(24):
+        ang = math.radians(i * 15 - 90)
+        if i % 2 == 0:
+            r = 740 if i % 6 == 0 else 590
+        else:
+            r = 285
+        pts.append((cx + math.cos(ang) * r, cy + math.sin(ang) * r))
+    d.polygon(pts, fill=VELVET, outline=GOLD_BRIGHT, width=8)
+
+    # Crown crescent moon at north pole
+    d.ellipse([cx - 125, cy - 680, cx + 125, cy - 430], fill=OBSIDIAN, outline=GOLD, width=6)
+    moon_mask = Image.new("L", (S, S), 0)
+    md = ImageDraw.Draw(moon_mask)
+    md.ellipse([cx - 82, cy - 635, cx + 82, cy - 471], fill=255)
+    md.ellipse([cx - 66, cy - 668, cx + 66, cy - 504], fill=0)
+    canvas = Image.composite(Image.new("RGBA", (S, S), VELLUM), canvas, moon_mask)
+    d = ImageDraw.Draw(canvas)
+
+    # Central All-Seeing Seer Medallion
+    d.ellipse([cx - 295, cy - 295, cx + 295, cy + 295], fill=OBSIDIAN, outline=GOLD_BRIGHT, width=10)
+    d.ellipse([cx - 260, cy - 260, cx + 260, cy + 260], outline=GOLD_DIM, width=4)
+
+    # Luminous Vesica eye
+    top_arc = []
+    bot_arc = []
+    for step in range(-195, 196, 10):
+        t = step / 195.0
+        y_off = (1.0 - t * t) * 112
+        top_arc.append((cx + step, cy - y_off))
+        bot_arc.append((cx - step, cy + y_off))
+    d.polygon(top_arc + bot_arc, fill=VELVET, outline=VELLUM, width=9)
+    d.ellipse([cx - 94, cy - 94, cx + 94, cy + 94], fill=GOLD_BRIGHT)
+    d.ellipse([cx - 44, cy - 44, cx + 44, cy + 44], fill=OBSIDIAN)
+    # 4-point star pupil
+    d.polygon(
         [
-            (cx, 48.0),
-            (cx + 6.6, 56.8),
-            (cx, 65.6),
-            (cx - 6.6, 56.8),
-        ]
+            (cx, cy - 28),
+            (cx + 9, cy - 9),
+            (cx + 28, cy),
+            (cx + 9, cy + 9),
+            (cx, cy + 28),
+            (cx - 9, cy + 9),
+            (cx - 28, cy),
+            (cx - 9, cy - 9),
+        ],
+        fill=VELLUM,
     )
 
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Arcanum">
-  <rect width="128" height="128" fill="{HEX_OBSIDIAN}" />
+    return canvas.convert("RGB")
 
-  <!-- Outer engraved plate hairline & corner astrolabe ticks -->
-  <rect x="7" y="7" width="114" height="114" fill="none" stroke="{HEX_GOLD}" stroke-width="1.6" stroke-opacity="0.72" />
-  <path d="M7 19 V7 H19 M109 7 H121 V19 M121 109 V121 H109 M19 121 H7 V109" fill="none" stroke="{HEX_GOLD}" stroke-width="2.4" stroke-linecap="square" />
 
-  <!-- Subtle outer astrolabe ring & interlocking octagram squares -->
-  <circle cx="64" cy="64" r="46.5" fill="none" stroke="{HEX_GOLD}" stroke-width="1.25" stroke-opacity="0.46" />
-  <polygon points="{sq_a}" fill="none" stroke="{HEX_GOLD}" stroke-width="1.5" stroke-opacity="0.68" stroke-linejoin="miter" />
-  <polygon points="{sq_b}" fill="none" stroke="{HEX_GOLD}" stroke-width="1.5" stroke-opacity="0.68" stroke-linejoin="miter" />
-
-  <!-- Sharp 8-pointed alchemical star -->
-  <polygon points="{octa_star}" fill="{HEX_OBSIDIAN}" stroke="{HEX_GOLD}" stroke-width="2.4" stroke-linejoin="miter" />
-
-  <!-- Inner sanctuary ring -->
-  <circle cx="64" cy="64" r="22.5" fill="{HEX_OBSIDIAN}" stroke="{HEX_GOLD}" stroke-width="1.75" />
-
-  <!-- Luminous vellum crescent & central philosopher's diamond -->
-  <path d="{crescent_d}" fill="{HEX_VELLUM}" />
-  <polygon points="{diamond}" fill="{HEX_VELLUM}" />
+def write_mark_svg() -> None:
+    """Crisp vector mark matching the Tarot Monolith & Arcana Star identity."""
+    svg = """<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" fill="none">
+  <rect width="128" height="128" fill="#0b090e"/>
+  <circle cx="64" cy="64" r="54" stroke="#d4a838" stroke-width="2"/>
+  <circle cx="64" cy="64" r="49" stroke="#7a5d22" stroke-width="1"/>
+  <g transform="rotate(-14 64 68)">
+    <rect x="37" y="24" width="54" height="84" fill="#2c2115" stroke="#d4a838" stroke-width="2"/>
+  </g>
+  <g transform="rotate(14 64 68)">
+    <rect x="37" y="24" width="54" height="84" fill="#2c2115" stroke="#d4a838" stroke-width="2"/>
+  </g>
+  <rect x="35" y="18" width="58" height="92" fill="#14101c" stroke="#e8c25c" stroke-width="2.5"/>
+  <rect x="40" y="23" width="48" height="82" stroke="#d4a838" stroke-width="1"/>
+  <path d="M64 38L69 55L86 60L69 65L64 82L59 65L42 60L59 55L64 38Z" fill="#e8c25c"/>
+  <circle cx="64" cy="60" r="8.5" fill="#0b090e" stroke="#f4ead5" stroke-width="1.4"/>
+  <path d="M64 55.5L67.2 60L64 64.5L60.8 60L64 55.5Z" fill="#f4ead5"/>
 </svg>
 """
-
-
-def render_mark_raster(target_size: int, compact: bool = False) -> Image.Image:
-    """
-    Render the exact brand mark geometry via 4x supersampled Pillow vector primitives.
-    When `compact=True` (used for 16/32/48px favicon frames), strokes are boosted
-    and fine secondary rings are omitted so tiny pixels remain razor-sharp.
-    """
-    ss = 8 if target_size <= 48 else 4
-    canvas_size = target_size * ss
-    scale = canvas_size / 128.0
-    cx = cy = canvas_size / 2.0
-
-    img = Image.new("RGBA", (canvas_size, canvas_size), (*RGB_OBSIDIAN, 255))
-    draw = ImageDraw.Draw(img)
-
-    def sc(val: float) -> float:
-        return val * scale
-
-    def sw(val: float) -> int:
-        mult = 1.45 if compact else 1.0
-        return max(ss, round(val * scale * mult))
-
-    gold_full = (*RGB_GOLD, 255)
-    gold_mid = (*RGB_GOLD, 180)
-    gold_soft = (*RGB_GOLD, 122)
-    obsidian = (*RGB_OBSIDIAN, 255)
-    vellum = (*RGB_VELLUM, 255)
-
-    # Outer plate hairline & corner ticks
-    if not compact:
-        pad = sc(7.0)
-        draw.rectangle((pad, pad, canvas_size - pad, canvas_size - pad), outline=gold_mid, width=sw(1.6))
-        tick = sc(12.0)
-        w_tick = sw(2.4)
-        for bx, by, dx, dy in [
-            (pad, pad, 1, 1),
-            (canvas_size - pad, pad, -1, 1),
-            (pad, canvas_size - pad, 1, -1),
-            (canvas_size - pad, canvas_size - pad, -1, -1),
-        ]:
-            draw.line((bx, by, bx + dx * tick, by), fill=gold_full, width=w_tick)
-            draw.line((bx, by, bx, by + dy * tick), fill=gold_full, width=w_tick)
-    else:
-        pad = sc(4.5)
-        draw.rectangle((pad, pad, canvas_size - pad, canvas_size - pad), outline=gold_mid, width=sw(2.2))
-
-    # Astrolabe ring & interlocking octagram squares
-    if not compact:
-        r_ring = sc(46.5)
-        draw.ellipse((cx - r_ring, cy - r_ring, cx + r_ring, cy + r_ring), outline=gold_soft, width=sw(1.25))
-
-    sq_rad = sc(44.0 if compact else 41.0)
-    for rot in (0.0, 45.0):
-        pts = regular_poly_points(cx, cy, 4, sq_rad, rot)
-        draw.line(pts + [pts[0]], fill=gold_mid, width=sw(1.6))
-
-    # 8-pointed alchemical star
-    star_pts = star_points(
-        cx,
-        cy,
-        8,
-        sc(54.0 if compact else 50.0),
-        sc(21.0 if compact else 19.5),
-        -90.0,
-    )
-    draw.polygon(star_pts, fill=obsidian)
-    draw.line(star_pts + [star_pts[0]], fill=gold_full, width=sw(2.5), joint="curve")
-
-    # Inner sanctuary circle
-    r_sanc = sc(24.5 if compact else 22.5)
-    draw.ellipse(
-        (cx - r_sanc, cy - r_sanc, cx + r_sanc, cy + r_sanc),
-        fill=obsidian,
-        outline=gold_full,
-        width=sw(1.9),
-    )
-
-    # Luminous vellum crescent
-    outer_mask = Image.new("L", (canvas_size, canvas_size), 0)
-    r_co = sc(16.6 if compact else 15.2)
-    cy_co = sc(67.2 if compact else 66.8)
-    ImageDraw.Draw(outer_mask).ellipse(
-        (cx - r_co, cy_co - r_co, cx + r_co, cy_co + r_co),
-        fill=255,
-    )
-
-    cut_mask = Image.new("L", (canvas_size, canvas_size), 0)
-    r_ci = sc(14.3 if compact else 13.4)
-    cy_ci = sc(60.8 if compact else 61.2)
-    ImageDraw.Draw(cut_mask).ellipse(
-        (cx - r_ci, cy_ci - r_ci, cx + r_ci, cy_ci + r_ci),
-        fill=255,
-    )
-    cres_mask = ImageChops.subtract(outer_mask, cut_mask)
-    cres_layer = Image.new("RGBA", (canvas_size, canvas_size), vellum)
-    cres_layer.putalpha(cres_mask)
-    img = Image.alpha_composite(img, cres_layer)
-    draw = ImageDraw.Draw(img)
-
-    # Central philosopher's diamond
-    dy_top = sc(46.5 if compact else 48.0)
-    dy_mid = sc(56.2 if compact else 56.8)
-    dy_bot = sc(65.9 if compact else 65.6)
-    dx_half = sc(7.5 if compact else 6.6)
-    draw.polygon(
-        [
-            (cx, dy_top),
-            (cx + dx_half, dy_mid),
-            (cx, dy_bot),
-            (cx - dx_half, dy_mid),
-        ],
-        fill=vellum,
-    )
-
-    return img.resize((target_size, target_size), resample=Image.Resampling.LANCZOS)
+    (BRAND_DIR / "mark.svg").write_text(svg, encoding="utf-8")
 
 
 def main() -> None:
     BRAND_DIR.mkdir(parents=True, exist_ok=True)
-    PUBLIC_DIR.mkdir(parents=True, exist_ok=True)
+    arcanum_hi = render_arcanum_master_icon()
+    aurelium_hi = render_aurelium_wizard_icon()
 
-    svg_path = BRAND_DIR / "mark.svg"
-    svg_path.write_text(build_mark_svg(), encoding="utf-8")
-    print(f"Wrote {svg_path.relative_to(ROOT)} ({svg_path.stat().st_size} B)")
+    # Bot avatars (1024x1024 PNG + JPG for Telegram setMyProfilePhoto & BotFather)
+    arcanum_1024 = arcanum_hi.resize((1024, 1024), Image.Resampling.LANCZOS)
+    arcanum_1024.save(BRAND_DIR / "arcanum-bot-icon.png", format="PNG", optimize=True)
+    arcanum_1024.save(BRAND_DIR / "arcanum-bot-icon.jpg", format="JPEG", quality=93, optimize=True)
 
-    png_targets = [
-        (PUBLIC_DIR / "apple-touch-icon.png", 180),
-        (PUBLIC_DIR / "icon-192.png", 192),
-        (PUBLIC_DIR / "icon-512.png", 512),
-    ]
-    for path, px in png_targets:
-        icon = render_mark_raster(px, compact=False).convert("RGB")
-        icon.save(path, format="PNG", optimize=True)
-        print(f"Wrote {path.relative_to(ROOT)} ({px}x{px}, {path.stat().st_size} B)")
+    aurelium_1024 = aurelium_hi.resize((1024, 1024), Image.Resampling.LANCZOS)
+    aurelium_1024.save(BRAND_DIR / "aurelium-bot-icon.png", format="PNG", optimize=True)
+    aurelium_1024.save(BRAND_DIR / "aurelium-bot-icon.jpg", format="JPEG", quality=93, optimize=True)
 
-    # Multi-size favicon.ico (16x16, 32x32, 48x48) from compact high-contrast render
-    ico_path = PUBLIC_DIR / "favicon.ico"
-    ico_master = render_mark_raster(256, compact=True)
-    ico_master.save(
-        ico_path,
-        format="ICO",
-        sizes=[(16, 16), (32, 32), (48, 48)],
+    # Application PWA, Apple Touch, and Multi-size Favicon
+    arcanum_hi.resize((512, 512), Image.Resampling.LANCZOS).save(
+        PUBLIC_DIR / "icon-512.png", format="PNG", optimize=True
     )
-    print(f"Wrote {ico_path.relative_to(ROOT)} (16/32/48 multi-size, {ico_path.stat().st_size} B)")
+    arcanum_hi.resize((192, 192), Image.Resampling.LANCZOS).save(
+        PUBLIC_DIR / "icon-192.png", format="PNG", optimize=True
+    )
+    arcanum_hi.resize((180, 180), Image.Resampling.LANCZOS).save(
+        PUBLIC_DIR / "apple-touch-icon.png", format="PNG", optimize=True
+    )
+
+    ico_base = arcanum_hi.resize((256, 256), Image.Resampling.LANCZOS)
+    ico_base.save(PUBLIC_DIR / "favicon.ico", format="ICO", sizes=[(16, 16), (32, 32), (48, 48)])
+
+    write_mark_svg()
+    print("✔ Generated Arcanum Bot & Application icon suite, Aurelius Bot avatar, and mark.svg.")
 
 
 if __name__ == "__main__":
