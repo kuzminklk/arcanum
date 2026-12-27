@@ -1,6 +1,6 @@
 'use client';
 
-import {useMemo, useState, useSyncExternalStore, type FormEvent} from 'react';
+import {useMemo, useState, type FormEvent} from 'react';
 import {useTranslations} from 'next-intl';
 import {Link} from '@/i18n/navigation';
 import type {Locale} from '@/i18n/routing';
@@ -16,13 +16,7 @@ import {
 } from '@/content/tarot';
 import {AstrolabeDivider} from '@/components/brand/Sigils';
 import {useTelegram} from '@/components/telegram/TelegramProvider';
-import {
-	loadPersonalApiKey,
-	saveGrimoireEntry,
-	savePersonalApiKey,
-	subscribePersonalApiKey,
-	type OracleChatMessage,
-} from '@/lib/grimoire-storage';
+import {saveGrimoireEntry, type OracleChatMessage} from '@/lib/grimoire-storage';
 import type {
 	OracleCardPayload,
 	OracleFollowUpResponse,
@@ -121,15 +115,6 @@ export function RitualAltar({
 	const [followUpInput, setFollowUpInput] = useState('');
 	const [followUpLoading, setFollowUpLoading] = useState(false);
 
-	const storedApiKey = useSyncExternalStore(
-		subscribePersonalApiKey,
-		loadPersonalApiKey,
-		() => '',
-	);
-	const hasStoredKey = Boolean(storedApiKey);
-	const [settingsOpen, setSettingsOpen] = useState(false);
-	const [apiKeyDraft, setApiKeyDraft] = useState('');
-
 	const activeSpread = useMemo(
 		() => spreads.find((s) => s.id === spreadId) ?? spreads[1],
 		[spreads, spreadId],
@@ -171,7 +156,6 @@ export function RitualAltar({
 		setPhase('reading');
 
 		try {
-			const personalApiKey = loadPersonalApiKey() || undefined;
 			const res = await fetch('/api/oracle', {
 				method: 'POST',
 				headers: {'Content-Type': 'application/json'},
@@ -183,7 +167,6 @@ export function RitualAltar({
 					question,
 					seekerName: user?.first_name,
 					cards: buildOracleCards(cardsToRead),
-					personalApiKey,
 				}),
 			});
 			if (!res.ok) throw new Error('Oracle request failed');
@@ -423,7 +406,6 @@ export function RitualAltar({
 		triggerHaptic({type: 'selection'});
 
 		try {
-			const personalApiKey = loadPersonalApiKey() || undefined;
 			const res = await fetch('/api/oracle', {
 				method: 'POST',
 				headers: {'Content-Type': 'application/json'},
@@ -438,7 +420,6 @@ export function RitualAltar({
 					priorSynthesis: reading.synthesis,
 					history: updatedBefore.map((m) => ({role: m.role, text: m.text})),
 					followUpQuestion: askText,
-					personalApiKey,
 				}),
 			});
 			if (!res.ok) throw new Error('Follow-up failed');
@@ -472,24 +453,6 @@ export function RitualAltar({
 		setSavedToGrimoire(false);
 	};
 
-	const handleToggleSettings = () => {
-		if (!settingsOpen) {
-			setApiKeyDraft(storedApiKey);
-		}
-		setSettingsOpen((prev) => !prev);
-	};
-
-	const handleSaveApiKey = () => {
-		savePersonalApiKey(apiKeyDraft);
-		triggerHaptic({type: 'notification', status: 'success'});
-	};
-
-	const handleClearApiKey = () => {
-		setApiKeyDraft('');
-		savePersonalApiKey('');
-		triggerHaptic({type: 'selection'});
-	};
-
 	const suggestions = t.raw('followUpSuggestions') as string[];
 
 	return (
@@ -505,17 +468,6 @@ export function RitualAltar({
 								{t('lunarPrefix')}: {lunarSummary}
 							</span>
 						</span>
-
-						<button
-							type="button"
-							className="tag"
-							onClick={handleToggleSettings}
-							aria-expanded={settingsOpen}
-						>
-							<span aria-hidden="true">⚙</span>
-							<span>{t('settingsBtn')}</span>
-							{hasStoredKey ? <span>· ★</span> : null}
-						</button>
 					</div>
 
 					{user?.first_name ? (
@@ -530,45 +482,6 @@ export function RitualAltar({
 					</h1>
 					<p className={styles.subtitle}>{t('subtitle')}</p>
 				</div>
-
-				{settingsOpen ? (
-					<div className={`panel ${styles.settingsPanel}`}>
-						<div className={styles.labelRow}>
-							<strong className="mono">{t('settingsTitle')}</strong>
-							{hasStoredKey ? (
-								<span className="tag tag-gold">{t('apiKeySavedTag')}</span>
-							) : null}
-						</div>
-						<p
-							className="mono"
-							style={{textTransform: 'none', letterSpacing: '0.02em'}}
-						>
-							{t('settingsHint')}
-						</p>
-						<div className={styles.settingsRow}>
-							<input
-								type="password"
-								value={apiKeyDraft}
-								onChange={(e) => setApiKeyDraft(e.target.value)}
-								placeholder={t('apiKeyPlaceholder')}
-								className={`field ${styles.settingsInput}`}
-								autoComplete="off"
-							/>
-							<button
-								type="button"
-								onClick={handleSaveApiKey}
-								className="btn btn-gold"
-							>
-								{t('apiKeySaveBtn')}
-							</button>
-							{hasStoredKey ? (
-								<button type="button" onClick={handleClearApiKey} className="btn">
-									{t('apiKeyClearBtn')}
-								</button>
-							) : null}
-						</div>
-					</div>
-				) : null}
 
 				<div className={styles.labelRow} style={{marginBottom: '0.65rem'}}>
 					<span className="mono">{t('spreadLabel')}</span>

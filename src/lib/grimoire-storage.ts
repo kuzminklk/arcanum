@@ -35,8 +35,6 @@ export interface SavedGrimoireEntry {
 
 const GRIMOIRE_KEY = 'arcanum-grimoire-v1';
 const GRIMOIRE_EVENT = 'arcanum-grimoire-change';
-const BYOK_KEY = 'arcanum-oracle-key-v1';
-const BYOK_EVENT = 'arcanum-oracle-key-change';
 const MAX_ENTRIES = 60;
 
 const EMPTY_ENTRIES: SavedGrimoireEntry[] = [];
@@ -110,40 +108,6 @@ export function clearGrimoireEntries(): void {
 	try {
 		window.localStorage.removeItem(GRIMOIRE_KEY);
 		window.dispatchEvent(new Event(GRIMOIRE_EVENT));
-	} catch {
-		// Ignore storage errors
-	}
-}
-
-export function loadPersonalApiKey(): string {
-	if (typeof window === 'undefined') return '';
-	try {
-		return window.localStorage.getItem(BYOK_KEY) ?? '';
-	} catch {
-		return '';
-	}
-}
-
-export function subscribePersonalApiKey(callback: () => void): () => void {
-	if (typeof window === 'undefined') return () => {};
-	const onStorage = (e: StorageEvent) => {
-		if (e.key === BYOK_KEY) callback();
-	};
-	window.addEventListener(BYOK_EVENT, callback);
-	window.addEventListener('storage', onStorage);
-	return () => {
-		window.removeEventListener(BYOK_EVENT, callback);
-		window.removeEventListener('storage', onStorage);
-	};
-}
-
-export function savePersonalApiKey(apiKey: string): void {
-	if (typeof window === 'undefined') return;
-	try {
-		const trimmed = apiKey.trim();
-		if (!trimmed) window.localStorage.removeItem(BYOK_KEY);
-		else window.localStorage.setItem(BYOK_KEY, trimmed);
-		window.dispatchEvent(new Event(BYOK_EVENT));
 	} catch {
 		// Ignore storage errors
 	}

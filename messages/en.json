@@ -79,14 +79,7 @@
 			"Which practical step should I take first?",
 			"What do these plates suggest about timing and pace?",
 			"Illuminate the final card of this spread more deeply."
-		],
-		"settingsBtn": "AI Key",
-		"settingsTitle": "Personal LLM API Key (Optional)",
-		"settingsHint": "Aurelius’s Symbolic Arcana Engine works out of the box with zero keys. To use live Gemini (AIza…), OpenAI, or OpenRouter (sk-…) generation, your key stays strictly in this device’s localStorage.",
-		"apiKeyPlaceholder": "AIza... or sk-...",
-		"apiKeySaveBtn": "Save Key",
-		"apiKeyClearBtn": "Clear",
-		"apiKeySavedTag": "Personal key active"
+		]
 	},
 	"home": {
 		"ritualsNumber": "01",
@@ -218,12 +211,12 @@
 			{
 				"number": "02",
 				"title": "Device-Only Browser Storage (localStorage)",
-				"body": "Your visual theme preference (arcanum-theme), saved Grimoire readings (arcanum-grimoire-v1), and optional personal LLM API key (arcanum-oracle-key-v1) reside strictly inside your browser or Telegram WebView localStorage and may be cleared at any moment."
+				"body": "Your visual theme preference (arcanum-theme) and saved Grimoire readings (arcanum-grimoire-v1) reside strictly inside your browser or Telegram WebView localStorage and may be cleared at any moment."
 			},
 			{
 				"number": "03",
 				"title": "Stateless AI Stargazer Processing",
-				"body": "When consulting Aurelius, POST /api/oracle processes your drawn cards and inquiry ephemerally in memory without database writes or prompt logging. When a server or personal LLM provider (Gemini, OpenAI, DeepSeek, OpenRouter) is active, the spread context is sent over HTTPS solely to generate that single response."
+				"body": "When consulting Aurelius, POST /api/oracle processes your drawn cards and inquiry ephemerally in memory without database writes or prompt logging. When a server LLM provider (DeepSeek, Gemini, OpenAI) is active, the spread context is sent over HTTPS solely to generate that single response."
 			},
 			{
 				"number": "04",

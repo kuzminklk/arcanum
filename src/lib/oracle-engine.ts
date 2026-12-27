@@ -38,7 +38,6 @@ export interface OracleReadingRequest {
 	question: string;
 	seekerName?: string;
 	cards: OracleCardPayload[];
-	personalApiKey?: string;
 }
 
 export interface OracleFollowUpTurn {
@@ -57,7 +56,6 @@ export interface OracleFollowUpRequest {
 	priorSynthesis: string;
 	history: OracleFollowUpTurn[];
 	followUpQuestion: string;
-	personalApiKey?: string;
 }
 
 export interface ElementalSummary {
@@ -518,28 +516,14 @@ interface ResolvedProvider {
 	model: string;
 }
 
-function resolveLlmProvider(personalApiKey?: string): ResolvedProvider | null {
-	const byok = personalApiKey?.trim();
-	if (byok) {
-		if (byok.startsWith('AIza')) {
-			return {
-				kind: 'gemini',
-				label: 'Gemini (Personal Key)',
-				apiKey: byok,
-				endpoint:
-					'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent',
-				model: 'gemini-2.5-flash',
-			};
-		}
-		const isOpenRouter = byok.startsWith('sk-or-');
+function resolveLlmProvider(): ResolvedProvider | null {
+	if (process.env.DEEPSEEK_API_KEY?.trim()) {
 		return {
 			kind: 'openai-compat',
-			label: isOpenRouter ? 'OpenRouter (Personal Key)' : 'LLM (Personal Key)',
-			apiKey: byok,
-			endpoint: isOpenRouter
-				? 'https://openrouter.ai/api/v1/chat/completions'
-				: 'https://api.openai.com/v1/chat/completions',
-			model: isOpenRouter ? 'google/gemini-2.5-flash' : 'gpt-4o-mini',
+			label: 'DeepSeek Live Oracle',
+			apiKey: process.env.DEEPSEEK_API_KEY.trim(),
+			endpoint: 'https://api.deepseek.com/v1/chat/completions',
+			model: process.env.DEEPSEEK_MODEL?.trim() || 'deepseek-chat',
 		};
 	}
 
@@ -565,16 +549,6 @@ function resolveLlmProvider(personalApiKey?: string): ResolvedProvider | null {
 			apiKey: process.env.GEMINI_API_KEY.trim(),
 			endpoint: `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
 			model,
-		};
-	}
-
-	if (process.env.DEEPSEEK_API_KEY?.trim()) {
-		return {
-			kind: 'openai-compat',
-			label: 'DeepSeek Live Oracle',
-			apiKey: process.env.DEEPSEEK_API_KEY.trim(),
-			endpoint: 'https://api.deepseek.com/v1/chat/completions',
-			model: process.env.DEEPSEEK_MODEL?.trim() || 'deepseek-chat',
 		};
 	}
 
@@ -658,7 +632,7 @@ export async function generateOracleReading(
 	req: OracleReadingRequest,
 ): Promise<OracleReadingResponse> {
 	const fallback = synthesizeSymbolicReading(req);
-	const provider = resolveLlmProvider(req.personalApiKey);
+	const provider = resolveLlmProvider();
 	if (!provider) return fallback;
 
 	try {
@@ -742,7 +716,7 @@ export async function generateOracleFollowUp(
 	req: OracleFollowUpRequest,
 ): Promise<OracleFollowUpResponse> {
 	const fallback = synthesizeSymbolicFollowUp(req);
-	const provider = resolveLlmProvider(req.personalApiKey);
+	const provider = resolveLlmProvider();
 	if (!provider) return fallback;
 
 	try {

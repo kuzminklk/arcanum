@@ -63,7 +63,6 @@ export async function POST(request: Request) {
 	const question = sanitizeText(record.question, 500);
 	const seekerName = sanitizeText(record.seekerName, 64);
 	const spreadTitle = sanitizeText(record.spreadTitle, 96) || spreadId;
-	const personalApiKey = sanitizeText(record.personalApiKey, 240) || undefined;
 
 	if (record.kind === 'followup') {
 		const followUpQuestion = sanitizeText(record.followUpQuestion, 400);
@@ -90,7 +89,6 @@ export async function POST(request: Request) {
 			priorSynthesis: sanitizeText(record.priorSynthesis, 1200),
 			history,
 			followUpQuestion,
-			personalApiKey,
 		});
 		return NextResponse.json(response);
 	}
@@ -103,7 +101,6 @@ export async function POST(request: Request) {
 		question,
 		seekerName,
 		cards: rawCards,
-		personalApiKey,
 	});
 
 	return NextResponse.json(response);
