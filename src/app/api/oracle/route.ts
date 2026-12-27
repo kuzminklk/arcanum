@@ -9,6 +9,8 @@ import {
 } from '@/lib/oracle-engine';
 import type {SpreadId} from '@/content/tarot/types';
 
+export const maxDuration = 45;
+
 const VALID_SPREADS = new Set<SpreadId>(['daily', 'triad', 'crossroads', 'verdict']);
 
 function sanitizeText(value: unknown, maxLen: number): string {

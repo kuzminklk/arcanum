@@ -584,7 +584,7 @@ async function callProviderText(
 					...(expectJson ? {responseMimeType: 'application/json'} : {}),
 				},
 			}),
-			signal: AbortSignal.timeout(14_000),
+			signal: AbortSignal.timeout(28_000),
 		});
 		if (!res.ok) throw new Error(`Gemini HTTP ${res.status}`);
 		const data = (await res.json()) as {
@@ -611,7 +611,7 @@ async function callProviderText(
 				{role: 'user', content: userPrompt},
 			],
 		}),
-		signal: AbortSignal.timeout(14_000),
+		signal: AbortSignal.timeout(28_000),
 	});
 	if (!res.ok) throw new Error(`LLM HTTP ${res.status}`);
 	const data = (await res.json()) as {
@@ -639,6 +639,7 @@ export async function generateOracleReading(
 		const systemPrompt = [
 			`You are ${SITE.wizard[req.locale]}, the dignified Stargazer and Keeper of the 1909 Engraved Tarot Arcana.`,
 			'Your voice is calm, poetic, psychologically perceptive, and grounded — never theatrical clichés, never medical/legal/financial guarantees.',
+			'Keep each field concise and vivid (1–2 sentences for invocation, 2–3 sentences per position reading, 2–3 sentences for synthesis, 1–2 sentences for counsel).',
 			LOCALE_INSTRUCTION[req.locale],
 			'Return ONLY a valid JSON object matching:',
 			'{"invocation":"string","positions":[{"positionLabel":"string","cardTitle":"string","reading":"string"}],"synthesis":"string","counsel":"string","verdict":"yes|no|conditional (optional)","verdictExplanation":"string (optional)"}',

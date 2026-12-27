@@ -16,6 +16,8 @@ import {
 	verifyWebhookSecret,
 } from '@/lib/telegram-chat';
 
+export const maxDuration = 45;
+
 const WIZARD_COPY: Record<
 	Locale,
 	{
