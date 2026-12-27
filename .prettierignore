@@ -2,6 +2,8 @@ node_modules
 .next
 pnpm-lock.yaml
 public/cards
+public/cards-jpg
+public/telegram
 public/og
 public/brand
 .cache
