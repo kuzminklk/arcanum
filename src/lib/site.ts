@@ -38,5 +38,5 @@ export function getSiteUrl(): string {
 	if (vercelProd) return `https://${vercelProd.replace(/^https?:\/\//, '').replace(/\/+$/, '')}`;
 	const vercelUrl = process.env.VERCEL_URL?.trim();
 	if (vercelUrl) return `https://${vercelUrl.replace(/^https?:\/\//, '').replace(/\/+$/, '')}`;
-	return 'https://tarot-beta-seven.vercel.app';
+	return 'https://arcanum-fate.vercel.app';
 }

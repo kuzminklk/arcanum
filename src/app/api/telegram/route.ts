@@ -396,7 +396,7 @@ export async function GET(request: Request) {
 	results.channelDesc = await callBotJson(botToken, 'setChatDescription', {
 		chat_id: SITE.telegramChannelId,
 		description:
-			'Трёхъязычное святилище Таро и ИИ-Звездочёт Аурелий. 78 золочёных гравюр 1909 года, разборы Арканов, расклады и открытая инженерия. Алтарь: @arcanum_fate_bot · Сайт: tarot-beta-seven.vercel.app',
+			'Трёхъязычное святилище Таро и ИИ-Звездочёт Аурелий. 78 золочёных гравюр 1909 года, разборы Арканов, расклады и открытая инженерия. Алтарь: @arcanum_fate_bot · Сайт: arcanum-fate.vercel.app',
 	});
 
 	results.groupDesc = await callBotJson(botToken, 'setChatDescription', {
@@ -405,11 +405,32 @@ export async function GET(request: Request) {
 			'Гостиная святилища @arcanum_fate. Обсуждаем символику 78 Арканов Таро, делимся раскладами и идеями по проекту. В чате беседует ИИ-Звездочёт Аурелий (@arcanum_fate_bot) — задавайте вопросы!',
 	});
 
-	if (updatePhotos) {
-		const chInfo = (await callBotJson(botToken, 'getChat', {
+	const chMeta = (await callBotJson(botToken, 'getChat', {
+		chat_id: SITE.telegramChannelId,
+	})) as {ok: boolean; result?: {photo?: unknown; pinned_message?: unknown}};
+
+	const grMeta = (await callBotJson(botToken, 'getChat', {
+		chat_id: SITE.telegramGroupId,
+	})) as {ok: boolean; result?: {photo?: unknown; pinned_message?: unknown}};
+
+	if (chMeta.ok && !chMeta.result?.pinned_message) {
+		results.channelPin = await callBotJson(botToken, 'pinChatMessage', {
 			chat_id: SITE.telegramChannelId,
-		})) as {ok: boolean; result?: {photo?: unknown}};
-		if (chInfo.ok && !chInfo.result?.photo) {
+			message_id: 3,
+			disable_notification: true,
+		});
+	}
+
+	if (grMeta.ok && !grMeta.result?.pinned_message) {
+		results.groupPin = await callBotJson(botToken, 'pinChatMessage', {
+			chat_id: SITE.telegramGroupId,
+			message_id: 9,
+			disable_notification: true,
+		});
+	}
+
+	if (updatePhotos) {
+		if (chMeta.ok && !chMeta.result?.photo) {
 			results.channelPhoto = await uploadChatPhotoFromDisk(
 				botToken,
 				SITE.telegramChannelId,
@@ -419,10 +440,7 @@ export async function GET(request: Request) {
 			results.channelPhoto = {skipped: 'already_set'};
 		}
 
-		const grInfo = (await callBotJson(botToken, 'getChat', {
-			chat_id: SITE.telegramGroupId,
-		})) as {ok: boolean; result?: {photo?: unknown}};
-		if (grInfo.ok && !grInfo.result?.photo) {
+		if (grMeta.ok && !grMeta.result?.photo) {
 			results.groupPhoto = await uploadChatPhotoFromDisk(
 				botToken,
 				SITE.telegramGroupId,

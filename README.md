@@ -41,7 +41,7 @@ Built in Antigravity (`Gemini Carbon (High, Orchestrator)`) as a coordinated res
 4. Authored the complete 78-card trilingual (`ru`, `be`, `en`) Tarot compendium (234 statically generated card detail pages) and synchronized UI message catalogues
 5. Implemented the hybrid `/api/oracle` AI Stargazer (live LLM adapter + deterministic-combinatorial Symbolic Arcana Synthesis Engine with astronomical lunar telemetry, elemental dignities, Yes/No polarity scales and multi-turn follow-up chat)
 6. Built the tactile Telegram Mini App Ritual Altar (cryptographic shuffle, 78-card fan picker, 3D plate flip with haptics, local `localStorage` Grimoire journal, Telegram share and `/api/telegram` Bot webhook)
-7. Verified with `pnpm check` (TypeScript, ESLint, i18n parity, Vitest), published to GitHub (`kuzminklk/tarot`) and launched production on Vercel — <https://tarot-beta-seven.vercel.app> (`dpl_FFMzNe5aYGHJGjhqXQaKzDMnuncZ`, verified in [docs/qa/2026-12-26-launch.md](docs/qa/2026-12-26-launch.md))
+7. Verified with `pnpm check` (TypeScript, ESLint, i18n parity, Vitest), published to GitHub (`kuzminklk/tarot`) and launched production on Vercel — <https://arcanum-fate.vercel.app> (`dpl_FFMzNe5aYGHJGjhqXQaKzDMnuncZ`, verified in [docs/qa/2026-12-26-launch.md](docs/qa/2026-12-26-launch.md))
 
 ### Pages
 
@@ -106,14 +106,14 @@ python3 scripts/generate-og.py            # per-locale Open Graph plates (ru, be
 
 ```bash
 TELEGRAM_BOT_TOKEN="<your-botfather-token>" \
-APP_URL="https://tarot-beta-seven.vercel.app" \
+APP_URL="https://arcanum-fate.vercel.app" \
 SET_WEBHOOK=1 \
 node scripts/setup-telegram-bot.mjs
 ```
 
 ### Visit
 
-Production: <https://tarot-beta-seven.vercel.app>
+Production: <https://arcanum-fate.vercel.app>
 
 The app is deployed on Vercel (project `tarot`, team `kuzminklk-projects`) and linked to `kuzminklk/tarot`. See [docs/ops/vercel-deployment.md](docs/ops/vercel-deployment.md) and [docs/ops/telegram-mini-app.md](docs/ops/telegram-mini-app.md).
 

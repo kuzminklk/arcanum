@@ -6,7 +6,7 @@ Operational runbook for publishing **«Арканум»** (`Arcanum`) on Vercel 
 - **Clone URLs:** `https://github.com/kuzminklk/tarot.git` (HTTPS) — `git@github.com:kuzminklk/tarot.git` (SSH)
 - **Vercel account:** `kuzminklk`, scope/team: `kuzminklk-projects` (`team_eKHdlzyIpIXyna81thEhuUi0`)
 - **Vercel project:** `tarot` (`prj_4kjWkVBPHymAN2thTIUUIpVkGgTr`, framework Next.js, root directory `./`)
-- **Canonical production URL:** <https://tarot-beta-seven.vercel.app>
+- **Canonical production URL:** <https://arcanum-fate.vercel.app>
 - **Status (2026-12-26): v1.0 live.** Initial production deployment `dpl_FFMzNe5aYGHJGjhqXQaKzDMnuncZ` reached `READY` and passed full route, CSP header and `/api/oracle` verification (see [docs/qa/2026-12-26-launch.md](../qa/2026-12-26-launch.md)).
 
 ## Project settings
@@ -21,7 +21,7 @@ Operational runbook for publishing **«Арканум»** (`Arcanum`) on Vercel 
 | Build Command            | `pnpm build`                                           |
 | Node.js Version          | `24.x` / `26.x`                                        |
 | Production Branch        | `main`                                                 |
-| Public Production Domain | `tarot-beta-seven.vercel.app`                          |
+| Public Production Domain | `arcanum-fate.vercel.app`                              |
 
 ## Optional environment variables
 
@@ -40,9 +40,9 @@ The application deploys and works **with zero required environment variables** t
 
 ```bash
 for l in ru be en; do
-  curl -sS -o /dev/null -w "/$l -> %{http_code}\n" "https://tarot-beta-seven.vercel.app/$l"
-  curl -sS -o /dev/null -w "/$l/deck -> %{http_code}\n" "https://tarot-beta-seven.vercel.app/$l/deck"
-  curl -sS -o /dev/null -w "/$l/credits -> %{http_code}\n" "https://tarot-beta-seven.vercel.app/$l/credits"
+  curl -sS -o /dev/null -w "/$l -> %{http_code}\n" "https://arcanum-fate.vercel.app/$l"
+  curl -sS -o /dev/null -w "/$l/deck -> %{http_code}\n" "https://arcanum-fate.vercel.app/$l/deck"
+  curl -sS -o /dev/null -w "/$l/credits -> %{http_code}\n" "https://arcanum-fate.vercel.app/$l/credits"
 done
 ```
 
