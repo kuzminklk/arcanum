@@ -2,10 +2,10 @@
 
 Operational runbook for publishing **«Арканум»** (`Arcanum`) on Vercel from the standalone GitHub repository. Contains **no secret values**.
 
-- **Repository:** <https://github.com/kuzminklk/tarot> (public, default branch `main`, numeric GitHub ID `1511882373`)
-- **Clone URLs:** `https://github.com/kuzminklk/tarot.git` (HTTPS) — `git@github.com:kuzminklk/tarot.git` (SSH)
+- **Repository:** <https://github.com/kuzminklk/arcanum> (public, default branch `main`, numeric GitHub ID `1511882373`; renamed from `kuzminklk/tarot` on 2026-12-29)
+- **Clone URLs:** `https://github.com/kuzminklk/arcanum.git` (HTTPS) — `git@github.com:kuzminklk/arcanum.git` (SSH)
 - **Vercel account:** `kuzminklk`, scope/team: `kuzminklk-projects` (`team_eKHdlzyIpIXyna81thEhuUi0`)
-- **Vercel project:** `tarot` (`prj_4kjWkVBPHymAN2thTIUUIpVkGgTr`, framework Next.js, root directory `./`)
+- **Vercel project:** `arcanum` (`prj_4kjWkVBPHymAN2thTIUUIpVkGgTr`, framework Next.js, root directory `./`)
 - **Canonical production URL:** <https://arcanum-fate.vercel.app>
 - **Status (2026-12-26): v1.0 live.** Initial production deployment `dpl_FFMzNe5aYGHJGjhqXQaKzDMnuncZ` reached `READY` and passed full route, CSP header and `/api/oracle` verification (see [docs/qa/2026-12-26-launch.md](../qa/2026-12-26-launch.md)).
 
@@ -14,7 +14,7 @@ Operational runbook for publishing **«Арканум»** (`Arcanum`) on Vercel 
 | Setting                  | Value                                                  |
 | ------------------------ | ------------------------------------------------------ |
 | Team / scope             | `kuzminklk-projects` (`team_eKHdlzyIpIXyna81thEhuUi0`) |
-| Project name             | `tarot` (`prj_4kjWkVBPHymAN2thTIUUIpVkGgTr`)           |
+| Project name             | `arcanum` (`prj_4kjWkVBPHymAN2thTIUUIpVkGgTr`)         |
 | Framework preset         | `nextjs`                                               |
 | Root Directory           | `./` (standalone app root)                             |
 | Install Command          | `pnpm install` (`pnpm@11.2.2`)                         |
@@ -27,15 +27,15 @@ Operational runbook for publishing **«Арканум»** (`Arcanum`) on Vercel 
 
 The application deploys and works **with zero required environment variables** thanks to the built-in Symbolic Arcana Synthesis Engine. To activate server-hosted live LLM generation or the Telegram Bot webhook, configure any of the following encrypted variables in Vercel → Project → Settings → Environment Variables:
 
-| Variable                                              | Purpose                                                                                         |
-| ----------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| `DEEPSEEK_API_KEY`                                    | Primary live LLM provider (`deepseek-chat`) for `/api/oracle` and `@arcanum_aurelium_bot`       |
-| `GEMINI_API_KEY`                                      | Optional Google Gemini (`gemini-2.5-flash`) fallback provider in `/api/oracle`                  |
-| `OPENAI_API_KEY`                                      | Optional OpenAI (`gpt-4o-mini`) fallback provider in `/api/oracle`                              |
-| `ORACLE_API_KEY` / `ORACLE_BASE_URL` / `ORACLE_MODEL` | Optional generic OpenAI-compatible provider override                                            |
-| `ARCANUM_TELEGRAM_BOT_TOKEN`                          | Enables `/api/telegram/arcanum` Mini App launcher bot (`@arcanum_fate_bot`)                     |
-| `AURELIUM_TELEGRAM_BOT_TOKEN`                         | Enables `/api/telegram/aurelium` Stargazer chat wizard (`@arcanum_aurelium_bot`)                |
-| `TELEGRAM_WEBHOOK_SECRET`                             | Optional explicit `X-Telegram-Bot-Api-Secret-Token` override (auto-derived via HMAC if omitted) |
+| Variable                                              | Purpose                                                                                                                  |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `DEEPSEEK_API_KEY`                                    | Primary live LLM provider (`deepseek-chat`) for `/api/oracle` and [Звездочёт Аурелий](https://t.me/arcanum_aurelium_bot) |
+| `GEMINI_API_KEY`                                      | Optional Google Gemini (`gemini-2.5-flash`) fallback provider in `/api/oracle`                                           |
+| `OPENAI_API_KEY`                                      | Optional OpenAI (`gpt-4o-mini`) fallback provider in `/api/oracle`                                                       |
+| `ORACLE_API_KEY` / `ORACLE_BASE_URL` / `ORACLE_MODEL` | Optional generic OpenAI-compatible provider override                                                                     |
+| `ARCANUM_TELEGRAM_BOT_TOKEN`                          | Enables `/api/telegram/arcanum` Mini App launcher bot ([Алтарь «Арканум»](https://t.me/arcanum_fate_bot))                |
+| `AURELIUM_TELEGRAM_BOT_TOKEN`                         | Enables `/api/telegram/aurelium` Stargazer chat wizard ([Звездочёт Аурелий](https://t.me/arcanum_aurelium_bot))          |
+| `TELEGRAM_WEBHOOK_SECRET`                             | Optional explicit `X-Telegram-Bot-Api-Secret-Token` override (auto-derived via HMAC if omitted)                          |
 
 ## Post-deploy verification
 

@@ -2,7 +2,7 @@
 
 ### Description
 
-«Арканум» (_Arcanum_) is a trilingual (`ru`, `be`, `en`) Tarot Telegram Mini App and AI Stargazer crafted by [Digital Belarus](https://digital-belarus.vercel.app). Seekers step before an engraved nocturnal altar inside Telegram (or any web browser), choose from four ritual spreads, shuffle and draw from all **78 public-domain 1909 Pamela Colman Smith Tarot plates**, reveal upright and reversed cards with native Telegram haptics, and consult **Stargazer Aurelius** (`Аурелий` / `Аўрэлій`) — a hybrid artificial-intelligence oracle with multi-turn follow-up dialogue, astronomical lunar phase awareness, and a local browser-only Grimoire reading journal. Contact: kuzminkdk@gmail.com · +375 29 850-79-80 · @kuzminklk.
+«Арканум» (_Arcanum_) is a trilingual (`ru`, `be`, `en`) Tarot Telegram Mini App and AI Stargazer crafted by [Digital Belarus](https://digital-belarus.vercel.app). Seekers step before an engraved nocturnal altar inside Telegram (or any web browser), choose from four ritual spreads, shuffle and draw from all **78 public-domain 1909 Pamela Colman Smith Tarot plates**, reveal upright and reversed cards with native Telegram haptics, and consult **Stargazer Aurelius** (`Аурелий` / `Аўрэлій`) — a hybrid artificial-intelligence oracle with multi-turn follow-up dialogue, astronomical lunar phase awareness, and a local browser-only Grimoire reading journal. Contact: kuzminkdk@gmail.com · +375 29 850-79-80 · [Daniel Kuzmin](https://t.me/kuzminklk).
 
 The visual language is **Nocturnal Arcana** — a gilded engraved grimoire in two modes, **Night Ink** (`#0b090e` / `#efe6d5`) and **Daylight Vellum** (`#f4ecdd` / `#e3d5bc` / `#120f16`), seasoned with one restrained **alchemical gold** accent (`#d4a838`, paired with burnished ochre `#7a5600` for accessible light-surface typography), Prata and Cormorant Garamond serifs, Golos Text interface copy, JetBrains Mono astronomical read-outs, 1 px hairlines with astrolabe corner ticks, and all 78 first-edition 1909 _Rider–Waite–Smith_ plates processed reproducibly into gilded nocturnal etchings.
 
@@ -11,7 +11,7 @@ The visual language is **Nocturnal Arcana** — a gilded engraved grimoire in tw
 Development: Visual Studio Code, Antigravity Agent Team (Lead Architect, Visual Designer, Tarot Lore Researcher, Core Developers)  
 Framework: Next.js 16 (App Router), React 19, TypeScript (strict)  
 Internationalisation: next-intl 4 — Russian (`ru`, default), Belarusian (`be`), English (`en`)  
-Telegram Integration: Official Telegram Mini Apps WebApp SDK (`ready`, `expand`, `safeAreaInset`, `HapticFeedback`, `BackButton`, native share) + dual Telegram bots (`@arcanum_fate_bot` Mini App launcher & `@arcanum_aurelium_bot` AI Stargazer chat wizard)  
+Telegram Integration: Official Telegram Mini Apps WebApp SDK (`ready`, `expand`, `safeAreaInset`, `HapticFeedback`, `BackButton`, native share) + dual Telegram bots ([Алтарь «Арканум»](https://t.me/arcanum_fate_bot) Mini App launcher & [Звездочёт Аурелий](https://t.me/arcanum_aurelium_bot) AI Stargazer chat wizard)  
 AI Oracle Engine: Hybrid stateless `/api/oracle` powered on server by DeepSeek (`DEEPSEEK_API_KEY`) plus a built-in zero-key Symbolic Arcana Synthesis Engine  
 Styling: hand-written CSS Modules, CSS custom properties, semantic design tokens  
 Graphics: Python 3 + Pillow gilded etching generator over public-domain 1909 Wikimedia Commons scans, custom inline SVG alchemical sigils  
@@ -41,22 +41,22 @@ Built in Antigravity (`Gemini Carbon (High, Orchestrator)`) as a coordinated res
 4. Authored the complete 78-card trilingual (`ru`, `be`, `en`) Tarot compendium (234 statically generated card detail pages) and synchronized UI message catalogues
 5. Implemented the hybrid `/api/oracle` AI Stargazer (live LLM adapter + deterministic-combinatorial Symbolic Arcana Synthesis Engine with astronomical lunar telemetry, elemental dignities, Yes/No polarity scales and multi-turn follow-up chat)
 6. Built the tactile Telegram Mini App Ritual Altar (cryptographic shuffle, 78-card fan picker, 3D plate flip with haptics, local `localStorage` Grimoire journal, Telegram share and `/api/telegram` Bot webhook)
-7. Verified with `pnpm check` (TypeScript, ESLint, i18n parity, Vitest), published to GitHub (`kuzminklk/tarot`) and launched production on Vercel — <https://arcanum-fate.vercel.app> (`dpl_FFMzNe5aYGHJGjhqXQaKzDMnuncZ`, verified in [docs/qa/2026-12-26-launch.md](docs/qa/2026-12-26-launch.md))
+7. Verified with `pnpm check` (TypeScript, ESLint, i18n parity, Vitest), published to GitHub (`kuzminklk/arcanum`, renamed from `kuzminklk/tarot`) and launched production on Vercel (`arcanum`) — <https://arcanum-fate.vercel.app> (`dpl_FFMzNe5aYGHJGjhqXQaKzDMnuncZ`, verified in [docs/qa/2026-12-26-launch.md](docs/qa/2026-12-26-launch.md))
 
 ### Pages
 
-| Route                    | Contents                                                                                                                         |
-| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
-| `/{locale}`              | Ritual Altar (4 spreads, tactile 78-card draw & flip, AI Stargazer Aurelius & follow-up chat) + 3-part editorial overview        |
-| `/{locale}/deck`         | 78-Card Arcana Compendium with Major/Suit tabs and instant search                                                                |
-| `/{locale}/deck/[slug]`  | 78 statically pre-rendered Arcana pages (`234` localized routes) with upright/reversed meanings, symbolism and Stargazer counsel |
-| `/{locale}/grimoire`     | Client-side `localStorage` reading journal with JSON export and purge controls                                                   |
-| `/{locale}/credits`      | Public attribution for Pamela Colman Smith & A. E. Waite (1909 PD), typography and studio art                                    |
-| `/{locale}/privacy`      | Transparent zero-cookie, zero-analytics, stateless `/api/oracle` privacy policy                                                  |
-| `/api/oracle`            | Stateless POST endpoint for prophecies and follow-up Stargazer dialogue (DeepSeek + Symbolic Engine)                             |
-| `/api/telegram`          | Health status & `?sync=1` synchronizer for both Telegram bots, avatars, commands and webhooks                                    |
-| `/api/telegram/arcanum`  | Webhook for `@arcanum_fate_bot` (Telegram Mini App Altar launcher)                                                               |
-| `/api/telegram/aurelium` | Webhook for `@arcanum_aurelium_bot` (conversational AI Stargazer Aurelius in private DMs & «Чат Арканума»)                       |
+| Route                    | Contents                                                                                                                                             |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/{locale}`              | Ritual Altar (4 spreads, tactile 78-card draw & flip, AI Stargazer Aurelius & follow-up chat) + 3-part editorial overview                            |
+| `/{locale}/deck`         | 78-Card Arcana Compendium with Major/Suit tabs and instant search                                                                                    |
+| `/{locale}/deck/[slug]`  | 78 statically pre-rendered Arcana pages (`234` localized routes) with upright/reversed meanings, symbolism and Stargazer counsel                     |
+| `/{locale}/grimoire`     | Client-side `localStorage` reading journal with JSON export and purge controls                                                                       |
+| `/{locale}/credits`      | Public attribution for Pamela Colman Smith & A. E. Waite (1909 PD), typography and studio art                                                        |
+| `/{locale}/privacy`      | Transparent zero-cookie, zero-analytics, stateless `/api/oracle` privacy policy                                                                      |
+| `/api/oracle`            | Stateless POST endpoint for prophecies and follow-up Stargazer dialogue (DeepSeek + Symbolic Engine)                                                 |
+| `/api/telegram`          | Health status & `?sync=1` synchronizer for both Telegram bots, avatars, commands and webhooks                                                        |
+| `/api/telegram/arcanum`  | Webhook for [Алтарь «Арканум»](https://t.me/arcanum_fate_bot) (Telegram Mini App Altar launcher)                                                     |
+| `/api/telegram/aurelium` | Webhook for [Звездочёт Аурелий](https://t.me/arcanum_aurelium_bot) (conversational AI Stargazer in DMs & [Гостиная](https://t.me/+mTKNNR-_xrk2OGQy)) |
 
 ### To-dos
 
@@ -117,12 +117,12 @@ node scripts/setup-telegram-bot.mjs
 
 Production: <https://arcanum-fate.vercel.app>
 
-The app is deployed on Vercel (project `tarot`, team `kuzminklk-projects`) and linked to `kuzminklk/tarot`. See [docs/ops/vercel-deployment.md](docs/ops/vercel-deployment.md) and [docs/ops/telegram-mini-app.md](docs/ops/telegram-mini-app.md).
+The app is deployed on Vercel (project `arcanum`, team `kuzminklk-projects`) and linked to `kuzminklk/arcanum`. See [docs/ops/vercel-deployment.md](docs/ops/vercel-deployment.md) and [docs/ops/telegram-mini-app.md](docs/ops/telegram-mini-app.md).
 
 ### Clone
 
 ```bash
-git clone https://github.com/kuzminklk/tarot
+git clone https://github.com/kuzminklk/arcanum
 ```
 
 ## Structure
@@ -134,7 +134,7 @@ public/
   brand/                mark.svg, wizard-aurelius.webp, arcanum-bot-icon.png, aurelium-bot-icon.png
   cards-jpg/            78 static JPEG plates for Telegram Bot API sendPhoto
   og/                   per-locale Open Graph images (ru.png, be.png, en.png)
-  telegram/             editorial plates for @arcanum_fate channel posts
+  telegram/             editorial plates for Святилище (t.me/arcanum_fate) channel posts
 scripts/                i18n parity check, tarot etching pipeline, brand/OG generators, Telegram bot setup
 src/app/
   [locale]/             locale layout; altar home, deck hub, 78 deck/[slug] routes,
