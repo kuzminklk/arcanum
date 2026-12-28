@@ -18,6 +18,15 @@ import {
 
 export const maxDuration = 45;
 
+const altarLink = (locale: Locale) =>
+	`<a href="${SITE.telegramBotUrl}">${SITE.telegramBotTitle[locale]}</a>`;
+const aureliusLink = (locale: Locale) =>
+	`<a href="${SITE.aureliumBotUrl}">${SITE.aureliumBotTitle[locale]}</a>`;
+const channelLink = (locale: Locale) =>
+	`<a href="${SITE.telegramChannelUrl}">${SITE.telegramChannelTitle[locale]}</a>`;
+const groupLink = (locale: Locale) =>
+	`<a href="${SITE.telegramGroupInviteUrl}">${SITE.telegramGroupTitle[locale]}</a>`;
+
 const WIZARD_COPY: Record<
 	Locale,
 	{
@@ -39,12 +48,12 @@ const WIZARD_COPY: Record<
 				'',
 				`• Просто <b>напишите мне свой вопрос</b> или назовите любой Аркан — разберём его символику и тени`,
 				`• Вызовите <code>/card</code> для мгновенной Карты Дня с гравюрой или <code>/fate ваш вопрос</code> для расклада «Триада Судьбы» прямо в чате`,
-				`• А для тактильного тасования полной колоды загляните на Алтарь приложения — ${SITE.telegramBotHandle}`,
+				`• А для тактильного тасования полной колоды загляните в ${altarLink('ru')}`,
 				'',
 				`Расскажите: что привело вас сегодня — хотите испытать судьбу быстрым раскладом или побеседовать о Таро и устройстве проекта «Арканум»?`,
 			].join('\n'),
 		help: [
-			`✦ <b>Команды и возможности Звездочёта (${SITE.aureliumBotHandle})</b>`,
+			`✦ <b>Команды: ${aureliusLink('ru')}</b>`,
 			'',
 			`/card (или /daily) — вытянуть гравюру 1909 года прямо в чате`,
 			`/fate [вопрос] — живой расклад из 3 карт «Триада Судьбы» в чате`,
@@ -52,20 +61,20 @@ const WIZARD_COPY: Record<
 			`/about — история и архитектура проекта «Арканум»`,
 			`/help — эта памятка`,
 			'',
-			`Пишите мне свободным текстом в личные сообщения и в гостиной канала ${SITE.telegramChannelHandle}. Интерактивное Mini App живёт в ${SITE.telegramBotHandle}.`,
+			`Пишите мне свободным текстом в личные сообщения и в чате ${groupLink('ru')} канала ${channelLink('ru')}. Интерактивное Mini App живёт в ${altarLink('ru')}.`,
 		].join('\n'),
 		groupWelcome: (names) =>
 			[
-				`✦ Добро пожаловать в гостиную святилища «Арканум», <b>${escapeHtml(names)}</b>!`,
+				`✦ Добро пожаловать в ${groupLink('ru')} канала ${channelLink('ru')}, <b>${escapeHtml(names)}</b>!`,
 				'',
-				`Я — ИИ-Звездочёт Аурелий (${SITE.aureliumBotHandle}). Здесь мы беседуем о символике 78 гравюр 1909 года, тянем карты прямо в чате (<code>/card</code>, <code>/fate</code>) и обсуждаем идеи для нашего Mini App (${SITE.telegramBotHandle}).`,
+				`Я — ${aureliusLink('ru')}. Здесь мы беседуем о символике 78 гравюр 1909 года, тянем карты прямо в чате (<code>/card</code>, <code>/fate</code>) и обсуждаем идеи для Mini App (${altarLink('ru')}).`,
 				'',
 				`Расскажите для знакомства: давно ли вы знакомы с Таро, и какой Аркан сейчас вызывает у вас наибольший интерес?`,
 			].join('\n'),
 		topicPrefix: '✦ <b>Вопрос Звездочёта Аурелия к беседе</b>\n\n',
-		openAltarApp: '✦ Алтарь Mini App',
+		openAltarApp: '✦ Алтарь «Арканум»',
 		openCodex: 'Кодекс 78 Арканов',
-		openChannel: 'Канал @arcanum_fate',
+		openChannel: '✦ Святилище',
 	},
 	be: {
 		startGreeting: (name) =>
@@ -76,12 +85,12 @@ const WIZARD_COPY: Record<
 				'',
 				`• Проста <b>напішыце сваё пытанне</b> альбо назавіце любы Аркан`,
 				`• Выклічце <code>/card</code> для імгненнай Карты Дня з гравюрай ці <code>/fate ваша пытанне</code> для раскладу з 3 карт у чаце`,
-				`• А для тактыльнага тасавання зазірніце ў Mini App Алтар — ${SITE.telegramBotHandle}`,
+				`• А для тактыльнага тасавання зазірніце ў ${altarLink('be')}`,
 				'',
 				`Што прывяло вас сёння да размовы — жаданне выцягнуць карту ці цікавасць да сімволікі Таро і праекта «Арканум»?`,
 			].join('\n'),
 		help: [
-			`✦ <b>Магчымасці Звездара (${SITE.aureliumBotHandle})</b>`,
+			`✦ <b>Магчымасці: ${aureliusLink('be')}</b>`,
 			'',
 			`/card (альбо /daily) — выцягнуць гравюру 1909 года ў чаце`,
 			`/fate [пытанне] — расклад з 3 карт «Трыяда Лёсу» ў чаце`,
@@ -89,20 +98,20 @@ const WIZARD_COPY: Record<
 			`/about — гісторыя і архітэктура праекта «Арканум»`,
 			`/help — гэтая даведка`,
 			'',
-			`Гутарце са мной звычайнымі паведамленнямі тут і ў суполцы ${SITE.telegramChannelHandle}. Mini App Алтар: ${SITE.telegramBotHandle}.`,
+			`Гутарце са мной звычайнымі паведамленнямі тут і ў чаце ${groupLink('be')} канала ${channelLink('be')}. Mini App: ${altarLink('be')}.`,
 		].join('\n'),
 		groupWelcome: (names) =>
 			[
-				`✦ Сардэчна запрашаем у гасціную «Арканума», <b>${escapeHtml(names)}</b>!`,
+				`✦ Сардэчна запрашаем у ${groupLink('be')} канала ${channelLink('be')}, <b>${escapeHtml(names)}</b>!`,
 				'',
-				`Я — ШІ-Звездар Аўрэлій (${SITE.aureliumBotHandle}). Тут мы абмяркоўваем 78 гравюр 1909 года, цягнем карты ў чаце (<code>/card</code>, <code>/fate</code>) і развіваем праект разам.`,
+				`Я — ${aureliusLink('be')}. Тут мы абмяркоўваем 78 гравюр 1909 года, цягнем карты ў чаце (<code>/card</code>, <code>/fate</code>) і развіваем ${altarLink('be')} разам.`,
 				'',
 				`Падзяліцеся для знаёмства: які Аркан Таро вам цяпер найбольш цікавы?`,
 			].join('\n'),
 		topicPrefix: '✦ <b>Пытанне Звездара Аўрэлія да размовы</b>\n\n',
-		openAltarApp: '✦ Алтар Mini App',
+		openAltarApp: '✦ Алтар «Арканум»',
 		openCodex: 'Кодэкс 78 Арканаў',
-		openChannel: 'Канал @arcanum_fate',
+		openChannel: '✦ Свяцілішча',
 	},
 	en: {
 		startGreeting: (name) =>
@@ -113,12 +122,12 @@ const WIZARD_COPY: Record<
 				'',
 				`• Simply <b>write your inquiry</b> or name any Arcana plate to explore its symbolism`,
 				`• Send <code>/card</code> for an instant 1909 plate draw or <code>/fate your question</code> for a live 3-card Triad reading right in chat`,
-				`• Visit ${SITE.telegramBotHandle} whenever you wish to shuffle visually on the Mini App Altar`,
+				`• Visit ${altarLink('en')} whenever you wish to shuffle visually on the Mini App Altar`,
 				'',
 				`What brings you here today — a question for the cards, curiosity about a particular Arcana, or the story behind Arcanum?`,
 			].join('\n'),
 		help: [
-			`✦ <b>Stargazer Aurelius Commands (${SITE.aureliumBotHandle})</b>`,
+			`✦ <b>Commands: ${aureliusLink('en')}</b>`,
 			'',
 			`/card (or /daily) — Draw a 1909 Tarot plate right inside chat`,
 			`/fate [question] — Live 3-card Triad of Fate reading in chat`,
@@ -126,20 +135,20 @@ const WIZARD_COPY: Record<
 			`/about — Architecture & 1909 provenance of Arcanum`,
 			`/help — Show this guide`,
 			'',
-			`Speak with me freely in Russian, Belarusian, or English in DMs or in the ${SITE.telegramChannelHandle} community chat. Mini App Altar: ${SITE.telegramBotHandle}.`,
+			`Speak with me freely in Russian, Belarusian, or English in DMs or in ${groupLink('en')} of ${channelLink('en')}. Mini App: ${altarLink('en')}.`,
 		].join('\n'),
 		groupWelcome: (names) =>
 			[
-				`✦ Welcome to the Arcanum sanctuary parlour, <b>${escapeHtml(names)}</b>!`,
+				`✦ Welcome to the ${groupLink('en')} of ${channelLink('en')}, <b>${escapeHtml(names)}</b>!`,
 				'',
-				`I am AI Stargazer Aurelius (${SITE.aureliumBotHandle}). Here we explore the 78 engraved 1909 plates, draw live cards (<code>/card</code>, <code>/fate</code>), and shape our Mini App (${SITE.telegramBotHandle}) together.`,
+				`I am ${aureliusLink('en')}. Here we explore the 78 engraved 1909 plates, draw live cards (<code>/card</code>, <code>/fate</code>), and shape ${altarLink('en')} together.`,
 				'',
 				`To break the ice: how did your interest in Tarot begin, and which Arcana intrigues you most right now?`,
 			].join('\n'),
 		topicPrefix: '✦ <b>Stargazer Aurelius’s Discussion Prompt</b>\n\n',
-		openAltarApp: '✦ Mini App Altar',
+		openAltarApp: '✦ Arcanum Altar',
 		openCodex: '78 Arcana Codex',
-		openChannel: 'Channel @arcanum_fate',
+		openChannel: '✦ Sanctuary',
 	},
 };
 
@@ -200,6 +209,7 @@ export async function POST(request: Request) {
 				chat_id: chatId,
 				text: WIZARD_COPY[locale].groupWelcome(names),
 				parse_mode: 'HTML',
+				disable_web_page_preview: true,
 				reply_to_message_id: msg.message_id,
 				allow_sending_without_reply: true,
 				reply_markup: buildWizardLinksMarkup(locale),
@@ -253,6 +263,7 @@ export async function POST(request: Request) {
 			chat_id: chatId,
 			text: copy.startGreeting(senderName),
 			parse_mode: 'HTML',
+			disable_web_page_preview: true,
 			...replyOpts,
 			reply_markup: buildWizardLinksMarkup(locale),
 		});
@@ -264,6 +275,7 @@ export async function POST(request: Request) {
 			chat_id: chatId,
 			text: copy.help,
 			parse_mode: 'HTML',
+			disable_web_page_preview: true,
 			...replyOpts,
 			reply_markup: buildWizardLinksMarkup(locale),
 		});
@@ -288,6 +300,7 @@ export async function POST(request: Request) {
 			chat_id: chatId,
 			text: `${copy.topicPrefix}${escapeHtml(questionPrompt)}`,
 			parse_mode: 'HTML',
+			disable_web_page_preview: true,
 			...replyOpts,
 		});
 		return NextResponse.json({ok: true});

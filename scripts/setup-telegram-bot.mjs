@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
  * Configures the two dedicated Arcanum Telegram bots:
- *   1. ARCANUM_TELEGRAM_BOT_TOKEN (@arcanum_fate_bot) — Mini App Altar launcher
- *   2. AURELIUM_TELEGRAM_BOT_TOKEN (@arcanum_aurelium_bot) — AI Stargazer & Chat Wizard
+ *   1. ARCANUM_TELEGRAM_BOT_TOKEN — Алтарь «Арканум» (https://t.me/arcanum_fate_bot) — Mini App Altar launcher
+ *   2. AURELIUM_TELEGRAM_BOT_TOKEN — Звездочёт Аурелий (https://t.me/arcanum_aurelium_bot) — AI Stargazer & Chat Wizard
  *
  * Usage:
  *   ARCANUM_TELEGRAM_BOT_TOKEN="..." \

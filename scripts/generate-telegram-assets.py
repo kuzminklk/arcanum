@@ -286,7 +286,7 @@ def generate_editorial_plates() -> None:
     pillars = [
         ("I · ASTRONOMICAL TELEMETRY", "Расчёт синодического возраста и освещённости Луны"),
         ("II · ELEMENTAL DIGNITIES", "Согласие и напряжение Огня, Воды, Воздуха и Земли"),
-        ("III · LIVE DIALOGUE IN CHAT", "Беседы о Таро и устройстве проекта в @arcanum_fate_bot"),
+        ("III · LIVE DIALOGUE IN CHAT", "Беседы с Аурелием (t.me/arcanum_aurelium_bot)"),
         ("IV · ZERO-TRACKER GRIMOIRE", "Без куки и баз данных: архив живёт только на устройстве"),
     ]
     for idx, (head, desc) in enumerate(pillars):
@@ -329,7 +329,7 @@ def generate_editorial_plates() -> None:
         d3.text((cx + 4, cy + h + 14), slot, fill=GOLD_BRIGHT, font=f_small)
     d3.text(
         (76, 815),
-        "TELEGRAM MINI APP  ·  @ARCANUM_FATE_BOT  ·  RU / BE / EN",
+        "АЛТАРЬ «АРКАНУМ»  ·  T.ME/ARCANUM_FATE_BOT  ·  RU / BE / EN",
         fill=VELLUM_DIM,
         font=f_small,
     )
@@ -373,7 +373,7 @@ def generate_editorial_plates() -> None:
     d4.line([(tx, 710), (1116, 710)], fill=GOLD_DIM, width=1)
     d4.text(
         (tx, 736),
-        "ОБСУЖДЕНИЕ АРКАНА · В КОММЕНТАРИЯХ И «ЧАТЕ АРКАНУМ»",
+        "ОБСУЖДЕНИЕ АРКАНА · В КОММЕНТАРИЯХ И «ГОСТИНОЙ»",
         fill=GOLD_BRIGHT,
         font=f_small,
     )

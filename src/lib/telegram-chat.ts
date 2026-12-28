@@ -3,7 +3,7 @@ import type {Locale} from '@/i18n/routing';
 import {ELEMENT_LABELS, SUIT_LABELS, getDeck, getSpread, type TarotCard} from '@/content/tarot';
 import {getLunarTelemetry} from './lunar';
 import {generateOracleReading, type OracleCardPayload} from './oracle-engine';
-import {SITE, getSiteUrl} from './site';
+import {SITE, getSiteUrl, shortTelegramLink} from './site';
 
 /**
  * Built-in Telegram system pseudobots representing real humans posting
@@ -168,27 +168,45 @@ export function findMentionedCards(text: string, locale: Locale): TarotCard[] {
 		.filter((c): c is TarotCard => Boolean(c));
 }
 
+function tgAnchor(url: string, label: string): string {
+	return `<a href="${url}">${escapeHtml(label)}</a>`;
+}
+
+function tgPlainRef(url: string, label: string): string {
+	return `${label} (${shortTelegramLink(url)})`;
+}
+
+const ALTAR_LINK_RU = tgAnchor(SITE.telegramBotUrl, SITE.telegramBotTitle.ru);
+const ALTAR_LINK_BE = tgAnchor(SITE.telegramBotUrl, SITE.telegramBotTitle.be);
+const ALTAR_LINK_EN = tgAnchor(SITE.telegramBotUrl, SITE.telegramBotTitle.en);
+const AURELIUS_LINK_RU = tgAnchor(SITE.aureliumBotUrl, SITE.aureliumBotTitle.ru);
+const AURELIUS_LINK_BE = tgAnchor(SITE.aureliumBotUrl, SITE.aureliumBotTitle.be);
+const AURELIUS_LINK_EN = tgAnchor(SITE.aureliumBotUrl, SITE.aureliumBotTitle.en);
+const CHANNEL_LINK_RU = tgAnchor(SITE.telegramChannelUrl, SITE.telegramChannelTitle.ru);
+const CHANNEL_LINK_BE = tgAnchor(SITE.telegramChannelUrl, SITE.telegramChannelTitle.be);
+const CHANNEL_LINK_EN = tgAnchor(SITE.telegramChannelUrl, SITE.telegramChannelTitle.en);
+
 const DISCUSSION_TOPICS: Record<Locale, string[]> = {
 	ru: [
 		'Какой из 22 Старших Арканов вызывает у вас наибольшее внутреннее сопротивление — и почему именно он чаще всего оказывается точкой роста?',
 		'Как вы читаете перевёрнутые карты: как предупреждение о внешнем препятствии или как силу, обращённую внутрь?',
 		'В «Аркануме» мы перевели сканы Памелы Колман Смит декабря 1909 года в четырёхтоновый ночной золочёный офорт. Какая гравюра в таком свете раскрылась для вас по-новому?',
-		'Когда вы стоите перед выбором, вам ближе один прицельный Аркан («Карта Дня» / «Вердикт») или развёрнутый «Перекрёсток Пяти Путей» на Алтаре (@arcanum_fate_bot)?',
-		'Мы разделили святилище на два бота: @arcanum_fate_bot хранит Mini App Алтарь, а я (@arcanum_aurelium_bot) веду беседы и расклады в чате. Какой функции вам больше всего хотелось бы в следующих обновлениях?',
+		`Когда вы стоите перед выбором, вам ближе один прицельный Аркан («Карта Дня» / «Вердикт») или развёрнутый «Перекрёсток Пяти Путей» на ${tgPlainRef(SITE.telegramBotUrl, SITE.telegramBotTitle.ru)}?`,
+		`Мы разделили святилище на два бота: ${tgPlainRef(SITE.telegramBotUrl, SITE.telegramBotTitle.ru)} хранит Mini App Алтарь, а я — ${tgPlainRef(SITE.aureliumBotUrl, SITE.aureliumBotTitle.ru)} — веду беседы и расклады в чате. Какой функции вам больше всего хотелось бы в следующих обновлениях?`,
 	],
 	be: [
 		'Які з 22 Старэйшых Арканаў выклікае ў вас найбольшы ўнутраны супраціў — і чаму менавіта ён часцей за ўсё аказваецца кропкай росту?',
 		'Як вы чытаеце перавернутыя карты: як засцярогу пра знешнюю перашкоду ці як сілу, скіраваную ўнутр?',
 		'У «Аркануме» мы перавялі гравюры Памелы Колман Сміт снежня 1909 года ў пазалочаны начны афорт. Якая пласціна ў такім святле адкрылася для вас па-новаму?',
-		'Калі вы стаіце на ростанях, вам бліжэй адзін прыцэльны Аркан альбо разгорнутыя «Ростані Пяці Шляхоў» у @arcanum_fate_bot?',
-		'Мы падзялілі свяцілішча на два боты: @arcanum_fate_bot адкрывае Mini App Алтар, а я (@arcanum_aurelium_bot) вяду жывыя гутаркі ў чаце. Якую магчымасць вы хацелі б убачыць далей?',
+		`Калі вы стаіце на ростанях, вам бліжэй адзін прыцэльны Аркан альбо разгорнутыя «Ростані Пяці Шляхоў» у ${tgPlainRef(SITE.telegramBotUrl, SITE.telegramBotTitle.be)}?`,
+		`Мы падзялілі свяцілішча на два боты: ${tgPlainRef(SITE.telegramBotUrl, SITE.telegramBotTitle.be)} адкрывае Mini App Алтар, а я — ${tgPlainRef(SITE.aureliumBotUrl, SITE.aureliumBotTitle.be)} — вяду жывыя гутаркі ў чаце. Якую магчымасць вы хацелі б убачыць далей?`,
 	],
 	en: [
 		'Which of the 22 Major Arcana stirs the sharpest inner resistance in you — and why do those plates so often mark our truest threshold of growth?',
 		'How do you approach reversed cards at the table: as delayed outer momentum, or as an archetype asking for inward shadow work first?',
 		'In Arcanum we rendered Pamela Colman Smith’s December 1909 plates as four-tone gilded nocturnal etchings. Which card’s details stand out most vividly to your eye?',
-		'When weighing a real crossroads, do you prefer a single pointed plate or the five-card Crossroads spread inside @arcanum_fate_bot?',
-		'We divided the sanctuary into two companions: @arcanum_fate_bot hosts the Mini App Altar while I (@arcanum_aurelium_bot) converse right here in chat. What ritual or feature should we craft next?',
+		`When weighing a real crossroads, do you prefer a single pointed plate or the five-card Crossroads spread inside ${tgPlainRef(SITE.telegramBotUrl, SITE.telegramBotTitle.en)}?`,
+		`We divided the sanctuary into two companions: ${tgPlainRef(SITE.telegramBotUrl, SITE.telegramBotTitle.en)} hosts the Mini App Altar while I — ${tgPlainRef(SITE.aureliumBotUrl, SITE.aureliumBotTitle.en)} — converse right here in chat. What ritual or feature should we craft next?`,
 	],
 };
 
@@ -349,11 +367,11 @@ export function formatProjectOverview(locale: Locale): string {
 			'',
 			`«Арканум» — трохмоўнае (RU · BE · EN) свяцілішча Таро і экасістэма ў Telegram, створаная студыяй «Цыфровая Беларусь»:`,
 			'',
-			`• <b>Два спадарожнікі:</b> ${SITE.telegramBotHandle} адкрывае інтэрактыўны Mini App Алтар і Грымуар, а я (${SITE.aureliumBotHandle}) вяду жывыя гутаркі, тлумачу карты і раблю расклады ў чаце.`,
+			`• <b>Два спадарожнікі:</b> ${ALTAR_LINK_BE} адкрывае інтэрактыўны Mini App Алтар і Грымуар, а я — ${AURELIUS_LINK_BE} — вяду жывыя гутаркі, тлумачу карты і раблю расклады ў чаце.`,
 			`• <b>78 гравюр 1909 года:</b> першае выданне Памелы Колман Сміт і А. Э. Уэйта («Roses & Lilies», грамадскі набытак), пераведзенае ў пазалочаны начны афорт.`,
-			`• <b>Прыватнасць і адкрыты код:</b> ніякіх кукі, трэкераў і серверных баз — Асабісты Грымуар жыве толькі на вашай прыладзе. Код: <a href="${SITE.githubUrl}">github.com/kuzminklk/tarot</a>.`,
+			`• <b>Прыватнасць і адкрыты код:</b> ніякіх кукі, трэкераў і серверных баз — Асабісты Грымуар жыве толькі на вашай прыладзе. Код: <a href="${SITE.githubUrl}">github.com/kuzminklk/arcanum</a>.`,
 			'',
-			`Канал: ${SITE.telegramChannelHandle} · Веб: <a href="${siteUrl}/be">${siteUrl.replace(/^https?:\/\//, '')}</a>`,
+			`Канал: ${CHANNEL_LINK_BE} · Чат: ${tgAnchor(SITE.telegramGroupInviteUrl, SITE.telegramGroupTitle.be)} · Веб: <a href="${siteUrl}/be">${siteUrl.replace(/^https?:\/\//, '')}</a>`,
 			'',
 			`А што вам цікавей за ўсё ў «Аркануме» — візуальны стыль гравюр, сімволіка Арканаў ці інжынерная частка праекта?`,
 		].join('\n');
@@ -364,11 +382,11 @@ export function formatProjectOverview(locale: Locale): string {
 			'',
 			`Arcanum is a trilingual (RU · BE · EN) Tarot sanctuary and Telegram ecosystem crafted by Digital Belarus:`,
 			'',
-			`• <b>Two Dedicated Bots:</b> ${SITE.telegramBotHandle} hosts the tactile Mini App Altar & Grimoire, while I (${SITE.aureliumBotHandle}) converse with seekers, draw cards, and discuss lore right in chat.`,
+			`• <b>Two Dedicated Bots:</b> ${ALTAR_LINK_EN} hosts the tactile Mini App Altar & Grimoire, while I — ${AURELIUS_LINK_EN} — converse with seekers, draw cards, and discuss lore right in chat.`,
 			`• <b>78 Engraved 1909 Plates:</b> Pamela Colman Smith & A. E. Waite’s December 1909 edition (“Roses & Lilies”, Public Domain), etched into four-tone gilded nocturnal plates.`,
-			`• <b>Privacy & Open Source:</b> Zero cookies, zero analytics, zero server database. Code: <a href="${SITE.githubUrl}">github.com/kuzminklk/tarot</a>.`,
+			`• <b>Privacy & Open Source:</b> Zero cookies, zero analytics, zero server database. Code: <a href="${SITE.githubUrl}">github.com/kuzminklk/arcanum</a>.`,
 			'',
-			`Channel: ${SITE.telegramChannelHandle} · Web: <a href="${siteUrl}/en">${siteUrl.replace(/^https?:\/\//, '')}</a>`,
+			`Channel: ${CHANNEL_LINK_EN} · Chat: ${tgAnchor(SITE.telegramGroupInviteUrl, SITE.telegramGroupTitle.en)} · Web: <a href="${siteUrl}/en">${siteUrl.replace(/^https?:\/\//, '')}</a>`,
 			'',
 			`Which side of Arcanum intrigues you most right now — the 1909 Tarot symbolism, the gilded grimoire design, or how the AI oracle is engineered?`,
 		].join('\n');
@@ -378,11 +396,11 @@ export function formatProjectOverview(locale: Locale): string {
 		'',
 		`«Арканум» — трёхъязычное (RU · BE · EN) святилище Таро и Telegram-экосистема, созданная инженерной студией «Цифровая Беларусь»:`,
 		'',
-		`• <b>Два специализированных бота:</b> ${SITE.telegramBotHandle} отвечает за интерактивный Mini App Алтарь, тасование и Гримуар, а я (${SITE.aureliumBotHandle}) веду живые беседы, помогаю толковать судьбу и разбираю Арканы прямо в чате.`,
+		`• <b>Два специализированных бота:</b> ${ALTAR_LINK_RU} отвечает за интерактивный Mini App Алтарь, тасование и Гримуар, а я — ${AURELIUS_LINK_RU} — веду живые беседы, помогаю толковать судьбу и разбираю Арканы прямо в чате.`,
 		`• <b>78 гравюр 1909 года:</b> первое лондонское издание Памелы Колман Смит и А. Э. Уэйта («Roses & Lilies», общественное достояние), переведённое конвейером Python + Pillow в четырёхтоновый золочёный ночной офорт.`,
-		`• <b>Приватность и открытый код:</b> никаких куки, аналитики и серверных баз — Личный Гримуар хранится строго на вашем устройстве. Репозиторий: <a href="${SITE.githubUrl}">github.com/kuzminklk/tarot</a>.`,
+		`• <b>Приватность и открытый код:</b> никаких куки, аналитики и серверных баз — Личный Гримуар хранится строго на вашем устройстве. Репозиторий: <a href="${SITE.githubUrl}">github.com/kuzminklk/arcanum</a>.`,
 		'',
-		`Канал: ${SITE.telegramChannelHandle} · Веб: <a href="${siteUrl}/ru">${siteUrl.replace(/^https?:\/\//, '')}</a>`,
+		`Канал: ${CHANNEL_LINK_RU} · Чат: ${tgAnchor(SITE.telegramGroupInviteUrl, SITE.telegramGroupTitle.ru)} · Веб: <a href="${siteUrl}/ru">${siteUrl.replace(/^https?:\/\//, '')}</a>`,
 		'',
 		`А какая грань «Арканума» вам ближе всего — символика карт 1909 года, визуальный язык ночного гримуара или разделение Алтаря и ИИ-Звездочёта?`,
 	].join('\n');
@@ -467,12 +485,12 @@ export function synthesizeFallbackChatReply(opts: GenerateChatReplyOptions): str
 		);
 	if (isAboutProject) {
 		if (locale === 'be') {
-			return `Дзякуй за цікавасць да «Арканума», ${senderName}! Цяпер у нас два спадарожнікі: ${SITE.telegramBotHandle} адкрывае Mini App Алтар з 78 пазалочанымі гравюрамі 1909 года, а я (${SITE.aureliumBotHandle}) дапамагаю тлумачыць карты і гутару ў чаце. Вы ўжо паспелі паспрабаваць расклад на Алтары ці хочаце выцягнуць карту тут праз /card?`;
+			return `Дзякуй за цікавасць да «Арканума», ${senderName}! Цяпер у нас два спадарожнікі: ${tgPlainRef(SITE.telegramBotUrl, SITE.telegramBotTitle.be)} адкрывае Mini App Алтар з 78 пазалочанымі гравюрамі 1909 года, а я — ${tgPlainRef(SITE.aureliumBotUrl, SITE.aureliumBotTitle.be)} — дапамагаю тлумачыць карты і гутару ў чаце. Вы ўжо паспелі паспрабаваць расклад на Алтары ці хочаце выцягнуць карту тут праз /card?`;
 		}
 		if (locale === 'en') {
-			return `Glad you asked about Arcanum, ${senderName}! We split the sanctuary into two companions: ${SITE.telegramBotHandle} opens the tactile Mini App Altar with all 78 gilded 1909 plates, while I (${SITE.aureliumBotHandle}) interpret fate and converse right here in chat. Have you shuffled a spread in the Mini App yet, or shall we draw a /card together here?`;
+			return `Glad you asked about Arcanum, ${senderName}! We split the sanctuary into two companions: ${tgPlainRef(SITE.telegramBotUrl, SITE.telegramBotTitle.en)} opens the tactile Mini App Altar with all 78 gilded 1909 plates, while I — ${tgPlainRef(SITE.aureliumBotUrl, SITE.aureliumBotTitle.en)} — interpret fate and converse right here in chat. Have you shuffled a spread in the Mini App yet, or shall we draw a /card together here?`;
 		}
-		return `Рад беседе об устройстве «Арканума», ${senderName}! Мы разделили святилище на двух помощников: ${SITE.telegramBotHandle} открывает тактильный Mini App Алтарь с 78 золочёными гравюрами 1909 года, а я (${SITE.aureliumBotHandle}) помогаю разгадывать узоры судьбы и веду беседы в чате. Успели ли вы уже опробовать Алтарь или вытянем карту прямо здесь командой /card?`;
+		return `Рад беседе об устройстве «Арканума», ${senderName}! Мы разделили святилище на двух помощников: ${tgPlainRef(SITE.telegramBotUrl, SITE.telegramBotTitle.ru)} открывает тактильный Mini App Алтарь с 78 золочёными гравюрами 1909 года, а я — ${tgPlainRef(SITE.aureliumBotUrl, SITE.aureliumBotTitle.ru)} — помогаю разгадывать узоры судьбы и веду беседы в чате. Успели ли вы уже опробовать Алтарь или вытянем карту прямо здесь командой /card?`;
 	}
 
 	const topicQuestion = pickDiscussionTopic(locale);
@@ -513,16 +531,16 @@ export async function generateTelegramChatReply(opts: GenerateChatReplyOptions):
 				: 'Write strictly in literate, warm, atmospheric Russian.';
 
 	const systemPrompt = [
-		`You are Stargazer Aurelius (${SITE.wizard[opts.locale]}), operating as the dedicated AI Wizard & Assistant bot ${SITE.aureliumBotHandle} inside the "Arcanum" («Арканум») Tarot ecosystem (${opts.isGroup ? 'conversing in the official community group «Чат Арканума»' : 'in a 1-on-1 private chat'}).`,
+		`You are Stargazer Aurelius (${SITE.wizard[opts.locale]}), operating as the dedicated AI Wizard & Assistant bot ${tgPlainRef(SITE.aureliumBotUrl, SITE.aureliumBotTitle[opts.locale])} inside the "Arcanum" («Арканум») Tarot ecosystem (${opts.isGroup ? `conversing in the official community group «${SITE.telegramGroupTitle[opts.locale]}»` : 'in a 1-on-1 private chat'}).`,
 		localeRule,
 		'TWO-BOT ARCHITECTURE OF ARCANUM:',
-		`- Application Bot (${SITE.telegramBotHandle}): Dedicated gateway to the interactive Telegram Mini App Altar (${siteUrl}), tactile 78-card shuffle, 4 spreads, Codex, and device-only localStorage Grimoire.`,
-		`- Wizard & Assistant Bot (YOU, ${SITE.aureliumBotHandle}): Dedicated AI Stargazer, Tarot scholar, and conversational guide who talks with people in chat, draws quick cards (/card) and 3-card readings (/fate), illuminates fate symbolically, and discusses Tarot & the Arcanum project.`,
-		`- Channel: ${SITE.telegramChannelHandle}, Open-source repo: ${SITE.githubUrl}, built by engineer Daniel Kuzmin ("Digital Belarus" / «Цифровая Беларусь», Minsk, ${SITE.studioUrl}).`,
+		`- Application Bot (${tgPlainRef(SITE.telegramBotUrl, SITE.telegramBotTitle[opts.locale])}): Dedicated gateway to the interactive Telegram Mini App Altar (${siteUrl}), tactile 78-card shuffle, 4 spreads, Codex, and device-only localStorage Grimoire.`,
+		`- Wizard & Assistant Bot (YOU, ${tgPlainRef(SITE.aureliumBotUrl, SITE.aureliumBotTitle[opts.locale])}): Dedicated AI Stargazer, Tarot scholar, and conversational guide who talks with people in chat, draws quick cards (/card) and 3-card readings (/fate), illuminates fate symbolically, and discusses Tarot & the Arcanum project.`,
+		`- Channel: ${tgPlainRef(SITE.telegramChannelUrl, SITE.telegramChannelTitle[opts.locale])}, Chat: ${tgPlainRef(SITE.telegramGroupInviteUrl, SITE.telegramGroupTitle[opts.locale])}, Open-source repo: ${SITE.githubUrl}, built by engineer Daniel Kuzmin ("Digital Belarus" / «Цифровая Беларусь», Minsk, ${SITE.studioUrl}).`,
 		'- Visual craft: "Nocturnal Arcana" — all 78 public-domain December 1909 Pamela Colman Smith & A. E. Waite ("Roses & Lilies") Tarot scans processed via Python + Pillow into 4-stop gilded copperplate etchings (#0b090e obsidian, umber, bronze-gold #d4a838, aged vellum #f2e9d8). Zero cookies, zero analytics, zero database.',
 		`- Current moon: ${lunar.label} (${lunar.illumination}% illuminated) — ${lunar.omen}`,
 		'CONVERSATION RULES:',
-		'1. Reply warmly, insightfully, and concisely (2 to 5 sentences, clean plain text without Markdown ** or ### symbols).',
+		'1. Reply warmly, insightfully, and concisely (2 to 5 sentences, clean plain text without Markdown ** or ### symbols). When referencing bots, the channel, or the chat, use their human title with a t.me/... link (e.g. "Алтарь «Арканум» (t.me/arcanum_fate_bot)") rather than a bare @username.',
 		'2. Frame Tarot and fate honestly as symbolic reflection, archetypes, and personal insight — never fatalistic threats or medical/legal/financial certainty.',
 		'3. ESSENTIAL: Always end your reply with ONE engaging, natural question back to the person — asking about their experience/thoughts on a Tarot card, archetype, or spread, OR their impressions and ideas for the Arcanum project!',
 	].join('\n');

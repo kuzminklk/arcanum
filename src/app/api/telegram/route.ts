@@ -107,51 +107,54 @@ export async function GET(request: Request) {
 		results.arcanumShortDescRu = await callBotJson(arcanumToken, 'setMyShortDescription', {
 			language_code: 'ru',
 			short_description:
-				'Приложение «Арканум»: 78 золочёных гравюр Таро 1909 года, расклады и Гримуар. Звездочёт: @arcanum_aurelium_bot',
+				'Алтарь «Арканум»: 78 гравюр 1909 года и расклады. Звездочёт Аурелий: t.me/arcanum_aurelium_bot',
 		});
 		results.arcanumShortDescBe = await callBotJson(arcanumToken, 'setMyShortDescription', {
 			language_code: 'be',
 			short_description:
-				'Праграма «Арканум»: 78 пазалочаных гравюр Таро 1909 года, расклады і Грымуар. Звездар: @arcanum_aurelium_bot',
+				'Алтар «Арканум»: 78 гравюр 1909 года і расклады. Звездар Аўрэлій: t.me/arcanum_aurelium_bot',
 		});
 		results.arcanumShortDescEn = await callBotJson(arcanumToken, 'setMyShortDescription', {
 			short_description:
-				'Arcanum Mini App: 78 gilded 1909 Tarot plates, 4 spreads & local Grimoire. AI Wizard: @arcanum_aurelium_bot',
+				'Arcanum Altar: 78 gilded 1909 Tarot plates & Grimoire. Aurelius: t.me/arcanum_aurelium_bot',
 		});
 
 		results.arcanumDescRu = await callBotJson(arcanumToken, 'setMyDescription', {
 			language_code: 'ru',
 			description: [
-				'✦ Арканум · Интерактивный Алтарь Таро (Mini App)',
+				'✦ Алтарь «Арканум» · Интерактивное Таро (Mini App)',
 				'',
 				'78 золочёных гравюр Памелы Колман Смит (1909), четыре ритуальных расклада, расчёт фазы Луны и приватный Личный Гримуар без куки и трекеров.',
 				'',
 				'• Нажмите «✦ Алтарь» для запуска приложения',
-				'• Живая беседа и толкование со Звездочётом Аурелием: @arcanum_aurelium_bot',
-				'• Канал святилища: @arcanum_fate',
+				'• Живая беседа: Звездочёт Аурелий (t.me/arcanum_aurelium_bot)',
+				'• Канал: Святилище (t.me/arcanum_fate)',
+				'• Чат: Гостиная (t.me/+mTKNNR-_xrk2OGQy)',
 			].join('\n'),
 		});
 		results.arcanumDescBe = await callBotJson(arcanumToken, 'setMyDescription', {
 			language_code: 'be',
 			description: [
-				'✦ Арканум · Інтэрактыўны Алтар Таро (Mini App)',
+				'✦ Алтар «Арканум» · Інтэрактыўнае Таро (Mini App)',
 				'',
 				'78 пазалочаных гравюр Памелы Колман Сміт (1909), чатыры расклады, фаза Месяца і прыватны Грымуар без кукі і трэкераў.',
 				'',
 				'• Націсніце «✦ Алтар» для запуску праграмы',
-				'• Жывая гутарка са Звездаром Аўрэліем: @arcanum_aurelium_bot',
-				'• Канал: @arcanum_fate',
+				'• Жывая гутарка: Звездар Аўрэлій (t.me/arcanum_aurelium_bot)',
+				'• Канал: Свяцілішча (t.me/arcanum_fate)',
+				'• Чат: Гасціная (t.me/+mTKNNR-_xrk2OGQy)',
 			].join('\n'),
 		});
 		results.arcanumDescEn = await callBotJson(arcanumToken, 'setMyDescription', {
 			description: [
-				'✦ Arcanum · Interactive Tarot Sanctuary (Mini App)',
+				'✦ Arcanum Altar · Interactive Tarot Sanctuary (Mini App)',
 				'',
 				'78 gilded 1909 Pamela Colman Smith Tarot plates, four spreads, lunar telemetry, and a local-only Grimoire.',
 				'',
 				'• Open the Mini App Altar below',
-				'• Live chat with AI Stargazer Aurelius: @arcanum_aurelium_bot',
-				'• Channel: @arcanum_fate',
+				'• Live chat: Stargazer Aurelius (t.me/arcanum_aurelium_bot)',
+				'• Channel: Sanctuary (t.me/arcanum_fate)',
+				'• Chat: Parlour (t.me/+mTKNNR-_xrk2OGQy)',
 			].join('\n'),
 		});
 
@@ -186,17 +189,17 @@ export async function GET(request: Request) {
 			drop_pending_updates: false,
 		});
 
-		// Update Channel & Group bios to name both specialized bots cleanly
+		// Update Channel & Group bios with readable titles and t.me links
 		results.channelDesc = await callBotJson(arcanumToken, 'setChatDescription', {
 			chat_id: SITE.telegramChannelId,
 			description:
-				'Святилище Таро «Арканум»: 78 золочёных гравюр 1909 года, разборы Арканов и открытая инженерия. Алтарь Mini App: @arcanum_fate_bot · ИИ-Звездочёт Аурелий: @arcanum_aurelium_bot · arcanum-fate.vercel.app',
+				'Святилище Таро «Арканум»: 78 гравюр 1909 года и открытый код. Алтарь «Арканум»: t.me/arcanum_fate_bot · Звездочёт Аурелий: t.me/arcanum_aurelium_bot · Гостиная: t.me/+mTKNNR-_xrk2OGQy · arcanum-fate.vercel.app',
 		});
 
 		results.groupDesc = await callBotJson(arcanumToken, 'setChatDescription', {
 			chat_id: SITE.telegramGroupId,
 			description:
-				'Гостиная святилища @arcanum_fate. Обсуждаем 78 Арканов Таро и развитие проекта. С вами в чате беседует ИИ-Звездочёт Аурелий (@arcanum_aurelium_bot), а Mini App Алтарь открывается в @arcanum_fate_bot!',
+				'Гостиная канала «Святилище» (t.me/arcanum_fate). Обсуждаем 78 Арканов и проект «Арканум». В чате отвечает Звездочёт Аурелий: t.me/arcanum_aurelium_bot · Алтарь «Арканум»: t.me/arcanum_fate_bot',
 		});
 
 		if (updateChatPhotos) {
@@ -264,16 +267,16 @@ export async function GET(request: Request) {
 		results.aureliumShortDescRu = await callBotJson(aureliumToken, 'setMyShortDescription', {
 			language_code: 'ru',
 			short_description:
-				'ИИ-Звездочёт Аурелий: живые беседы о Таро, толкование судьбы и расклады в чате. Алтарь Mini App: @arcanum_fate_bot',
+				'ИИ-Звездочёт Аурелий: беседы о Таро и расклады в чате. Алтарь: t.me/arcanum_fate_bot',
 		});
 		results.aureliumShortDescBe = await callBotJson(aureliumToken, 'setMyShortDescription', {
 			language_code: 'be',
 			short_description:
-				'ШІ-Звездар Аўрэлій: жывыя гутаркі пра Таро, тлумачэнне лёсу і расклады ў чаце. Алтар Mini App: @arcanum_fate_bot',
+				'ШІ-Звездар Аўрэлій: гутаркі пра Таро і расклады ў чаце. Алтар: t.me/arcanum_fate_bot',
 		});
 		results.aureliumShortDescEn = await callBotJson(aureliumToken, 'setMyShortDescription', {
 			short_description:
-				'AI Stargazer Aurelius: live Tarot dialogue, fate readings & lore assistant. Mini App Altar: @arcanum_fate_bot',
+				'AI Stargazer Aurelius: Tarot dialogue & chat readings. Altar: t.me/arcanum_fate_bot',
 		});
 
 		results.aureliumDescRu = await callBotJson(aureliumToken, 'setMyDescription', {
@@ -284,8 +287,9 @@ export async function GET(request: Request) {
 				'Я веду живые беседы о символике Таро 1909 года, помогаю увидеть узоры судьбы и рассказываю об устройстве проекта «Арканум».',
 				'',
 				'• Напишите любой вопрос или назовите интересующий Аркан',
-				'• Команды в чате: /card (карта с гравюрой) и /fate (расклад из 3 карт)',
-				'• Приложение Алтарь: @arcanum_fate_bot · Канал: @arcanum_fate',
+				'• Команды в чате: /card и /fate',
+				'• Алтарь «Арканум»: t.me/arcanum_fate_bot',
+				'• Канал «Святилище»: t.me/arcanum_fate',
 			].join('\n'),
 		});
 		results.aureliumDescBe = await callBotJson(aureliumToken, 'setMyDescription', {
@@ -296,7 +300,9 @@ export async function GET(request: Request) {
 				'Я вяду жывыя гутаркі пра сімволіку Таро 1909 года, дапамагаю чытаць узоры лёсу і распавядаю пра праект «Арканум».',
 				'',
 				'• Напішыце сваё пытанне альбо назавіце Аркан',
-				'• Каманды: /card і /fate · Mini App Алтар: @arcanum_fate_bot',
+				'• Каманды: /card і /fate',
+				'• Алтар «Арканум»: t.me/arcanum_fate_bot',
+				'• Канал «Свяцілішча»: t.me/arcanum_fate',
 			].join('\n'),
 		});
 		results.aureliumDescEn = await callBotJson(aureliumToken, 'setMyDescription', {
@@ -305,7 +311,8 @@ export async function GET(request: Request) {
 				'',
 				'Converse with me about any of the 78 December 1909 Tarot plates, draw /card or /fate readings right in chat, and explore the Arcanum project.',
 				'',
-				'• Mini App Altar: @arcanum_fate_bot · Channel: @arcanum_fate',
+				'• Arcanum Altar: t.me/arcanum_fate_bot',
+				'• Channel «Sanctuary»: t.me/arcanum_fate',
 			].join('\n'),
 		});
 

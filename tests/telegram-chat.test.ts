@@ -7,6 +7,8 @@ import {
 	detectChatLocale,
 	drawQuickChatCard,
 	findMentionedCards,
+	formatProjectOverview,
+	pickDiscussionTopic,
 	shouldBotRespondInChat,
 	synthesizeFallbackChatReply,
 	verifyWebhookSecret,
@@ -201,6 +203,26 @@ describe('Telegram conversational Stargazer Aurelius (@arcanum_aurelium_bot) log
 		});
 		expect(reply).toContain('Звезда');
 		expect(reply.trim().endsWith('?')).toBe(true);
+		expect(reply).not.toMatch(/@arcanum_/);
+
+		const projectReply = synthesizeFallbackChatReply({
+			text: 'Расскажи про ваш проект и ботов',
+			locale: 'ru',
+			senderName: 'Даниил',
+			isGroup: true,
+		});
+		expect(projectReply).toContain('t.me/arcanum_fate_bot');
+		expect(projectReply).toContain('t.me/arcanum_aurelium_bot');
+		expect(projectReply).not.toMatch(/@arcanum_/);
+
+		const overview = formatProjectOverview('en');
+		expect(overview).toContain('<a href="https://t.me/arcanum_fate_bot">Arcanum Altar</a>');
+		expect(overview).toContain('github.com/kuzminklk/arcanum');
+		expect(overview).not.toMatch(/@arcanum_/);
+
+		for (let i = 0; i < 5; i += 1) {
+			expect(pickDiscussionTopic('ru', i)).not.toMatch(/@arcanum_/);
+		}
 	});
 
 	it('draws a valid quick chat card and verifies deterministic webhook secrets', () => {
