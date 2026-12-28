@@ -153,7 +153,6 @@ const WIZARD_COPY: Record<
 };
 
 function buildWizardLinksMarkup(locale: Locale) {
-	const siteUrl = getSiteUrl();
 	const c = WIZARD_COPY[locale];
 	return {
 		inline_keyboard: [
@@ -163,8 +162,8 @@ function buildWizardLinksMarkup(locale: Locale) {
 					url: `${SITE.telegramBotUrl}?start=altar`,
 				},
 				{
-					text: c.openCodex,
-					url: `${siteUrl}/${locale}/deck`,
+					text: c.openChannel,
+					url: SITE.telegramChannelUrl,
 				},
 			],
 		],
@@ -259,14 +258,25 @@ export async function POST(request: Request) {
 		: {reply_to_message_id: msg.message_id, allow_sending_without_reply: true};
 
 	if (command === 'start') {
-		await callBotJson(botToken, 'sendMessage', {
+		const greetingCaption = copy.startGreeting(senderName);
+		const photoRes = await callBotJson(botToken, 'sendPhoto', {
 			chat_id: chatId,
-			text: copy.startGreeting(senderName),
+			photo: `${getSiteUrl()}/brand/aurelium-bot-icon.jpg`,
+			caption: greetingCaption,
 			parse_mode: 'HTML',
-			disable_web_page_preview: true,
 			...replyOpts,
 			reply_markup: buildWizardLinksMarkup(locale),
 		});
+		if (!photoRes.ok) {
+			await callBotJson(botToken, 'sendMessage', {
+				chat_id: chatId,
+				text: greetingCaption,
+				parse_mode: 'HTML',
+				disable_web_page_preview: true,
+				...replyOpts,
+				reply_markup: buildWizardLinksMarkup(locale),
+			});
+		}
 		return NextResponse.json({ok: true});
 	}
 

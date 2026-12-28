@@ -262,15 +262,32 @@ export async function POST(request: Request) {
 		text = c.chatRedirect;
 	}
 
+	const replyOpts = isPrivate
+		? {}
+		: {reply_to_message_id: msg.message_id, allow_sending_without_reply: true};
+	const markup = buildAppBotMarkup(locale, isPrivate, subPath);
+
+	if (command === 'start' || command === 'altar') {
+		const photoRes = await callBotJson(botToken, 'sendPhoto', {
+			chat_id: msg.chat.id,
+			photo: `${getSiteUrl()}/og/${locale}.png`,
+			caption: text,
+			parse_mode: 'HTML',
+			...replyOpts,
+			reply_markup: markup,
+		});
+		if (photoRes.ok) {
+			return NextResponse.json({ok: true});
+		}
+	}
+
 	await callBotJson(botToken, 'sendMessage', {
 		chat_id: msg.chat.id,
 		text,
 		parse_mode: 'HTML',
 		disable_web_page_preview: true,
-		...(isPrivate
-			? {}
-			: {reply_to_message_id: msg.message_id, allow_sending_without_reply: true}),
-		reply_markup: buildAppBotMarkup(locale, isPrivate, subPath),
+		...replyOpts,
+		reply_markup: markup,
 	});
 
 	return NextResponse.json({ok: true});

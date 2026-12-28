@@ -10,45 +10,106 @@
 	width: 100%;
 }
 
-.locales {
-	display: inline-flex;
-	align-items: center;
-	border: 1px solid var(--line);
+.localeDropdown {
+	position: relative;
 }
 
-.localeLink {
+.localeTrigger {
 	display: inline-flex;
 	align-items: center;
-	justify-content: center;
+	justify-content: space-between;
+	gap: 0.48rem;
 	min-height: 2rem;
-	padding: 0.3rem 0.56rem;
+	padding: 0.3rem 0.65rem;
+	border: 1px solid var(--line);
+	background-color: var(--bg);
 	font-family: var(--font-mono);
-	font-size: 0.7rem;
-	letter-spacing: 0.08em;
-	text-transform: uppercase;
-	color: var(--muted);
-	border-right: 1px solid var(--line);
+	font-size: 0.72rem;
+	letter-spacing: 0.04em;
+	color: var(--fg-dim);
 	transition:
+		border-color var(--dur-fast) var(--ease-out),
 		color var(--dur-fast) var(--ease-out),
 		background-color var(--dur-fast) var(--ease-out);
 }
 
-.localeLink:last-child {
-	border-right: 0;
+.localeTrigger:hover,
+.localeTrigger[aria-expanded='true'] {
+	border-color: var(--accent);
+	color: var(--fg-strong);
+	background-color: var(--bg-raised);
 }
 
-.localeLink:hover {
+.localeGlobe {
+	color: var(--accent-text);
+	font-size: 0.78rem;
+	line-height: 1;
+}
+
+.chevron {
+	font-size: 0.72rem;
+	line-height: 1;
+	color: var(--muted);
+	transition: transform var(--dur-fast) var(--ease-out);
+}
+
+.chevronOpen {
+	transform: rotate(180deg);
+}
+
+.localeMenu {
+	position: absolute;
+	z-index: 100;
+	min-width: 10.5rem;
+	border: 1px solid var(--line-gold);
+	background-color: var(--bg-raised);
+	display: flex;
+	flex-direction: column;
+}
+
+.localeMenuDown {
+	top: calc(100% + 4px);
+	right: 0;
+}
+
+.localeMenuUp {
+	bottom: calc(100% + 4px);
+	left: 0;
+}
+
+.localeMenu li + li {
+	border-top: 1px solid var(--line);
+}
+
+.localeOption {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--space-3);
+	min-height: 2.35rem;
+	padding: 0.45rem 0.8rem;
+	font-family: var(--font-sans);
+	font-size: var(--text-sm);
+	color: var(--fg);
+	transition:
+		background-color var(--dur-fast) var(--ease-out),
+		color var(--dur-fast) var(--ease-out);
+}
+
+.localeOption:hover {
+	background-color: var(--bg-surface);
 	color: var(--fg-strong);
 }
 
-.localeActive {
-	background-color: var(--accent);
-	color: var(--accent-ink);
-	font-weight: 600;
+.localeOptionActive {
+	background-color: var(--bg-surface);
+	color: var(--accent-text);
+	font-weight: 500;
 }
 
-.localeActive:hover {
-	color: var(--accent-ink);
+.activeMark {
+	color: var(--accent-text);
+	font-size: 0.7rem;
 }
 
 .themeBtn {
@@ -74,9 +135,13 @@
 	color: var(--fg-strong);
 }
 
-.controlsFooter .localeLink,
+.controlsFooter .localeTrigger,
 .controlsFooter .themeBtn {
 	min-height: 2.75rem;
 	padding-inline: 0.9rem;
-	font-size: 0.72rem;
+	font-size: 0.76rem;
+}
+
+.controlsFooter .localeOption {
+	min-height: 2.75rem;
 }

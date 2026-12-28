@@ -21,12 +21,13 @@ Related: [Telegram Mini App runbook](../ops/telegram-mini-app.md) | [image credi
 
 1. **[Алтарь «Арканум»](https://t.me/arcanum_fate_bot) (`src/app/api/telegram/arcanum/route.ts`) — Ritual Mini App Launcher:**
     - Serves the persistent `✦ Алтарь` WebApp Menu Button and deep-link commands (`/start`, `/altar`, `/daily`, `/fate`, `/crossroads`, `/deck`, `/grimoire`, `/help`).
-    - Uses `web_app` buttons in private DMs and safe `t.me/arcanum_fate_bot?start=...` links in supergroups (avoiding Telegram `BUTTON_TYPE_INVALID` in groups) while pointing conversational queries directly to [Звездочёт Аурелий](https://t.me/arcanum_aurelium_bot).
+    - Uses `web_app` buttons in private DMs and safe `t.me/arcanum_fate_bot?start=...` links in supergroups (avoiding Telegram `BUTTON_TYPE_INVALID` in groups) while sending localized `/og/{locale}.png` greeting cards on `/start` and `/altar` and pointing conversational queries to `@arcanum_aurelium_bot`.
     - In shared group chats, responds only to Mini-App-specific bare commands (`/altar`, `/deck`, `/grimoire`, `/crossroads`) or explicit bot-targeted commands so the two bots never double-reply.
 2. **[Звездочёт Аурелий](https://t.me/arcanum_aurelium_bot) (`src/app/api/telegram/aurelium/route.ts` + `src/lib/telegram-chat.ts`) — Conversational AI Stargazer:**
     - **Tarot & project dialogue:** Answers questions in Russian, Belarusian or English about any of the 78 December 1909 Pamela Colman Smith cards and the Arcanum project.
     - **Active curiosity:** Every conversational reply ends with an engaging follow-up question back to the interlocutor.
     - **Interactive chat commands:**
+        - `/start` — greets seekers with `public/brand/aurelium-bot-icon.jpg` and Telegram-only links ([Алтарь «Арканум»](https://t.me/arcanum_fate_bot) and [Святилище](https://t.me/arcanum_fate)).
         - `/card` (`/daily`) — cryptographically draws one of the 78 plates right inside chat with its gilded JPEG image (`/cards-jpg/<slug>.jpg`), interpretation and a reflective question.
         - `/fate` — draws a quick 3-card «Triad of Fate» reading directly inside the chat thread.
         - `/topic` (`/ask`) — posts a fresh Tarot or project discussion prompt.

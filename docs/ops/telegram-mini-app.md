@@ -19,8 +19,11 @@ Once `ARCANUM_TELEGRAM_BOT_TOKEN` and `AURELIUM_TELEGRAM_BOT_TOKEN` are configur
 # Check health & configuration flags (never exposes secrets)
 curl -sS "https://arcanum-fate.vercel.app/api/telegram"
 
-# Sync localized commands, descriptions, menu buttons, bot profile photos, and HMAC webhooks
+# Sync localized commands, descriptions (@mentions), menu buttons, bot profile photos, and HMAC webhooks
 curl -sS "https://arcanum-fate.vercel.app/api/telegram?sync=1&bot_photos=1"
+
+# Also replace legacy external-URL buttons on inaugural channel/group posts with Telegram-only links
+curl -sS "https://arcanum-fate.vercel.app/api/telegram?sync=1&clean_post_buttons=1"
 ```
 
 You can also run the standalone CLI helper locally:

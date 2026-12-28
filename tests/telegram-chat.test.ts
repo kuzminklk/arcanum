@@ -211,17 +211,16 @@ describe('Telegram conversational Stargazer Aurelius (@arcanum_aurelium_bot) log
 			senderName: 'Даниил',
 			isGroup: true,
 		});
-		expect(projectReply).toContain('t.me/arcanum_fate_bot');
-		expect(projectReply).toContain('t.me/arcanum_aurelium_bot');
-		expect(projectReply).not.toMatch(/@arcanum_/);
+		expect(projectReply).toContain('@arcanum_fate_bot');
+		expect(projectReply).toContain('@arcanum_aurelium_bot');
 
 		const overview = formatProjectOverview('en');
 		expect(overview).toContain('<a href="https://t.me/arcanum_fate_bot">Arcanum Altar</a>');
 		expect(overview).toContain('github.com/kuzminklk/arcanum');
-		expect(overview).not.toMatch(/@arcanum_/);
+		expect(overview).not.toContain('vercel.app');
 
 		for (let i = 0; i < 5; i += 1) {
-			expect(pickDiscussionTopic('ru', i)).not.toMatch(/@arcanum_/);
+			expect(pickDiscussionTopic('ru', i)).not.toContain('t.me/');
 		}
 	});
 
