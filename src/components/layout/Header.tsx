@@ -2,9 +2,9 @@
 
 import {useTranslations} from 'next-intl';
 import {Link, usePathname} from '@/i18n/navigation';
-import {localeNames, locales, type Locale} from '@/i18n/routing';
+import type {Locale} from '@/i18n/routing';
 import {AlchemicalMark} from '@/components/brand/Sigils';
-import {useTelegram} from '@/components/telegram/TelegramProvider';
+import {PreferencesControls} from '@/components/layout/PreferencesControls';
 import {SITE} from '@/lib/site';
 import {triggerHaptic} from '@/lib/telegram';
 import styles from './Header.module.css';
@@ -17,7 +17,6 @@ interface HeaderProps {
 export function Header({locale, lunarSummary}: HeaderProps) {
 	const t = useTranslations('nav');
 	const pathname = usePathname();
-	const {theme, toggleTheme, insideTelegram} = useTelegram();
 
 	const navItems = [
 		{href: '/', label: t('altar'), glyph: '✦', match: (p: string) => p === '/'},
@@ -36,9 +35,6 @@ export function Header({locale, lunarSummary}: HeaderProps) {
 		{href: '/credits', label: t('credits'), glyph: '§', match: (p: string) => p === '/credits'},
 	];
 
-	const visibleThemeText = theme === 'dark' ? t('themeDark') : t('themeLight');
-	const themeActionText = theme === 'dark' ? t('switchToLight') : t('switchToDark');
-
 	return (
 		<>
 			<header className={styles.header} id="top">
@@ -47,10 +43,7 @@ export function Header({locale, lunarSummary}: HeaderProps) {
 						<AlchemicalMark size={26} />
 						<span className={styles.brandText}>
 							<span className={styles.brandTitle}>{SITE.brand[locale]}</span>
-							<span className={styles.lunarReadout}>
-								{lunarSummary}
-								{insideTelegram ? ` · ${t('telegramBadge')}` : ''}
-							</span>
+							<span className={styles.lunarReadout}>{lunarSummary}</span>
 						</span>
 					</Link>
 
@@ -70,38 +63,8 @@ export function Header({locale, lunarSummary}: HeaderProps) {
 						})}
 					</nav>
 
-					<div className={styles.controls}>
-						<div className={styles.locales} role="group" aria-label="Language">
-							{locales.map((candidate) => {
-								const active = candidate === locale;
-								return (
-									<Link
-										key={candidate}
-										href={pathname}
-										locale={candidate}
-										scroll={false}
-										onClick={() => triggerHaptic({type: 'selection'})}
-										className={`${styles.localeLink} ${active ? styles.localeActive : ''}`}
-										aria-current={active ? 'true' : undefined}
-										lang={candidate}
-									>
-										{localeNames[candidate].short}
-									</Link>
-								);
-							})}
-						</div>
-
-						<button
-							type="button"
-							onClick={toggleTheme}
-							className={styles.themeBtn}
-							aria-pressed={theme === 'light'}
-							aria-label={`${visibleThemeText} — ${themeActionText}`}
-							title={themeActionText}
-						>
-							<span aria-hidden="true">{theme === 'dark' ? '☾' : '☼'}</span>
-							<span>{visibleThemeText}</span>
-						</button>
+					<div className={styles.controlsWrap}>
+						<PreferencesControls locale={locale} variant="header" />
 					</div>
 				</div>
 			</header>

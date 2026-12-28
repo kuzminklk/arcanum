@@ -25,6 +25,8 @@
 		"themeLight": "Пергамент",
 		"switchToLight": "Переключить на дневной пергамент",
 		"switchToDark": "Переключить на ночные чернила",
+		"languageLabel": "Язык",
+		"preferencesLabel": "Язык и тема",
 		"menuOpen": "Открыть меню",
 		"menuClose": "Закрыть меню",
 		"telegramBadge": "Telegram"
@@ -226,7 +228,7 @@
 			{
 				"number": "05",
 				"title": "Контакты разработчика",
-				"body": "По вопросам работы приложения и исходного кода: Даниил Кузьмин («Цифровая Беларусь»), e-mail kuzminkdk@gmail.com, телефон +375 29 850-79-80, Telegram @kuzminklk."
+				"body": "По вопросам работы приложения и исходного кода: Даниил Кузьмин («Цифровая Беларусь»), e-mail kuzminkdk@gmail.com, телефон +375 29 850-79-80, Telegram: t.me/kuzminklk."
 			}
 		],
 		"backHome": "Вернуться к Алтарю"
@@ -243,7 +245,8 @@
 		"creditsLink": "Источники и лицензии",
 		"privacyLink": "Конфиденциальность",
 		"studioLabel": "Цифровая Беларусь",
-		"channelLabel": "Telegram-канал",
+		"channelLabel": "Канал",
+		"groupLabel": "Чат",
 		"locationLabel": "Минск · Беларусь"
 	}
 }

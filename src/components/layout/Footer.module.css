@@ -1,6 +1,6 @@
 .footer {
 	border-top: 1px solid var(--line);
-	padding-block: var(--space-8) calc(var(--space-10) + 3.5rem);
+	padding-block: var(--space-8) calc(var(--space-10) + 4.25rem + var(--safe-bottom));
 	background-color: var(--bg);
 	color: var(--muted);
 }
@@ -8,6 +8,32 @@
 @media (min-width: 861px) {
 	.footer {
 		padding-bottom: var(--space-10);
+	}
+}
+
+:global(html[data-telegram='true']) .footer {
+	padding-bottom: calc(var(--space-10) + 4.5rem + var(--safe-bottom));
+}
+
+.stack {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-6);
+}
+
+.preferencesRow {
+	display: none;
+	padding-bottom: var(--space-5);
+	border-bottom: 1px solid var(--line);
+}
+
+:global(html[data-telegram='true']) .preferencesRow {
+	display: flex;
+}
+
+@media (max-width: 860px) {
+	.preferencesRow {
+		display: flex;
 	}
 }
 

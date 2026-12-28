@@ -110,7 +110,11 @@ export function TelegramProvider({children}: {children: ReactNode}) {
 	const router = useRouter();
 
 	useEffect(() => {
+		const root = document.documentElement;
 		const webApp = getTelegramWebApp();
+		if (tgState.insideTelegram) {
+			root.setAttribute('data-telegram', 'true');
+		}
 		if (!webApp) return;
 
 		try {
@@ -123,7 +127,6 @@ export function TelegramProvider({children}: {children: ReactNode}) {
 		syncTelegramChrome(getThemeSnapshot());
 
 		const applyInsets = () => {
-			const root = document.documentElement;
 			const safe = webApp.safeAreaInset;
 			const contentSafe = webApp.contentSafeAreaInset;
 			if (safe) {
@@ -143,7 +146,7 @@ export function TelegramProvider({children}: {children: ReactNode}) {
 			webApp.offEvent?.('safeAreaChanged', applyInsets);
 			webApp.offEvent?.('contentSafeAreaChanged', applyInsets);
 		};
-	}, []);
+	}, [tgState.insideTelegram]);
 
 	useEffect(() => {
 		const webApp = getTelegramWebApp();

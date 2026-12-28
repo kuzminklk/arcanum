@@ -25,6 +25,8 @@
 		"themeLight": "Vellum",
 		"switchToLight": "Switch to daylight vellum theme",
 		"switchToDark": "Switch to night ink theme",
+		"languageLabel": "Language",
+		"preferencesLabel": "Language and theme",
 		"menuOpen": "Open menu",
 		"menuClose": "Close menu",
 		"telegramBadge": "Telegram"
@@ -226,7 +228,7 @@
 			{
 				"number": "05",
 				"title": "Developer Contact",
-				"body": "Questions regarding the application or source code: Daniel Kuzmin (Digital Belarus), e-mail kuzminkdk@gmail.com, phone +375 29 850-79-80, Telegram @kuzminklk."
+				"body": "Questions regarding the application or source code: Daniel Kuzmin (Digital Belarus), e-mail kuzminkdk@gmail.com, phone +375 29 850-79-80, Telegram: t.me/kuzminklk."
 			}
 		],
 		"backHome": "Return to Altar"
@@ -243,7 +245,8 @@
 		"creditsLink": "Sources & Licences",
 		"privacyLink": "Privacy",
 		"studioLabel": "Digital Belarus",
-		"channelLabel": "Telegram Channel",
+		"channelLabel": "Channel",
+		"groupLabel": "Chat",
 		"locationLabel": "Minsk · Belarus"
 	}
 }

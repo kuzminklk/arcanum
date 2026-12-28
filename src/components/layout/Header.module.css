@@ -71,66 +71,68 @@
 	border-bottom-color: var(--accent);
 }
 
-.controls {
+.controlsWrap {
 	display: flex;
 	align-items: center;
-	gap: var(--space-3);
-}
-
-.locales {
-	display: inline-flex;
-	align-items: center;
-	border: 1px solid var(--line);
-}
-
-.localeLink {
-	padding: 0.3rem 0.48rem;
-	font-family: var(--font-mono);
-	font-size: 0.7rem;
-	letter-spacing: 0.08em;
-	text-transform: uppercase;
-	color: var(--muted);
-	border-right: 1px solid var(--line);
-}
-
-.localeLink:last-child {
-	border-right: 0;
-}
-
-.localeActive {
-	background-color: var(--accent);
-	color: var(--accent-ink);
-	font-weight: 600;
-}
-
-.themeBtn {
-	display: inline-flex;
-	align-items: center;
-	gap: 0.35rem;
-	padding: 0.3rem 0.58rem;
-	border: 1px solid var(--line);
-	font-family: var(--font-mono);
-	font-size: 0.7rem;
-	letter-spacing: 0.08em;
-	text-transform: uppercase;
-	color: var(--fg-dim);
-}
-
-.themeBtn:hover {
-	border-color: var(--accent);
-	color: var(--fg-strong);
 }
 
 .mobileDock {
 	display: none;
 }
 
-@media (max-width: 860px) {
-	.navDesktop {
-		display: none;
-	}
+.dockLink {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 2px;
+	min-height: 3.35rem;
+	padding: 0.5rem 0.25rem;
+	font-family: var(--font-mono);
+	font-size: 0.65rem;
+	letter-spacing: 0.07em;
+	text-transform: uppercase;
+	color: var(--muted);
+	border-right: 1px solid var(--line);
+}
 
-	.lunarReadout {
+.dockLink:last-child {
+	border-right: 0;
+}
+
+.dockLinkActive {
+	color: var(--accent-text);
+	background-color: var(--bg-raised);
+}
+
+.dockGlyph {
+	font-size: 0.9rem;
+	line-height: 1;
+}
+
+/* Inside Telegram Mini App, Telegram renders its own top bar — hide our redundant
+   top header and promote the bottom navigation dock at all viewport widths. */
+:global(html[data-telegram='true']) .header {
+	display: none;
+}
+
+:global(html[data-telegram='true']) .mobileDock {
+	position: fixed;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	z-index: 85;
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	background-color: var(--bg);
+	border-top: 1px solid var(--line-strong);
+	padding-bottom: var(--safe-bottom);
+}
+
+@media (max-width: 860px) {
+	.navDesktop,
+	.lunarReadout,
+	.controlsWrap {
 		display: none;
 	}
 
@@ -145,34 +147,5 @@
 		background-color: var(--bg);
 		border-top: 1px solid var(--line-strong);
 		padding-bottom: var(--safe-bottom);
-	}
-
-	.dockLink {
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		justify-content: center;
-		gap: 2px;
-		padding: 0.58rem 0.25rem;
-		font-family: var(--font-mono);
-		font-size: 0.65rem;
-		letter-spacing: 0.07em;
-		text-transform: uppercase;
-		color: var(--muted);
-		border-right: 1px solid var(--line);
-	}
-
-	.dockLink:last-child {
-		border-right: 0;
-	}
-
-	.dockLinkActive {
-		color: var(--accent-text);
-		background-color: var(--bg-raised);
-	}
-
-	.dockGlyph {
-		font-size: 0.9rem;
-		line-height: 1;
 	}
 }

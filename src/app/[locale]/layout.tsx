@@ -61,7 +61,7 @@ export const viewport: Viewport = {
 	colorScheme: 'dark light',
 };
 
-const THEME_INIT_SCRIPT = `(function(){try{var s=localStorage.getItem('arcanum-theme');var t=(s==='light'||s==='dark')?s:'dark';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();`;
+const THEME_INIT_SCRIPT = `(function(){try{var s=localStorage.getItem('arcanum-theme');var t=(s==='light'||s==='dark')?s:'dark';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','dark');}try{var w=window.Telegram&&window.Telegram.WebApp;var inTg=Boolean((w&&((w.initData&&w.initData.length>0)||(w.initDataUnsafe&&w.initDataUnsafe.user)))||/(^|[#&?])tgWebAppData=/.test(location.hash+location.search));if(inTg){document.documentElement.setAttribute('data-telegram','true');}else{document.documentElement.removeAttribute('data-telegram');}}catch(e){}})();`;
 
 export async function generateMetadata({
 	params,
