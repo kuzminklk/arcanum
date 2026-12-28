@@ -34,7 +34,7 @@ MANIFEST_TS_PATH = ROOT / "src" / "content" / "tarot" / "manifest.ts"
 
 USER_AGENT = (
     "DigitalBelarusArcanum/1.0 "
-    "(https://github.com/kuzminklk/tarot; kuzminkdk@gmail.com)"
+    "(https://github.com/kuzminklk/arcanum; kuzminkdk@gmail.com)"
 )
 COMMONS_API = "https://commons.wikimedia.org/w/api.php"
 BACK_COMMONS_FILE = "Waite\u2013Smith Tarot Roses and Lilies cropped.jpg"

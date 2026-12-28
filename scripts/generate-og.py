@@ -36,7 +36,7 @@ OG_H = 630
 
 USER_AGENT = (
     "DigitalBelarusArcanum/1.0 "
-    "(https://github.com/kuzminklk/tarot; kuzminkdk@gmail.com)"
+    "(https://github.com/kuzminklk/arcanum; kuzminkdk@gmail.com)"
 )
 
 # Nocturnal Arcana palette
