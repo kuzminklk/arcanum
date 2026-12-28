@@ -57,7 +57,7 @@ python3 scripts/generate-og.py             # regenerate per-locale Open Graph im
 
 **Security and privacy.** No cookies, no analytics, no database. Theme (`arcanum-theme`) and saved readings (`arcanum-grimoire-v1`) live strictly in browser `localStorage`. `/api/oracle` and `/api/telegram/*` are stateless and never log prompts or keys. Never commit `.env*` or credentials under `~/.config/`.
 
-**Git.** Commit in **atomic, revertible English blocks** (`chore`, `feat(design)`, `feat(content)`, `feat(oracle)`, `feat(app)`, `docs`) so any logical slice can be reverted cleanly. Every commit must pass `pnpm check`. Do not commit `.next`, `node_modules`, `.env*`, `.cache` or `.vercel`.
+**Git.** Commit in **atomic, revertible English blocks** (`chore`, `feat(design)`, `feat(content)`, `feat(oracle)`, `feat(app)`, `docs`) so any logical slice can be reverted cleanly. Every commit must pass `pnpm check`. Do not commit `.next`, `node_modules`, `.env*`, `.cache` or `.vercel`. This repository is a submodule of `kuzminklk/artificial-intelligence` at `web/telegram/arcanum` (which in turn is a submodule of `kuzminklk/computer-science`). After pushing commits on `main`, update and push the submodule pointer in `artificial-intelligence` and then in `computer-science`. Keep the local folder name aligned with the GitHub repository name; when renaming, use `git mv`, update `.gitmodules`, update `AGENTS.md`/`README.md`, and re-open the project at the new path in Antigravity.
 
 **Commit trailers.** Every AI-authored commit ends with two Git trailers after a blank line:
 
