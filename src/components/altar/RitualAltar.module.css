@@ -1,59 +1,15 @@
 .altarSection {
-	padding-block: var(--space-5) var(--space-10);
+	padding-block: var(--space-6) var(--space-10);
 	border-bottom: 1px solid var(--line);
 }
 
 .masthead {
 	display: flex;
 	flex-direction: column;
-	gap: var(--space-4);
-	margin-bottom: var(--space-6);
-}
-
-.coordBar {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	justify-content: space-between;
-	gap: var(--space-3);
-	padding-bottom: var(--space-2);
-	border-bottom: 1px solid var(--line);
-}
-
-.pigmentStrip {
-	display: inline-flex;
-	align-items: center;
-	gap: 5px;
-}
-
-.dotGold,
-.dotAzure,
-.dotCinnabar,
-.dotSage {
-	width: 10px;
-	height: 5px;
-	display: inline-block;
-}
-
-.dotGold {
-	background-color: var(--accent-bright);
-}
-.dotAzure {
-	background-color: var(--azure);
-}
-.dotCinnabar {
-	background-color: var(--cinnabar);
-}
-.dotSage {
-	background-color: var(--sage);
-}
-
-.brandHero {
-	display: flex;
-	flex-direction: column;
 	align-items: center;
 	text-align: center;
 	gap: var(--space-3);
+	margin-bottom: var(--space-6);
 }
 
 .pixelBrand {
@@ -63,16 +19,16 @@
 
 .heroSub {
 	font-family: var(--font-mono);
-	font-size: 0.85rem;
+	font-size: 0.84rem;
 	color: var(--fg-dim);
-	max-width: 72ch;
+	max-width: 62ch;
 	line-height: 1.5;
 }
 
-/* Main Wizard Stage: Aurelius Left, Unified Dialogue Right */
+/* Main Wizard Stage: Aurelius Left, Two-Ritual Chamber Right */
 .oracleStage {
 	display: grid;
-	grid-template-columns: 224px minmax(0, 1fr);
+	grid-template-columns: 232px minmax(0, 1fr);
 	gap: var(--space-6);
 	align-items: start;
 	padding: var(--space-6);
@@ -91,6 +47,54 @@
 	flex-direction: column;
 	gap: var(--space-4);
 	min-width: 0;
+}
+
+/* Solid Two-Ritual Mode Switcher */
+.modeSwitch {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	border: 2px solid var(--line-strong);
+	background-color: var(--bg);
+}
+
+.modeTab {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: var(--space-2);
+	padding: 0.65rem 1rem;
+	font-family: var(--font-pixel);
+	font-weight: 600;
+	font-size: 1rem;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: var(--muted);
+	background-color: transparent;
+	border-right: 1px solid var(--line-strong);
+	transition:
+		background-color var(--dur-fast) var(--ease-out),
+		color var(--dur-fast) var(--ease-out);
+}
+
+.modeTab:last-child {
+	border-right: 0;
+}
+
+.modeTab:hover {
+	color: var(--fg-strong);
+	background-color: var(--bg-surface);
+}
+
+.modeTabSpreadActive {
+	background-color: var(--accent-soft);
+	color: var(--accent-text);
+	box-shadow: inset 0 -3px 0 0 var(--accent);
+}
+
+.modeTabAskActive {
+	background-color: var(--purple-soft);
+	color: var(--purple-text);
+	box-shadow: inset 0 -3px 0 0 var(--purple-bright);
 }
 
 .speechBubble {
@@ -118,12 +122,7 @@
 
 @media (max-width: 780px) {
 	.bubblePointer {
-		top: -10px;
-		left: 50%;
-		margin-left: -8px;
-		border-left: 2px solid var(--line-strong);
-		border-top: 2px solid var(--line-strong);
-		border-bottom: 0;
+		display: none;
 	}
 }
 
@@ -153,12 +152,6 @@
 	100% {
 		opacity: 0;
 	}
-}
-
-.castingLine {
-	display: flex;
-	align-items: center;
-	min-height: 4rem;
 }
 
 .shufflingInline {
@@ -220,8 +213,8 @@
 	font-size: 0.85rem;
 	letter-spacing: 0.08em;
 	text-transform: uppercase;
-	color: var(--azure-text);
-	border-bottom: 1px solid var(--azure-line);
+	color: var(--purple-text);
+	border-bottom: 1px solid var(--purple-line);
 }
 
 .inlineCardRefs {
@@ -260,7 +253,7 @@
 	color: var(--fg-dim);
 }
 
-/* Prompt & Spread Controls */
+/* Ritual Form Controls */
 .promptDeck {
 	display: flex;
 	flex-direction: column;
@@ -336,7 +329,7 @@
 }
 
 .chipBtn {
-	padding: 0.34rem 0.65rem;
+	padding: 0.36rem 0.7rem;
 	border: 1px solid var(--line);
 	background-color: var(--bg);
 	font-size: var(--text-xs);
@@ -347,8 +340,13 @@
 		color var(--dur-fast) var(--ease-out);
 }
 
-.chipBtn:hover {
-	border-color: var(--azure);
+.chipBtn:hover:not(:disabled) {
+	border-color: var(--accent);
+	color: var(--fg-strong);
+}
+
+.chipBtnPurple:hover:not(:disabled) {
+	border-color: var(--purple-bright);
 	color: var(--fg-strong);
 }
 
@@ -368,7 +366,7 @@
 }
 
 .clearLink:hover {
-	color: var(--cinnabar-text);
+	color: var(--purple-text);
 }
 
 /* 78-Card Pixel Ribbon */
@@ -557,7 +555,7 @@
 	color: var(--accent-text);
 }
 
-/* Follow-up Chat */
+/* Conversation Bubbles (shared between Direct Ask and Follow-up) */
 .followUpBox {
 	margin-top: var(--space-6);
 	display: flex;
@@ -579,22 +577,24 @@
 
 .chatBubbleUser {
 	align-self: flex-end;
-	max-width: 82%;
+	max-width: 84%;
 	padding: var(--space-3) var(--space-4);
-	border: 2px solid var(--azure-line);
-	background-color: var(--azure-soft);
+	border: 2px solid var(--purple-line);
+	background-color: var(--purple-soft);
 	font-size: var(--text-sm);
+	color: var(--fg-strong);
 }
 
 .chatBubbleWizard {
 	align-self: flex-start;
-	max-width: 90%;
+	max-width: 92%;
 	padding: var(--space-4);
 	border: 2px solid var(--line-gold);
-	background-color: var(--bg);
+	background-color: var(--bg-raised);
 	font-family: var(--font-oracle);
 	font-size: 1.15rem;
 	line-height: 1.56;
+	color: var(--fg);
 }
 
 .followUpForm {

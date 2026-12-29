@@ -12,7 +12,6 @@ interface WizardStageProps {
 	title: string;
 	statusLabel: string;
 	moodEmoji: string;
-	reactions?: [string, string, string];
 	tapAria: string;
 	whispers: string[];
 	onTapWhisper?: (whisper: string) => void;
@@ -25,7 +24,6 @@ export function WizardStage({
 	title,
 	statusLabel,
 	moodEmoji,
-	reactions,
 	tapAria,
 	whispers,
 	onTapWhisper,
@@ -35,12 +33,11 @@ export function WizardStage({
 	const [tapBurst, setTapBurst] = useState(false);
 	const [whisperIdx, setWhisperIdx] = useState(0);
 
-	// Authentic RPG frame toggle when Aurelius is casting, shuffling, or speaking
 	useEffect(() => {
 		if (state !== 'casting' && state !== 'speaking' && state !== 'shuffling') {
 			return;
 		}
-		const intervalMs = state === 'speaking' ? 260 : 420;
+		const intervalMs = state === 'speaking' ? 280 : 420;
 		const timer = window.setInterval(() => {
 			setTalkFrame((prev) => !prev);
 		}, intervalMs);
@@ -63,10 +60,8 @@ export function WizardStage({
 
 	const statusDotClass =
 		state === 'casting' || state === 'shuffling'
-			? 'status-dot status-dot--azure'
-			: state === 'speaking'
-				? 'status-dot status-dot--gold'
-				: 'status-dot';
+			? 'status-dot status-dot--purple'
+			: 'status-dot status-dot--gold';
 
 	const stateClass =
 		state === 'casting'
@@ -80,7 +75,6 @@ export function WizardStage({
 	return (
 		<div className={`${styles.stage} ${compact ? styles.compact : ''} ${stateClass}`}>
 			<div className={styles.frameWrap}>
-				{/* Ambient pixel sparkles & stars around the observatory frame */}
 				<span className={`${styles.spark} ${styles.sparkA}`} aria-hidden="true">
 					✦
 				</span>
@@ -131,16 +125,6 @@ export function WizardStage({
 					</span>
 					<span className={styles.statusText}>{statusLabel}</span>
 				</div>
-
-				{reactions && reactions.length > 0 ? (
-					<div className={styles.reactionRow} aria-hidden="true">
-						{reactions.map((em, i) => (
-							<span key={`${em}-${i}`} className={styles.reactionChip}>
-								{em}
-							</span>
-						))}
-					</div>
-				) : null}
 			</div>
 		</div>
 	);

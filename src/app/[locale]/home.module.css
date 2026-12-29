@@ -31,77 +31,6 @@
 	max-width: 58ch;
 }
 
-/* NOCTRA-inspired 4-column hairline ritual grid */
-.ritualsGrid {
-	display: grid;
-	grid-template-columns: repeat(4, minmax(0, 1fr));
-	border: 1px solid var(--line-strong);
-	background-color: var(--bg-raised);
-}
-
-@media (max-width: 980px) {
-	.ritualsGrid {
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-	}
-}
-
-@media (max-width: 560px) {
-	.ritualsGrid {
-		grid-template-columns: 1fr;
-	}
-}
-
-.ritualCard {
-	padding: var(--space-5);
-	border-right: 1px solid var(--line-strong);
-	border-bottom: 1px solid var(--line-strong);
-	display: flex;
-	flex-direction: column;
-	gap: var(--space-3);
-	color: var(--fg);
-	transition:
-		background-color var(--dur-fast) var(--ease-out),
-		color var(--dur-fast) var(--ease-out);
-}
-
-.ritualCard:hover {
-	background-color: var(--bg-surface);
-}
-
-.ritualCard:hover .ritualArrow {
-	color: var(--accent-text);
-}
-
-.ritualIconRow {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	color: var(--fg-strong);
-}
-
-.ritualRule {
-	height: 1px;
-	background-color: var(--line);
-}
-
-.ritualName {
-	font-size: 1.28rem;
-	letter-spacing: 0.03em;
-	text-transform: uppercase;
-}
-
-.ritualDesc {
-	font-size: var(--text-sm);
-	color: var(--fg-dim);
-	flex: 1;
-}
-
-.ritualArrow {
-	font-family: var(--font-mono);
-	font-size: 0.85rem;
-	color: var(--muted);
-}
-
 .featuredGrid {
 	display: grid;
 	grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -137,6 +66,7 @@
 
 .featuredArt {
 	width: 100%;
+	height: auto;
 	aspect-ratio: 360 / 620;
 	object-fit: cover;
 	border-bottom: 1px solid var(--line);
@@ -155,7 +85,7 @@
 
 .oracleGrid {
 	display: grid;
-	grid-template-columns: 240px minmax(0, 1fr);
+	grid-template-columns: 260px minmax(0, 1fr);
 	gap: var(--space-8);
 	align-items: start;
 }
@@ -168,9 +98,9 @@
 
 .oraclePlate {
 	width: 100%;
-	max-width: 240px;
+	max-width: 260px;
 	height: auto;
-	aspect-ratio: 1 / 1;
+	aspect-ratio: 3 / 4;
 	object-fit: cover;
 	border: 2px solid var(--line-gold);
 	box-shadow: 4px 4px 0 0 var(--pixel-shadow);

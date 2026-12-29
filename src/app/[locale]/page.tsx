@@ -3,11 +3,9 @@ import {hasLocale} from 'next-intl';
 import {getTranslations, setRequestLocale} from 'next-intl/server';
 import {Link} from '@/i18n/navigation';
 import {routing, type Locale} from '@/i18n/routing';
-import {getCardBySlug, getSpreads} from '@/content/tarot';
+import {getCardBySlug} from '@/content/tarot';
 import {RitualAltar} from '@/components/altar/RitualAltar';
 import {PixelType} from '@/components/brand/PixelType';
-import {SpreadPixelIcon} from '@/components/brand/Sigils';
-import {getLunarTelemetry} from '@/lib/lunar';
 import {pageMetadata} from '@/lib/seo';
 import styles from './home.module.css';
 
@@ -40,9 +38,6 @@ export default async function HomePage({params, searchParams}: HomePageProps) {
 
 	const query = await searchParams;
 	const tHome = await getTranslations({locale, namespace: 'home'});
-	const spreads = getSpreads(locale);
-	const lunar = getLunarTelemetry(new Date(), locale);
-	const lunarSummary = `${lunar.glyph} ${lunar.label} · ${lunar.illumination}%`;
 
 	const featuredSlugs = tHome.raw('featuredSlugs') as string[];
 	const featuredCards = featuredSlugs
@@ -50,60 +45,17 @@ export default async function HomePage({params, searchParams}: HomePageProps) {
 		.filter((c): c is NonNullable<typeof c> => Boolean(c));
 
 	const pillars = tHome.raw('oraclePillars') as Array<{title: string; body: string}>;
-	const pillarAccents = ['var(--accent-text)', 'var(--azure-text)', 'var(--sage-text)'];
+	const pillarAccents = ['var(--accent-text)', 'var(--purple-text)', 'var(--accent-text)'];
 
 	return (
 		<>
 			<RitualAltar
 				locale={locale}
-				lunarSummary={lunarSummary}
 				initialSpread={query.spread}
 				initialCardSlug={query.card}
 			/>
 
-			<section className="section on-paper" aria-labelledby="rituals-heading">
-				<div className="container">
-					<div className={styles.sectionMasthead}>
-						<div className={styles.headingBlock}>
-							<span className={styles.indexNum}>[{tHome('ritualsNumber')}]</span>
-							<PixelType
-								name="home.rituals"
-								locale={locale}
-								text={tHome('ritualsTitle')}
-								as="h2"
-								id="rituals-heading"
-								className={styles.sectionTitle}
-							/>
-							<p className={styles.sectionIntro}>{tHome('ritualsIntro')}</p>
-						</div>
-					</div>
-
-					<div className={styles.ritualsGrid}>
-						{spreads.map((sp) => (
-							<Link
-								key={sp.id}
-								href={`/?spread=${sp.id}`}
-								className={styles.ritualCard}
-							>
-								<div className={styles.ritualIconRow}>
-									<SpreadPixelIcon spreadId={sp.id} size={26} />
-									<span className="coord">
-										[{sp.numeral} · {sp.cardCount}]
-									</span>
-								</div>
-								<div className={styles.ritualRule} />
-								<h3 className={styles.ritualName}>{sp.title}</h3>
-								<p className={styles.ritualDesc}>{sp.description}</p>
-								<span className={styles.ritualArrow} aria-hidden="true">
-									[↗]
-								</span>
-							</Link>
-						))}
-					</div>
-				</div>
-			</section>
-
-			<section className="section" aria-labelledby="featured-heading">
+			<section className="section on-paper" aria-labelledby="featured-heading">
 				<div className="container">
 					<div className={styles.sectionMasthead}>
 						<div className={styles.headingBlock}>
@@ -152,15 +104,15 @@ export default async function HomePage({params, searchParams}: HomePageProps) {
 				</div>
 			</section>
 
-			<section className="section on-paper" aria-labelledby="oracle-about-heading">
+			<section className="section" aria-labelledby="oracle-about-heading">
 				<div className="container">
 					<div className={styles.oracleGrid}>
 						{/* eslint-disable-next-line @next/next/no-img-element */}
 						<img
-							src="/brand/wizard-aurelius.webp"
+							src="/brand/magician-card.webp"
 							alt=""
 							width={480}
-							height={480}
+							height={640}
 							loading="lazy"
 							className={`${styles.oraclePlate} pixelated`}
 						/>

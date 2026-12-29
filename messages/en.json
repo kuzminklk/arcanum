@@ -2,7 +2,7 @@
 	"meta": {
 		"siteName": "Arcanum",
 		"homeTitle": "Arcanum — Tarot & AI Stargazer Aurelius",
-		"homeDescription": "Trilingual Tarot Telegram Mini App and sanctuary: 78 engraved 1909 Pamela Colman Smith plates, four spreads, AI Stargazer Aurelius, and a local Grimoire.",
+		"homeDescription": "Trilingual Tarot Telegram Mini App and sanctuary: 78 pixel-etched 1909 plates in amethyst and gold, two clear rituals (card spread or direct dialogue), AI Magician Aurelius, and a local Grimoire.",
 		"deckTitle": "Compendium of 78 Arcana",
 		"deckDescription": "Complete reference for all 78 cards of Pamela Colman Smith’s 1909 Tarot in gilded nocturnal etching: upright and reversed meanings, symbolism, and counsel.",
 		"grimoireTitle": "Personal Grimoire",
@@ -34,35 +34,49 @@
 	"altar": {
 		"eyebrow": "Arcanum · Pixel Observatory",
 		"title": "Arcanum",
-		"subtitle": "Ask Stargazer Aurelius about fate, choices, or today's path — he draws pixel-etched 1909 plates and weaves one living answer.",
+		"subtitle": "Two rituals before Aurelius’s observatory: draw pixel-etched 1909 Arcana or ask the Magician directly.",
 		"telegramGreeting": "The stars welcome you, {name}! ✨",
-		"wizardGreeting": "Hail, traveler! 🌙 I am Aurelius, keeper of the 78 pixel Arcana. Ask about fate, a choice ahead, or today's omen — I will draw the plates and speak with one clear voice.",
-		"wizardGreetingNamed": "Welcome back, {name}! 🌙 Good to see you at the observatory. What shall we ask the 78 pixel Arcana today?",
-		"wizardStatusIdle": "READY TO READ",
+		"wizardGreeting": "Hail, traveler. I am Aurelius, keeper of the 78 Arcana. Choose a ritual below — draw from the deck or speak with me directly.",
+		"wizardGreetingNamed": "Welcome back, {name}. Choose a ritual below — draw pixel Arcana or ask me directly.",
+		"ritualModeLabel": "Choose a ritual",
+		"ritualModeSpread": "Card Spread",
+		"ritualModeAsk": "Direct Question",
+		"directAskIntro": "Ask anything in your own words — I will answer right away without a spread. Want deeper sight? Switch your question onto the cards in one tap.",
+		"directAskLabel": "Direct question for Aurelius",
+		"directAskPlaceholder": "e.g., what deserves my focus this week?",
+		"directAskBtn": "Ask",
+		"directAskSuggestions": [
+			"What should I release before this next chapter?",
+			"Which Arcana best reflects my current mood?",
+			"How are Arcanum and its 78 plates built?"
+		],
+		"drawForQuestionBtn": "Draw cards for this question",
+		"clearConversation": "Clear chat",
+		"wizardStatusIdle": "READY FOR RITUAL",
 		"wizardStatusShuffling": "SHUFFLING DECK…",
-		"wizardStatusPicking": "CHOOSE YOUR PLATES",
-		"wizardStatusCasting": "READING ARCANA…",
+		"wizardStatusPicking": "CHOOSE PLATES",
+		"wizardStatusCasting": "READING SIGNS…",
 		"wizardStatusSpeaking": "SPEAKING",
-		"wizardTapAria": "Tap Stargazer Aurelius",
+		"wizardTapAria": "Tap Magician Aurelius",
 		"wizardTapWhispers": [
-			"The stars favor bold questions tonight! ✨",
-			"Hit \"Shuffle & Ask\" — the deck is already whispering. 🃏",
-			"Reversed cards aren't curses — they just invite a closer look. 🌙",
-			"Tip: ask about your next step, not someone else's will. 🕯️"
+			"The stars favor honest questions. ✨",
+			"Switch to “Direct Question” for a quick conversation. 🔮",
+			"Reversed cards aren’t curses — they invite a closer look. 🌙",
+			"Ask about your next step, not someone else’s will. 🕯️"
 		],
 		"askDirectlyBtn": "Just Ask",
 		"skipAnimationBtn": "Skip typing",
 		"drawnPlatesLabel": "Drawn Arcana",
-		"showBreakdownLabel": "Show position notes",
+		"showBreakdownLabel": "Position notes",
 		"hideBreakdownLabel": "Hide notes",
 		"quickPromptPrefix": "Ask Aurelius",
 		"lunarPrefix": "Moon",
-		"spreadLabel": "Choose a ritual spread",
-		"questionLabel": "Ask Aurelius about your fate",
+		"spreadLabel": "Choose spread size",
+		"questionLabel": "Question for the spread",
 		"questionPlaceholder": "e.g., should I launch a new project this winter?",
 		"sampleQuestionsLabel": "Prompt ideas",
 		"clearQuestion": "Clear",
-		"beginShuffleBtn": "Shuffle & Ask",
+		"beginShuffleBtn": "Shuffle & Draw",
 		"shufflingStatus": "Shuffling and cutting the engraved deck…",
 		"deckReadyPrompt": "Draw plates from the ribbon: {picked} of {total}",
 		"autoPickBtn": "Let Fate Draw",
@@ -104,12 +118,9 @@
 		]
 	},
 	"home": {
-		"ritualsNumber": "01",
-		"ritualsTitle": "Four Rituals Before the Mirror",
-		"ritualsIntro": "Each spread matches a distinct scale of inquiry — from a single dawn compass to a five-plate examination of a major crossroads.",
-		"featuredNumber": "02",
+		"featuredNumber": "01",
 		"featuredTitle": "The Pixel 1909 Deck",
-		"featuredIntro": "All 78 plates of Pamela Colman Smith and Arthur Edward Waite’s first London edition are rendered in crisp 4×4 Bayer pixel art with mineral suit accents.",
+		"featuredIntro": "All 78 plates of Pamela Colman Smith and Arthur Edward Waite’s London edition rendered in one unified 4×4 Bayer pixel-art system of obsidian, parchment, amethyst, and gold.",
 		"featuredCta": "Explore All 78 Arcana",
 		"featuredSlugs": [
 			"00-the-fool",
@@ -119,8 +130,8 @@
 			"17-the-star",
 			"19-the-sun"
 		],
-		"oracleNumber": "03",
-		"oracleTitle": "How Stargazer Aurelius Reads",
+		"oracleNumber": "02",
+		"oracleTitle": "How Magician Aurelius Reads",
 		"oracleLead": "Tarot here is not fatalistic certainty, but an exacting mirror of archetypes clarifying the geometry of your own choice.",
 		"oracleBody": "Arcanum’s hybrid oracle unites astronomical lunar telemetry, Hermetic elemental dignities (Fire, Water, Air, Earth, and Aether), Major Arcana weight, and live language synthesis — without storing a single question on a server.",
 		"oraclePillars": [
@@ -203,8 +214,8 @@
 			},
 			{
 				"number": "02",
-				"title": "4×4 Bayer Pixel Art & Aurelius Character",
-				"body": "A reproducible Python + Pillow pipeline (scripts/generate-tarot-art.py) renders the 1909 scans as 120×206 lossless pixel plates (×3 nearest-neighbour) with mineral accents (gold, azure, cinnabar, sage). The pixel wizard Aurelius, icons, card back, and Open Graph plates are studio-generated under MIT."
+				"title": "4×4 Bayer Pixel Art & Magician Aurelius",
+				"body": "A reproducible Python + Pillow pipeline (scripts/generate-tarot-art.py) renders the 1909 scans as 120×206 lossless pixel plates (×3 nearest-neighbour) in one unified two-accent Amethyst & Gold system (obsidian, parchment, #9b63e8, #f0c43e). The signature Magician plate was crafted in Nano Banana 3 from the project owner’s art direction and anchors Aurelius’s animation, icons, greeting banners, and Open Graph plates."
 			},
 			{
 				"number": "03",
@@ -222,7 +233,7 @@
 	"privacyPage": {
 		"eyebrow": "Data Policy",
 		"title": "Privacy & AI Transparency",
-		"updated": "Updated 25 December 2026",
+		"updated": "Updated 29 December 2026",
 		"intro": "Arcanum is engineered around zero personal data collection: there is no user database, no advertising pixel, no analytics tracker, and no cookie.",
 		"sections": [
 			{

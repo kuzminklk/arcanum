@@ -12,8 +12,6 @@ import {
 	type DrawnCardState,
 	type SpreadId,
 	type TarotCard,
-	type TarotElement,
-	type TarotSuit,
 } from '@/content/tarot';
 import {PixelType} from '@/components/brand/PixelType';
 import {SpreadPixelIcon} from '@/components/brand/Sigils';
@@ -25,9 +23,11 @@ import type {
 	OracleFollowUpResponse,
 	OracleReadingResponse,
 } from '@/lib/oracle-engine';
-import {SITE, getSiteUrl} from '@/lib/site';
+import {getSiteUrl} from '@/lib/site';
 import {openTelegramShare, triggerHaptic} from '@/lib/telegram';
 import styles from './RitualAltar.module.css';
+
+type RitualMode = 'spread' | 'ask';
 
 interface ShuffledDeckItem {
 	slug: string;
@@ -63,34 +63,6 @@ function shuffleFullDeck(slugs: string[], pinnedFirstSlug?: string): ShuffledDec
 		slug,
 		reversed: cryptoRandomInt(100) < 28,
 	}));
-}
-
-function suitTagClass(suit: TarotSuit): string {
-	switch (suit) {
-		case 'wands':
-			return 'tag-cinnabar';
-		case 'cups':
-		case 'swords':
-			return 'tag-azure';
-		case 'pentacles':
-			return 'tag-sage';
-		default:
-			return 'tag-gold';
-	}
-}
-
-function elementTagClass(el: TarotElement): string {
-	switch (el) {
-		case 'fire':
-			return 'tag-cinnabar';
-		case 'water':
-		case 'air':
-			return 'tag-azure';
-		case 'earth':
-			return 'tag-sage';
-		default:
-			return 'tag-gold';
-	}
 }
 
 function useTypewriter(fullText: string, speedMs = 14) {
@@ -132,21 +104,13 @@ function useTypewriter(fullText: string, speedMs = 14) {
 	};
 }
 
-const SAMPLE_EMOJIS = ['💕', '💼', '⚖️', '🌙', '🕯️'];
-
 interface RitualAltarProps {
 	locale: Locale;
-	lunarSummary: string;
 	initialSpread?: string;
 	initialCardSlug?: string;
 }
 
-export function RitualAltar({
-	locale,
-	lunarSummary,
-	initialSpread,
-	initialCardSlug,
-}: RitualAltarProps) {
+export function RitualAltar({locale, initialSpread, initialCardSlug}: RitualAltarProps) {
 	const t = useTranslations('altar');
 	const {user, startParam} = useTelegram();
 
@@ -167,6 +131,8 @@ export function RitualAltar({
 		return 'triad';
 	}, [initialSpread, startParam]);
 
+	// Solid two-ritual model: (1) Card Spread draw, (2) Direct dialogue with Aurelius
+	const [ritualMode, setRitualMode] = useState<RitualMode>('spread');
 	const [selectedSpreadId, setSelectedSpreadId] = useState<SpreadId | null>(null);
 	const spreadId: SpreadId = selectedSpreadId ?? resolvedInitialSpread;
 
@@ -182,13 +148,17 @@ export function RitualAltar({
 	const [savedToGrimoire, setSavedToGrimoire] = useState(false);
 	const [copied, setCopied] = useState(false);
 
-	// Direct pre-spread wizard chat & tap whisper
-	const [wizardBubbleOverride, setWizardBubbleOverride] = useState<{
-		text: string;
-		emoji: string;
-	} | null>(null);
+	// Direct dialogue ritual state (multi-turn conversation directly with Aurelius)
+	const [askInput, setAskInput] = useState('');
+	const [askHistory, setAskHistory] = useState<OracleChatMessage[]>([]);
 	const [askLoading, setAskLoading] = useState(false);
+	const [askMood, setAskMood] = useState<string | null>(null);
+	const [lastAskedText, setLastAskedText] = useState('');
 
+	// Tap whisper override
+	const [wizardWhisper, setWizardWhisper] = useState<{text: string; emoji: string} | null>(null);
+
+	// Post-spread follow-up dialogue
 	const [followUps, setFollowUps] = useState<OracleChatMessage[]>([]);
 	const [followUpInput, setFollowUpInput] = useState('');
 	const [followUpLoading, setFollowUpLoading] = useState(false);
@@ -210,17 +180,26 @@ export function RitualAltar({
 		[followUps],
 	);
 	const followUpTyped = useTypewriter(lastWizardFollowUp, 14);
-	const overrideTyped = useTypewriter(wizardBubbleOverride?.text ?? '', 14);
+
+	const lastWizardAsk = useMemo(
+		() => [...askHistory].reverse().find((m) => m.role === 'wizard')?.text ?? '',
+		[askHistory],
+	);
+	const askTyped = useTypewriter(lastWizardAsk, 14);
+
+	const whisperTyped = useTypewriter(wizardWhisper?.text ?? '', 14);
 
 	const wizardState: WizardState = useMemo(() => {
-		if (phase === 'shuffling') return 'shuffling';
+		if (ritualMode === 'spread' && phase === 'shuffling') return 'shuffling';
 		if (consulting || askLoading || followUpLoading) return 'casting';
-		if (reading && !readingTyped.done) return 'speaking';
-		if (lastWizardFollowUp && !followUpTyped.done) return 'speaking';
-		if (wizardBubbleOverride && !overrideTyped.done) return 'speaking';
-		if (phase === 'picking') return 'picking';
+		if (ritualMode === 'spread' && reading && !readingTyped.done) return 'speaking';
+		if (ritualMode === 'spread' && lastWizardFollowUp && !followUpTyped.done) return 'speaking';
+		if (ritualMode === 'ask' && lastWizardAsk && !askTyped.done) return 'speaking';
+		if (wizardWhisper && !whisperTyped.done) return 'speaking';
+		if (ritualMode === 'spread' && phase === 'picking') return 'picking';
 		return 'idle';
 	}, [
+		ritualMode,
 		phase,
 		consulting,
 		askLoading,
@@ -229,8 +208,10 @@ export function RitualAltar({
 		readingTyped.done,
 		lastWizardFollowUp,
 		followUpTyped.done,
-		wizardBubbleOverride,
-		overrideTyped.done,
+		lastWizardAsk,
+		askTyped.done,
+		wizardWhisper,
+		whisperTyped.done,
 	]);
 
 	const statusLabel = useMemo(() => {
@@ -249,21 +230,24 @@ export function RitualAltar({
 	}, [wizardState, t]);
 
 	const moodEmoji = useMemo(() => {
-		if (phase === 'shuffling') return '🃏';
+		if (ritualMode === 'spread' && phase === 'shuffling') return '🃏';
 		if (consulting || askLoading || followUpLoading) return '🔮';
-		if (followUpMood) return followUpMood;
-		if (reading) return reading.moodEmoji || '✨';
-		if (wizardBubbleOverride) return wizardBubbleOverride.emoji;
-		if (phase === 'picking') return '✨';
+		if (ritualMode === 'ask' && askMood) return askMood;
+		if (ritualMode === 'spread' && followUpMood) return followUpMood;
+		if (ritualMode === 'spread' && reading) return reading.moodEmoji || '✨';
+		if (wizardWhisper) return wizardWhisper.emoji;
+		if (ritualMode === 'spread' && phase === 'picking') return '✨';
 		return '🌙';
 	}, [
+		ritualMode,
 		phase,
 		consulting,
 		askLoading,
 		followUpLoading,
+		askMood,
 		followUpMood,
 		reading,
-		wizardBubbleOverride,
+		wizardWhisper,
 	]);
 
 	function buildOracleCards(drawnCards: DrawnCardState[]): OracleCardPayload[] {
@@ -297,7 +281,7 @@ export function RitualAltar({
 		if (cardsToRead.length !== activeSpread.cardCount || consulting) return;
 		setConsulting(true);
 		setPhase('reading');
-		setWizardBubbleOverride(null);
+		setWizardWhisper(null);
 		setFollowUpMood(null);
 
 		try {
@@ -326,11 +310,30 @@ export function RitualAltar({
 		}
 	}
 
-	const handleDirectAsk = async () => {
-		const trimmed = question.trim();
+	const handleSwitchMode = (mode: RitualMode) => {
+		setRitualMode(mode);
+		setWizardWhisper(null);
+		triggerHaptic({type: 'selection'});
+	};
+
+	const handleSendDirectAsk = async (textOverride?: string, e?: FormEvent) => {
+		e?.preventDefault();
+		const trimmed = (textOverride ?? askInput).trim();
 		if (!trimmed || askLoading) return;
+
+		const userTurn: OracleChatMessage = {
+			role: 'user',
+			text: trimmed,
+			createdAt: new Date().toISOString(),
+		};
+		const nextHistory = [...askHistory, userTurn];
+		setAskHistory(nextHistory);
+		setLastAskedText(trimmed);
+		setWizardWhisper(null);
+		if (!textOverride) setAskInput('');
 		setAskLoading(true);
 		triggerHaptic({type: 'selection'});
+
 		try {
 			const res = await fetch('/api/oracle', {
 				method: 'POST',
@@ -340,20 +343,32 @@ export function RitualAltar({
 					locale,
 					question: trimmed,
 					seekerName: user?.first_name,
+					history: nextHistory.map((m) => ({role: m.role, text: m.text})),
 				}),
 			});
 			if (!res.ok) throw new Error('Ask failed');
 			const data = (await res.json()) as OracleFollowUpResponse;
-			setWizardBubbleOverride({
+			const wizardTurn: OracleChatMessage = {
+				role: 'wizard',
 				text: data.answer,
-				emoji: data.moodEmoji || '✨',
-			});
+				createdAt: new Date().toISOString(),
+			};
+			setAskHistory([...nextHistory, wizardTurn]);
+			setAskMood(data.moodEmoji || '✨');
 			triggerHaptic({type: 'notification', status: 'success'});
 		} catch {
 			triggerHaptic({type: 'notification', status: 'error'});
 		} finally {
 			setAskLoading(false);
 		}
+	};
+
+	const handleDrawCardsForQuestion = () => {
+		if (lastAskedText) {
+			setQuestion(lastAskedText);
+		}
+		setRitualMode('spread');
+		triggerHaptic({type: 'selection'});
 	};
 
 	const handleSelectSpread = (nextId: SpreadId) => {
@@ -365,7 +380,7 @@ export function RitualAltar({
 			setFollowUps([]);
 			setFollowUpMood(null);
 			setSavedToGrimoire(false);
-			setWizardBubbleOverride(null);
+			setWizardWhisper(null);
 		}
 		setSelectedSpreadId(nextId);
 		triggerHaptic({type: 'selection'});
@@ -379,7 +394,7 @@ export function RitualAltar({
 		setFollowUps([]);
 		setFollowUpMood(null);
 		setSavedToGrimoire(false);
-		setWizardBubbleOverride(null);
+		setWizardWhisper(null);
 		setDrawn([]);
 		setPickedIndices([]);
 
@@ -629,51 +644,45 @@ export function RitualAltar({
 		setReadingId(null);
 		setFollowUps([]);
 		setFollowUpMood(null);
-		setWizardBubbleOverride(null);
+		setWizardWhisper(null);
 		setSavedToGrimoire(false);
 	};
 
-	const suggestions = t.raw('followUpSuggestions') as string[];
+	const handleResetAsk = () => {
+		triggerHaptic({type: 'selection'});
+		setAskHistory([]);
+		setAskMood(null);
+		setLastAskedText('');
+		setWizardWhisper(null);
+	};
+
+	const spreadChips = SAMPLE_QUESTIONS[locale].slice(0, 3);
+	const askChips = t.raw('directAskSuggestions') as string[];
+	const followUpChips = (t.raw('followUpSuggestions') as string[]).slice(0, 3);
 	const whispers = t.raw('wizardTapWhispers') as string[];
 
 	const greetingText = user?.first_name
 		? t('wizardGreetingNamed', {name: user.first_name})
 		: t('wizardGreeting');
 
-	const activeIntroText = wizardBubbleOverride ? overrideTyped.visibleText : greetingText;
+	const activeIntroText = wizardWhisper ? whisperTyped.visibleText : greetingText;
 
 	return (
 		<section className={styles.altarSection} aria-labelledby="altar-heading">
 			<div className="container">
-				{/* NOCTRA-inspired observatory masthead with corner coordinates */}
 				<div className={styles.masthead}>
-					<div className={styles.coordBar}>
-						<span className="coord">[{SITE.coordinates}]</span>
-						<span className={styles.pigmentStrip} aria-hidden="true">
-							<span className={styles.dotGold} />
-							<span className={styles.dotAzure} />
-							<span className={styles.dotCinnabar} />
-							<span className={styles.dotSage} />
-						</span>
-						<span className="coord">
-							{t('lunarPrefix')}: {lunarSummary}
-						</span>
-					</div>
-
-					<div className={styles.brandHero}>
-						<PixelType
-							name="hero.brand"
-							locale={locale}
-							text={t('title')}
-							as="h1"
-							id="altar-heading"
-							className={styles.pixelBrand}
-						/>
-						<p className={styles.heroSub}>{t('subtitle')}</p>
-					</div>
+					<PixelType
+						name="hero.brand"
+						locale={locale}
+						text={t('title')}
+						as="h1"
+						id="altar-heading"
+						className={styles.pixelBrand}
+					/>
+					<p className={styles.heroSub}>{t('subtitle')}</p>
 				</div>
 
-				{/* CENTER STAGE: Animated Wizard Aurelius + Unified Dialogue Box */}
+				{/* CENTER STAGE: Magician Aurelius + Unified Two-Ritual Chamber */}
 				<div className={`grimoire-frame ${styles.oracleStage}`}>
 					<WizardStage
 						state={wizardState}
@@ -681,19 +690,91 @@ export function RitualAltar({
 						title={t('wizardTitle')}
 						statusLabel={statusLabel}
 						moodEmoji={moodEmoji}
-						reactions={reading?.reactions}
 						tapAria={t('wizardTapAria')}
 						whispers={whispers}
 						onTapWhisper={(whisper) => {
-							setWizardBubbleOverride({text: whisper, emoji: '✨'});
+							setWizardWhisper({text: whisper, emoji: '✨'});
 						}}
 					/>
 
 					<div className={styles.dialogueColumn}>
+						{/* Two Solid Ritual Forms Switcher */}
+						<div
+							className={styles.modeSwitch}
+							role="tablist"
+							aria-label={t('ritualModeLabel')}
+						>
+							<button
+								type="button"
+								role="tab"
+								aria-selected={ritualMode === 'spread'}
+								onClick={() => handleSwitchMode('spread')}
+								className={`${styles.modeTab} ${ritualMode === 'spread' ? styles.modeTabSpreadActive : ''}`}
+							>
+								<span aria-hidden="true">🃏</span>
+								<span>{t('ritualModeSpread')}</span>
+							</button>
+							<button
+								type="button"
+								role="tab"
+								aria-selected={ritualMode === 'ask'}
+								onClick={() => handleSwitchMode('ask')}
+								className={`${styles.modeTab} ${ritualMode === 'ask' ? styles.modeTabAskActive : ''}`}
+							>
+								<span aria-hidden="true">🔮</span>
+								<span>{t('ritualModeAsk')}</span>
+							</button>
+						</div>
+
+						{/* Aurelius Speech Bubble */}
 						<div className={styles.speechBubble} role="status" aria-live="polite">
 							<span className={styles.bubblePointer} aria-hidden="true" />
 
-							{phase === 'shuffling' ? (
+							{ritualMode === 'ask' ? (
+								askHistory.length === 0 && !askLoading ? (
+									<p className="oracle-voice">
+										{wizardWhisper
+											? whisperTyped.visibleText
+											: t('directAskIntro')}
+									</p>
+								) : (
+									<div className={styles.chatThread}>
+										{askHistory.map((msg, idx) => {
+											const isLastWizard =
+												msg.role === 'wizard' &&
+												msg.text === lastWizardAsk &&
+												idx === askHistory.length - 1;
+											return (
+												<div
+													key={`${msg.createdAt}-${idx}`}
+													className={
+														msg.role === 'user'
+															? styles.chatBubbleUser
+															: styles.chatBubbleWizard
+													}
+												>
+													{isLastWizard ? askTyped.visibleText : msg.text}
+													{isLastWizard && !askTyped.done ? (
+														<span
+															className={styles.cursorBlock}
+															aria-hidden="true"
+														/>
+													) : null}
+												</div>
+											);
+										})}
+										{askLoading ? (
+											<p className="oracle-voice">
+												🔮 {t('consultingStatus')}
+												<span
+													className={styles.cursorBlock}
+													aria-hidden="true"
+												/>
+											</p>
+										) : null}
+									</div>
+								)
+							) : phase === 'shuffling' ? (
 								<div className={styles.shufflingInline}>
 									<div className={styles.shuffleCards}>
 										<div className={styles.shuffleCardAnim} />
@@ -702,51 +783,33 @@ export function RitualAltar({
 									</div>
 									<p className="oracle-voice">🃏 {t('shufflingStatus')}</p>
 								</div>
-							) : consulting || askLoading ? (
-								<div className={styles.castingLine}>
-									<p className="oracle-voice">
-										🔮 {t('consultingStatus')}
-										<span className={styles.cursorBlock} aria-hidden="true" />
-									</p>
-								</div>
+							) : consulting ? (
+								<p className="oracle-voice">
+									🔮 {t('consultingStatus')}
+									<span className={styles.cursorBlock} aria-hidden="true" />
+								</p>
 							) : reading ? (
 								<div className={styles.unifiedReading}>
 									<div className={styles.readingMetaRow}>
-										<span className="tag tag-azure">
+										<span className="tag tag-purple">
 											{reading.lunarGlyph} {reading.lunarLabel}
 										</span>
-										<span
-											className={`tag ${elementTagClass(reading.elemental.dominant)}`}
-										>
+										<span className="tag tag-gold">
 											{ELEMENT_LABELS[locale][reading.elemental.dominant]}
 										</span>
 										{reading.verdict ? (
 											<span
-												className={`tag ${
-													reading.verdict === 'yes'
-														? 'tag-sage'
-														: reading.verdict === 'no'
-															? 'tag-cinnabar'
-															: 'tag-azure'
-												}`}
+												className={`tag ${reading.verdict === 'yes' ? 'tag-gold' : 'tag-purple'}`}
 											>
 												{reading.verdict === 'yes'
-													? `✅ ${t('verdictYes')}`
+													? `✦ ${t('verdictYes')}`
 													: reading.verdict === 'no'
-														? `🌑 ${t('verdictNo')}`
-														: `⚖️ ${t('verdictConditional')}`}
+														? `☾ ${t('verdictNo')}`
+														: `⚖ ${t('verdictConditional')}`}
 											</span>
 										) : null}
-										<span
-											className={`tag ${reading.engineMode === 'llm' ? 'tag-sage' : ''}`}
-										>
-											{reading.engineMode === 'llm'
-												? `● ${t('engineLiveTag')}`
-												: `◆ ${t('engineSymbolicTag')}`}
-										</span>
 									</div>
 
-									{/* ONE unified, flowing monologue from Wizard Aurelius */}
 									<div className={styles.speechText}>
 										{readingTyped.visibleText
 											.split(/\n{2,}/)
@@ -774,9 +837,7 @@ export function RitualAltar({
 										</button>
 									) : null}
 
-									{/* Compact inline card references */}
 									<div className={styles.inlineCardRefs}>
-										<span className="coord">{t('drawnPlatesLabel')}:</span>
 										{drawn.map((item) => {
 											const card = cardMap.get(item.slug);
 											if (!card) return null;
@@ -784,7 +845,7 @@ export function RitualAltar({
 												<Link
 													key={card.slug}
 													href={`/deck/${card.slug}`}
-													className={`tag ${suitTagClass(card.suit)}`}
+													className={`tag ${item.reversed ? 'tag-purple' : 'tag-gold'}`}
 												>
 													{card.roman} · {card.copy.name}{' '}
 													{item.reversed ? '↻' : ''}
@@ -793,7 +854,6 @@ export function RitualAltar({
 										})}
 									</div>
 
-									{/* Optional collapsed breakdown if user wants raw position notes */}
 									{reading.positions.length > 1 ? (
 										<details className={styles.notesToggle}>
 											<summary className={styles.notesSummary}>
@@ -823,194 +883,241 @@ export function RitualAltar({
 							) : (
 								<p className="oracle-voice">
 									{activeIntroText}
-									{wizardBubbleOverride && !overrideTyped.done ? (
+									{wizardWhisper && !whisperTyped.done ? (
 										<span className={styles.cursorBlock} aria-hidden="true" />
 									) : null}
 								</p>
 							)}
 						</div>
 
-						{/* Setup Controls right beneath Aurelius's speech bubble */}
-						{phase === 'setup' ? (
-							<div className={styles.promptDeck}>
-								<div
-									className={styles.spreadTabs}
-									role="radiogroup"
-									aria-label={t('spreadLabel')}
-								>
-									{spreads.map((sp) => {
-										const active = sp.id === spreadId;
-										return (
-											<button
-												key={sp.id}
-												type="button"
-												role="radio"
-												aria-checked={active}
-												onClick={() => handleSelectSpread(sp.id)}
-												className={`${styles.spreadTab} ${active ? styles.spreadTabActive : ''}`}
-											>
-												<SpreadPixelIcon spreadId={sp.id} size={18} />
-												<span className={styles.spreadTabLabel}>
-													<span>{sp.title}</span>
-													<span className={styles.spreadCount}>
-														[{sp.numeral} · {sp.cardCount}]
+						{/* RITUAL 1: Card Spread Setup / Controls */}
+						{ritualMode === 'spread' ? (
+							phase === 'setup' ? (
+								<div className={styles.promptDeck}>
+									<div
+										className={styles.spreadTabs}
+										role="radiogroup"
+										aria-label={t('spreadLabel')}
+									>
+										{spreads.map((sp) => {
+											const active = sp.id === spreadId;
+											return (
+												<button
+													key={sp.id}
+													type="button"
+													role="radio"
+													aria-checked={active}
+													onClick={() => handleSelectSpread(sp.id)}
+													className={`${styles.spreadTab} ${active ? styles.spreadTabActive : ''}`}
+												>
+													<SpreadPixelIcon spreadId={sp.id} size={18} />
+													<span className={styles.spreadTabLabel}>
+														<span>{sp.title}</span>
+														<span className={styles.spreadCount}>
+															[{sp.numeral} · {sp.cardCount}]
+														</span>
 													</span>
+												</button>
+											);
+										})}
+									</div>
+
+									<div className={styles.questionRow}>
+										<label htmlFor="seeker-question" className="sr-only">
+											{t('questionLabel')}
+										</label>
+										<input
+											id="seeker-question"
+											type="text"
+											maxLength={360}
+											value={question}
+											onChange={(e) => setQuestion(e.target.value)}
+											onKeyDown={(e) => {
+												if (e.key === 'Enter' && !e.shiftKey) {
+													e.preventDefault();
+													handleBeginShuffle();
+												}
+											}}
+											placeholder={t('questionPlaceholder')}
+											className="field"
+										/>
+									</div>
+
+									<div
+										className={styles.chipsRow}
+										aria-label={t('sampleQuestionsLabel')}
+									>
+										{spreadChips.map((sample) => (
+											<button
+												key={sample}
+												type="button"
+												className={styles.chipBtn}
+												onClick={() => {
+													setQuestion(sample);
+													triggerHaptic({type: 'selection'});
+												}}
+											>
+												{sample}
+											</button>
+										))}
+									</div>
+
+									<div className={styles.actionRow}>
+										<button
+											type="button"
+											onClick={handleBeginShuffle}
+											className="btn btn-gold"
+										>
+											<span aria-hidden="true">🃏</span>
+											<span>{t('beginShuffleBtn')}</span>
+										</button>
+										{question ? (
+											<button
+												type="button"
+												onClick={() => setQuestion('')}
+												className={styles.clearLink}
+											>
+												{t('clearQuestion')}
+											</button>
+										) : null}
+									</div>
+								</div>
+							) : (
+								<div className={styles.actionRow}>
+									{!allPicked && phase === 'picking' ? (
+										<button
+											type="button"
+											onClick={handleAutoPickRemaining}
+											className="btn btn-gold"
+										>
+											<span aria-hidden="true">✦</span>
+											<span>{t('autoPickBtn')}</span>
+										</button>
+									) : null}
+									{allPicked && !allRevealed ? (
+										<button
+											type="button"
+											onClick={handleRevealAll}
+											className="btn btn-gold"
+										>
+											<span aria-hidden="true">👁️</span>
+											<span>{t('revealAllBtn')}</span>
+										</button>
+									) : null}
+									{allRevealed && !reading && !consulting ? (
+										<button
+											type="button"
+											onClick={() => void requestOracleReading(drawn)}
+											className="btn btn-gold"
+										>
+											<span aria-hidden="true">🔮</span>
+											<span>{t('consultWizardBtn')}</span>
+										</button>
+									) : null}
+									{reading ? (
+										<>
+											<button
+												type="button"
+												onClick={handleSaveGrimoire}
+												disabled={savedToGrimoire}
+												className="btn btn-gold"
+											>
+												<span>
+													{savedToGrimoire
+														? t('savedGrimoireTag')
+														: t('saveGrimoireBtn')}
 												</span>
 											</button>
-										);
-									})}
+											<button
+												type="button"
+												onClick={handleShareTelegram}
+												className="btn btn-purple"
+											>
+												<span>↗ {t('shareTelegramBtn')}</span>
+											</button>
+											<button
+												type="button"
+												onClick={handleCopyReading}
+												className="btn"
+											>
+												<span>
+													{copied ? t('copiedTag') : t('copyReadingBtn')}
+												</span>
+											</button>
+										</>
+									) : null}
+									<button type="button" onClick={handleReset} className="btn">
+										<span>↺ {t('resetBtn')}</span>
+									</button>
 								</div>
-
-								<div className={styles.questionRow}>
-									<label htmlFor="seeker-question" className="sr-only">
-										{t('questionLabel')}
+							)
+						) : (
+							/* RITUAL 2: Direct Dialogue Form */
+							<div className={styles.promptDeck}>
+								<form
+									className={styles.followUpForm}
+									onSubmit={(e) => void handleSendDirectAsk(undefined, e)}
+								>
+									<label htmlFor="direct-ask-input" className="sr-only">
+										{t('directAskLabel')}
 									</label>
 									<input
-										id="seeker-question"
+										id="direct-ask-input"
 										type="text"
 										maxLength={360}
-										value={question}
-										onChange={(e) => setQuestion(e.target.value)}
-										onKeyDown={(e) => {
-											if (e.key === 'Enter' && !e.shiftKey) {
-												e.preventDefault();
-												handleBeginShuffle();
-											}
-										}}
-										placeholder={t('questionPlaceholder')}
-										className="field"
+										value={askInput}
+										onChange={(e) => setAskInput(e.target.value)}
+										placeholder={t('directAskPlaceholder')}
+										className={`field ${styles.followUpInput}`}
 									/>
-								</div>
+									<button
+										type="submit"
+										disabled={askLoading || !askInput.trim()}
+										className="btn btn-purple-solid"
+									>
+										<span>{t('directAskBtn')} →</span>
+									</button>
+								</form>
 
-								<div
-									className={styles.chipsRow}
-									aria-label={t('sampleQuestionsLabel')}
-								>
-									{SAMPLE_QUESTIONS[locale].map((sample, idx) => (
+								<div className={styles.chipsRow}>
+									{askChips.map((chip) => (
 										<button
-											key={sample}
+											key={chip}
 											type="button"
-											className={styles.chipBtn}
-											onClick={() => {
-												setQuestion(sample);
-												triggerHaptic({type: 'selection'});
-											}}
+											disabled={askLoading}
+											className={`${styles.chipBtn} ${styles.chipBtnPurple}`}
+											onClick={() => void handleSendDirectAsk(chip)}
 										>
-											<span aria-hidden="true">
-												{SAMPLE_EMOJIS[idx % SAMPLE_EMOJIS.length]}
-											</span>{' '}
-											{sample}
+											{chip}
 										</button>
 									))}
 								</div>
 
-								<div className={styles.actionRow}>
-									<button
-										type="button"
-										onClick={handleBeginShuffle}
-										className="btn btn-gold"
-									>
-										<span aria-hidden="true">🃏</span>
-										<span>{t('beginShuffleBtn')}</span>
-									</button>
-									<button
-										type="button"
-										onClick={() => void handleDirectAsk()}
-										disabled={!question.trim() || askLoading}
-										className="btn btn-azure"
-									>
-										<span aria-hidden="true">💬</span>
-										<span>{t('askDirectlyBtn')}</span>
-									</button>
-									{question ? (
+								{askHistory.length > 0 ? (
+									<div className={styles.actionRow}>
 										<button
 											type="button"
-											onClick={() => setQuestion('')}
-											className={styles.clearLink}
-										>
-											{t('clearQuestion')}
-										</button>
-									) : null}
-								</div>
-							</div>
-						) : (
-							<div className={styles.actionRow}>
-								{!allPicked && phase === 'picking' ? (
-									<button
-										type="button"
-										onClick={handleAutoPickRemaining}
-										className="btn btn-gold"
-									>
-										<span aria-hidden="true">✦</span>
-										<span>{t('autoPickBtn')}</span>
-									</button>
-								) : null}
-								{allPicked && !allRevealed ? (
-									<button
-										type="button"
-										onClick={handleRevealAll}
-										className="btn btn-gold"
-									>
-										<span aria-hidden="true">👁️</span>
-										<span>{t('revealAllBtn')}</span>
-									</button>
-								) : null}
-								{allRevealed && !reading && !consulting ? (
-									<button
-										type="button"
-										onClick={() => void requestOracleReading(drawn)}
-										className="btn btn-gold"
-									>
-										<span aria-hidden="true">🔮</span>
-										<span>{t('consultWizardBtn')}</span>
-									</button>
-								) : null}
-								{reading ? (
-									<>
-										<button
-											type="button"
-											onClick={handleSaveGrimoire}
-											disabled={savedToGrimoire}
+											onClick={handleDrawCardsForQuestion}
 											className="btn btn-gold"
 										>
-											<span aria-hidden="true">📖</span>
-											<span>
-												{savedToGrimoire
-													? t('savedGrimoireTag')
-													: t('saveGrimoireBtn')}
-											</span>
+											<span>🃏 {t('drawForQuestionBtn')}</span>
 										</button>
 										<button
 											type="button"
-											onClick={handleShareTelegram}
-											className="btn btn-azure"
+											onClick={handleResetAsk}
+											className={styles.clearLink}
 										>
-											<span aria-hidden="true">↗</span>
-											<span>{t('shareTelegramBtn')}</span>
+											{t('clearConversation')}
 										</button>
-										<button
-											type="button"
-											onClick={handleCopyReading}
-											className="btn"
-										>
-											<span aria-hidden="true">⎘</span>
-											<span>
-												{copied ? t('copiedTag') : t('copyReadingBtn')}
-											</span>
-										</button>
-									</>
+									</div>
 								) : null}
-								<button type="button" onClick={handleReset} className="btn">
-									<span aria-hidden="true">↺</span>
-									<span>{t('resetBtn')}</span>
-								</button>
 							</div>
 						)}
 					</div>
 				</div>
 
-				{/* Fan Ribbon (when picking from the 78 pixel plates) */}
-				{phase === 'picking' && !allPicked ? (
+				{/* Fan Ribbon (Card Spread Ritual) */}
+				{ritualMode === 'spread' && phase === 'picking' && !allPicked ? (
 					<div className={`grimoire-frame ${styles.fanChamber}`}>
 						<div className={styles.fanRibbon}>
 							{shuffledDeck.map((item, idx) => {
@@ -1034,8 +1141,8 @@ export function RitualAltar({
 					</div>
 				) : null}
 
-				{/* Drawn Pixel Tarot Plates Stage */}
-				{phase === 'picking' || phase === 'reading' ? (
+				{/* Drawn Pixel Tarot Plates Grid */}
+				{ritualMode === 'spread' && (phase === 'picking' || phase === 'reading') ? (
 					<div className={styles.slotsGrid}>
 						{activeSpread.positions.map((pos, posIdx) => {
 							const item = drawn.find((d) => d.positionIndex === posIdx);
@@ -1093,7 +1200,7 @@ export function RitualAltar({
 									{item?.revealed && card ? (
 										<div className={styles.cardCaption}>
 											<span
-												className={`tag ${item.reversed ? 'tag-cinnabar' : suitTagClass(card.suit)}`}
+												className={`tag ${item.reversed ? 'tag-purple' : 'tag-gold'}`}
 											>
 												{card.roman} ·{' '}
 												{item.reversed
@@ -1114,12 +1221,12 @@ export function RitualAltar({
 					</div>
 				) : null}
 
-				{/* Follow-up Dialogue directly with Aurelius */}
-				{reading ? (
+				{/* Post-Spread Follow-up Dialogue */}
+				{ritualMode === 'spread' && reading ? (
 					<div className={`grimoire-frame ${styles.followUpBox}`}>
 						<div className={styles.followUpHeader}>
-							<span className="status-dot status-dot--gold" aria-hidden="true" />
-							<h2 className="mono" style={{color: 'var(--accent-text)'}}>
+							<span className="status-dot status-dot--purple" aria-hidden="true" />
+							<h2 className="mono" style={{color: 'var(--purple-text)'}}>
 								{t('followUpHeading')}
 							</h2>
 						</div>
@@ -1154,21 +1261,21 @@ export function RitualAltar({
 						) : null}
 
 						{followUpLoading ? (
-							<p className="mono" style={{color: 'var(--azure-text)'}}>
+							<p className="mono" style={{color: 'var(--purple-text)'}}>
 								🔮 {t('followUpThinking')}
 							</p>
 						) : null}
 
 						<div className={styles.chipsRow}>
-							{suggestions.map((sug) => (
+							{followUpChips.map((sug) => (
 								<button
 									key={sug}
 									type="button"
 									disabled={followUpLoading}
-									className={styles.chipBtn}
+									className={`${styles.chipBtn} ${styles.chipBtnPurple}`}
 									onClick={() => void handleSendFollowUp(sug)}
 								>
-									✨ {sug}
+									{sug}
 								</button>
 							))}
 						</div>
@@ -1189,7 +1296,7 @@ export function RitualAltar({
 							<button
 								type="submit"
 								disabled={followUpLoading || !followUpInput.trim()}
-								className="btn btn-gold"
+								className="btn btn-purple-solid"
 							>
 								{t('followUpSendBtn')} →
 							</button>

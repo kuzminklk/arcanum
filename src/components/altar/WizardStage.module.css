@@ -10,14 +10,14 @@
 	display: flex;
 	flex-direction: column;
 	align-items: center;
-	gap: var(--space-2);
+	gap: var(--space-3);
 	padding: var(--space-2);
 }
 
 .avatarBtn {
 	position: relative;
-	width: 196px;
-	height: 196px;
+	width: 204px;
+	height: 204px;
 	padding: 0;
 	border: 2px solid var(--line-gold);
 	background-color: var(--ink-950);
@@ -30,14 +30,14 @@
 }
 
 .compact .avatarBtn {
-	width: 148px;
-	height: 148px;
+	width: 152px;
+	height: 152px;
 }
 
-@media (max-width: 680px) {
+@media (max-width: 780px) {
 	.avatarBtn {
-		width: 156px;
-		height: 156px;
+		width: 164px;
+		height: 164px;
 	}
 }
 
@@ -64,17 +64,14 @@
 }
 
 .stateCasting .avatarBtn {
-	border-color: var(--azure);
+	border-color: var(--purple-bright);
 }
 
 .stateCasting .portrait {
 	animation: wizard-cast-bob 0.7s steps(2, end) infinite;
 }
 
-.stateShuffling .avatarBtn {
-	border-color: var(--accent-bright);
-}
-
+.stateShuffling .avatarBtn,
 .stateSpeaking .avatarBtn {
 	border-color: var(--accent-bright);
 }
@@ -104,7 +101,7 @@
 	position: absolute;
 	z-index: 3;
 	pointer-events: none;
-	font-size: 0.9rem;
+	font-size: 0.92rem;
 	line-height: 1;
 	color: var(--accent-bright);
 	animation: star-twinkle 2.2s steps(2, end) infinite;
@@ -113,22 +110,22 @@
 .sparkA {
 	top: 2px;
 	left: -4px;
-	color: var(--azure-text);
+	color: var(--purple-text);
 	animation-delay: 0s;
 }
 
 .sparkB {
-	top: 46px;
+	top: 52px;
 	right: -8px;
 	color: var(--accent-bright);
-	animation-delay: 0.6s;
+	animation-delay: 0.65s;
 }
 
 .sparkC {
-	bottom: 72px;
+	bottom: 62px;
 	left: -6px;
-	color: var(--sage-text);
-	animation-delay: 1.1s;
+	color: var(--purple-text);
+	animation-delay: 1.15s;
 }
 
 .sparkCast {
@@ -144,8 +141,7 @@
 	display: flex;
 	flex-direction: column;
 	align-items: center;
-	gap: 2px;
-	padding-top: 2px;
+	gap: 3px;
 }
 
 .nameRow {
@@ -157,7 +153,7 @@
 .wizardName {
 	font-family: var(--font-pixel);
 	font-weight: 600;
-	font-size: 1.05rem;
+	font-size: 1.08rem;
 	letter-spacing: 0.08em;
 	text-transform: uppercase;
 	color: var(--fg-strong);
@@ -172,29 +168,12 @@
 }
 
 .stateCasting .statusText {
-	color: var(--azure-text);
+	color: var(--purple-text);
 }
 
 .stateSpeaking .statusText,
 .stateShuffling .statusText {
 	color: var(--accent-text);
-}
-
-.reactionRow {
-	display: inline-flex;
-	gap: 6px;
-	margin-top: 2px;
-}
-
-.reactionChip {
-	width: 28px;
-	height: 28px;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	border: 1px solid var(--line-strong);
-	background-color: var(--bg);
-	font-size: 0.9rem;
 }
 
 @keyframes wizard-bob {
