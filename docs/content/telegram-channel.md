@@ -13,7 +13,7 @@ Related: [Telegram Mini App runbook](../ops/telegram-mini-app.md) | [image credi
 
 - **Arcanum App Bot & PWA icon (`1024 × 1024`):** [`public/brand/arcanum-bot-icon.png`](../../public/brand/arcanum-bot-icon.png) — circular-safe Amethyst & Gold pixel-art Tarot emblem derived from the Magician palette.
 - **Aurelius Wizard Bot icon (`1024 × 1024`):** [`public/brand/aurelium-bot-icon.png`](../../public/brand/aurelium-bot-icon.png) — circular-safe Magician Aurelius inside a gilded amethyst pixel ring.
-- **Bot `/start` greeting banners (`1200 × 675`):** [`public/brand/arcanum-greeting.jpg`](../../public/brand/arcanum-greeting.jpg) (full Magician plate) and [`public/brand/aurelius-greeting.jpg`](../../public/brand/aurelius-greeting.jpg) (casting Aurelius arch), served with `?v=3` cache-busting query string.
+- **Bot `/start` greeting banners (`1200 × 675`):** [`public/brand/arcanum-greeting.jpg`](../../public/brand/arcanum-greeting.jpg) (border-free Magician artwork) and [`public/brand/aurelius-greeting.jpg`](../../public/brand/aurelius-greeting.jpg) (border-free casting Aurelius arch), served with `?v=4` cache-busting query string.
 - **Channel icon (`1024 × 1024`, Night):** [`public/brand/telegram-channel-icon.png`](../../public/brand/telegram-channel-icon.png) — obsidian pixel octagram, lunar crescent, gold & amethyst accents.
 - **Group icon (`1024 × 1024`, Daylight Vellum):** [`public/brand/telegram-group-icon.png`](../../public/brand/telegram-group-icon.png) — paired parchment companion icon with twin gold/amethyst dialogue orbits.
 - Regenerate icons, masks, greetings, and post covers with `python3 scripts/generate-pixel-type.py`, `python3 scripts/generate-tarot-art.py`, `python3 scripts/generate-brand-assets.py`, `python3 scripts/generate-og.py`, and `python3 scripts/generate-telegram-assets.py`. Live sync including post covers, captions, and pinned group message `9`: `GET /api/telegram?sync=1&bot_photos=1&chat_photos=1&update_post_covers=1`.
@@ -22,13 +22,13 @@ Related: [Telegram Mini App runbook](../ops/telegram-mini-app.md) | [image credi
 
 1. **[Алтарь «Арканум»](https://t.me/arcanum_fate_bot) (`src/app/api/telegram/arcanum/route.ts`) — Ritual Mini App Launcher:**
     - Serves the persistent `✦ Алтарь` WebApp Menu Button and deep-link commands (`/start`, `/altar`, `/daily`, `/fate`, `/crossroads`, `/deck`, `/grimoire`, `/help`).
-    - Uses `web_app` buttons in private DMs and safe `t.me/arcanum_fate_bot?start=...` links in supergroups (avoiding Telegram `BUTTON_TYPE_INVALID` in groups) while sending `public/brand/arcanum-greeting.jpg?v=3` on `/start` and `/altar` and pointing conversational queries to `@arcanum_aurelium_bot`.
+    - Uses `web_app` buttons in private DMs and safe `t.me/arcanum_fate_bot?start=...` links in supergroups (avoiding Telegram `BUTTON_TYPE_INVALID` in groups) while sending `public/brand/arcanum-greeting.jpg?v=4` on `/start` and `/altar` and pointing conversational queries to `@arcanum_aurelium_bot`.
     - In shared group chats, responds only to Mini-App-specific bare commands (`/altar`, `/deck`, `/grimoire`, `/crossroads`) or explicit bot-targeted commands so the two bots never double-reply.
 2. **[Звездочёт Аурелий](https://t.me/arcanum_aurelium_bot) (`src/app/api/telegram/aurelium/route.ts` + `src/lib/telegram-chat.ts`) — Conversational AI Stargazer:**
     - **Tarot & project dialogue:** Answers questions in Russian, Belarusian or English about any of the 78 December 1909 Pamela Colman Smith cards and the Arcanum project.
     - **Active curiosity:** Every conversational reply ends with an engaging follow-up question back to the interlocutor.
     - **Interactive chat commands:**
-        - `/start` — greets seekers with `public/brand/aurelius-greeting.jpg?v=3` and Telegram-only links ([Алтарь «Арканум»](https://t.me/arcanum_fate_bot) and [Святилище](https://t.me/arcanum_fate)).
+        - `/start` — greets seekers with `public/brand/aurelius-greeting.jpg?v=4` and Telegram-only links ([Алтарь «Арканум»](https://t.me/arcanum_fate_bot) and [Святилище](https://t.me/arcanum_fate)).
         - `/card` (`/daily`) — cryptographically draws one of the 78 plates right inside chat with its gilded JPEG image (`/cards-jpg/<slug>.jpg`), interpretation and a reflective question.
         - `/fate` — draws a quick 3-card «Triad of Fate» reading directly inside the chat thread.
         - `/topic` (`/ask`) — posts a fresh Tarot or project discussion prompt.
