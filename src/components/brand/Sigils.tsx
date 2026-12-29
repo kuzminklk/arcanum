@@ -1,60 +1,70 @@
-import type {TarotSuit} from '@/content/tarot/types';
+import type {SpreadId, TarotSuit} from '@/content/tarot/types';
 
-export function AlchemicalMark({size = 28}: {size?: number}) {
+function PixelGrid({
+	rows,
+	size,
+	palette,
+}: {
+	rows: string[];
+	size: number;
+	palette: Record<string, string>;
+}) {
+	const h = rows.length;
+	const w = rows[0]?.length ?? h;
 	return (
 		<svg
 			width={size}
 			height={size}
-			viewBox="0 0 32 32"
+			viewBox={`0 0 ${w} ${h}`}
 			fill="none"
+			shapeRendering="crispEdges"
 			aria-hidden="true"
 			focusable="false"
 		>
-			<circle cx="16" cy="16" r="14" stroke="var(--accent)" strokeWidth="1" />
-			<g transform="rotate(-14 16 17)">
-				<rect
-					x="9.5"
-					y="6.5"
-					width="13"
-					height="20"
-					fill="var(--bg-raised)"
-					stroke="currentColor"
-					strokeWidth="0.9"
-				/>
-			</g>
-			<g transform="rotate(14 16 17)">
-				<rect
-					x="9.5"
-					y="6.5"
-					width="13"
-					height="20"
-					fill="var(--bg-raised)"
-					stroke="currentColor"
-					strokeWidth="0.9"
-				/>
-			</g>
-			<rect
-				x="9"
-				y="5"
-				width="14"
-				height="22"
-				fill="var(--bg)"
-				stroke="var(--accent)"
-				strokeWidth="1.2"
-			/>
-			<path
-				d="M16 10L17.4 14.6L22 16L17.4 17.4L16 22L14.6 17.4L10 16L14.6 14.6L16 10Z"
-				fill="var(--accent)"
-			/>
-			<circle
-				cx="16"
-				cy="16"
-				r="2.1"
-				fill="var(--bg)"
-				stroke="currentColor"
-				strokeWidth="0.8"
-			/>
+			{rows.flatMap((row, y) =>
+				[...row].map((ch, x) => {
+					const fill = palette[ch];
+					if (!fill) return null;
+					return <rect key={`${x}-${y}`} x={x} y={y} width={1} height={1} fill={fill} />;
+				}),
+			)}
 		</svg>
+	);
+}
+
+export function AlchemicalMark({size = 28}: {size?: number}) {
+	const rows = [
+		'................',
+		'..gggggggggggg..',
+		'.gddddddddddddg.',
+		'.gda...yy...adg.',
+		'.gd....yy....dg.',
+		'.gd...yyyy...dg.',
+		'.gd..yybbvy..dg.',
+		'.gdyyybvvbyyydg.',
+		'.gd..yybbvy..dg.',
+		'.gd...yyyy...dg.',
+		'.gd....yy....dg.',
+		'.gd..y.yy.y..dg.',
+		'.gdc..vvvv..cdg.',
+		'.gddddddddddddg.',
+		'..gggggggggggg..',
+		'................',
+	];
+	return (
+		<PixelGrid
+			rows={rows}
+			size={size}
+			palette={{
+				g: 'var(--accent)',
+				d: 'var(--bg-raised)',
+				y: 'var(--accent-bright)',
+				b: 'var(--azure)',
+				v: 'var(--fg-strong)',
+				a: 'var(--sage)',
+				c: 'var(--cinnabar)',
+			}}
+		/>
 	);
 }
 
@@ -68,82 +78,128 @@ export function AstrolabeDivider() {
 				gap: '0.75rem',
 				width: '100%',
 				color: 'var(--accent-text)',
-				marginBlock: '1.25rem',
+				marginBlock: '1rem',
 			}}
 		>
-			<span style={{flex: 1, height: '1px', background: 'var(--line)'}} />
-			<svg width="54" height="16" viewBox="0 0 54 16" fill="none">
-				<circle cx="9" cy="8" r="2" stroke="currentColor" strokeWidth="1" />
-				<path d="M27 1L33 8L27 15L21 8L27 1Z" stroke="currentColor" strokeWidth="1" />
-				<circle cx="27" cy="8" r="1.8" fill="currentColor" />
-				<circle cx="45" cy="8" r="2" stroke="currentColor" strokeWidth="1" />
+			<span style={{flex: 1, height: '1px', background: 'var(--line-strong)'}} />
+			<svg width="48" height="12" viewBox="0 0 24 6" fill="none" shapeRendering="crispEdges">
+				<rect x="0" y="2" width="2" height="2" fill="var(--azure)" />
+				<rect x="5" y="2" width="1" height="2" fill="currentColor" />
+				<rect x="10" y="2" width="4" height="2" fill="currentColor" />
+				<rect x="11" y="0" width="2" height="6" fill="currentColor" />
+				<rect x="11" y="2" width="2" height="2" fill="var(--fg-strong)" />
+				<rect x="18" y="2" width="1" height="2" fill="currentColor" />
+				<rect x="22" y="2" width="2" height="2" fill="var(--cinnabar)" />
 			</svg>
-			<span style={{flex: 1, height: '1px', background: 'var(--line)'}} />
+			<span style={{flex: 1, height: '1px', background: 'var(--line-strong)'}} />
 		</div>
 	);
 }
 
+export function SpreadPixelIcon({spreadId, size = 22}: {spreadId: SpreadId; size?: number}) {
+	const map: Record<SpreadId, {rows: string[]; accent: string}> = {
+		daily: {
+			accent: 'var(--accent-bright)',
+			rows: [
+				'.....a.....',
+				'.....a.....',
+				'..a..a..a..',
+				'...a.a.a...',
+				'....aaa....',
+				'aaaaacaaaaa',
+				'....aaa....',
+				'...a.a.a...',
+				'..a..a..a..',
+				'.....a.....',
+				'.....a.....',
+			],
+		},
+		triad: {
+			accent: 'var(--azure-text)',
+			rows: [
+				'...........',
+				'.bbb.a.bbb.',
+				'.b.b.a.b.b.',
+				'.b.b.a.b.b.',
+				'.b.b.a.b.b.',
+				'.b.b.c.b.b.',
+				'.b.b.a.b.b.',
+				'.b.b.a.b.b.',
+				'.b.b.a.b.b.',
+				'.bbb.a.bbb.',
+				'...........',
+			],
+		},
+		crossroads: {
+			accent: 'var(--sage-text)',
+			rows: [
+				'....aaa....',
+				'....a.a....',
+				'....aaa....',
+				'aaa..a..aaa',
+				'a.a.aca.a.a',
+				'aaa..a..aaa',
+				'....aaa....',
+				'....a.a....',
+				'....aaa....',
+				'...........',
+				'...........',
+			],
+		},
+		verdict: {
+			accent: 'var(--cinnabar-text)',
+			rows: [
+				'.....a.....',
+				'.aaaaaaaaa.',
+				'.b...a...b.',
+				'b.b..a..b.b',
+				'bbb..a..bbb',
+				'.....a.....',
+				'.....a.....',
+				'.....a.....',
+				'...aaaaa...',
+				'..aaaaaaa..',
+				'...........',
+			],
+		},
+	};
+	const def = map[spreadId];
+	return (
+		<PixelGrid
+			rows={def.rows}
+			size={size}
+			palette={{
+				a: 'currentColor',
+				b: def.accent,
+				c: 'var(--fg-strong)',
+			}}
+		/>
+	);
+}
+
 export function SuitGlyph({suit, size = 16}: {suit: TarotSuit; size?: number}) {
-	switch (suit) {
-		case 'major':
-			return (
-				<svg width={size} height={size} viewBox="0 0 20 20" fill="none" aria-hidden="true">
-					<path
-						d="M10 1.5L12.2 7.8L18.5 10L12.2 12.2L10 18.5L7.8 12.2L1.5 10L7.8 7.8L10 1.5Z"
-						stroke="currentColor"
-						strokeWidth="1.2"
-					/>
-					<circle cx="10" cy="10" r="1.6" fill="currentColor" />
-				</svg>
-			);
-		case 'wands':
-			return (
-				<svg width={size} height={size} viewBox="0 0 20 20" fill="none" aria-hidden="true">
-					<path d="M10 18V5" stroke="currentColor" strokeWidth="1.3" />
-					<path d="M10 2L13 6L10 8.5L7 6L10 2Z" stroke="currentColor" strokeWidth="1.2" />
-					<path
-						d="M10 11L13 8.8M10 13.5L7 11.3"
-						stroke="currentColor"
-						strokeWidth="1.1"
-					/>
-				</svg>
-			);
-		case 'cups':
-			return (
-				<svg width={size} height={size} viewBox="0 0 20 20" fill="none" aria-hidden="true">
-					<path
-						d="M5 4H15V7.5C15 10.3 12.8 12.5 10 12.5C7.2 12.5 5 10.3 5 7.5V4Z"
-						stroke="currentColor"
-						strokeWidth="1.2"
-					/>
-					<path d="M10 12.5V17M6.5 17H13.5" stroke="currentColor" strokeWidth="1.2" />
-				</svg>
-			);
-		case 'swords':
-			return (
-				<svg width={size} height={size} viewBox="0 0 20 20" fill="none" aria-hidden="true">
-					<path
-						d="M10 2L11.6 4.5V13H8.4V4.5L10 2Z"
-						stroke="currentColor"
-						strokeWidth="1.2"
-					/>
-					<path
-						d="M6 13H14M10 13V18M8.2 18H11.8"
-						stroke="currentColor"
-						strokeWidth="1.2"
-					/>
-				</svg>
-			);
-		case 'pentacles':
-			return (
-				<svg width={size} height={size} viewBox="0 0 20 20" fill="none" aria-hidden="true">
-					<circle cx="10" cy="10" r="7.5" stroke="currentColor" strokeWidth="1.2" />
-					<path
-						d="M10 3.8L11.8 8.9H16.5L12.7 11.7L14.1 16.4L10 13.6L5.9 16.4L7.3 11.7L3.5 8.9H8.2L10 3.8Z"
-						stroke="currentColor"
-						strokeWidth="1"
-					/>
-				</svg>
-			);
-	}
+	const glyphs: Record<TarotSuit, {rows: string[]; accent: string}> = {
+		major: {
+			accent: 'var(--accent-bright)',
+			rows: ['...a...', '...a...', '.a.a.a.', 'aaabaaa', '.a.a.a.', '...a...', '...a...'],
+		},
+		wands: {
+			accent: 'var(--cinnabar-text)',
+			rows: ['...b...', '..bbb..', '...a...', '..aaa..', '...a...', '...a...', '..aaa..'],
+		},
+		cups: {
+			accent: 'var(--azure-text)',
+			rows: ['.aaaaa.', '.abbba.', '.abbba.', '..aaa..', '...a...', '...a...', '..aaa..'],
+		},
+		swords: {
+			accent: 'var(--azure-text)',
+			rows: ['...b...', '...b...', '...a...', '...a...', '.aaaaa.', '...a...', '..aaa..'],
+		},
+		pentacles: {
+			accent: 'var(--sage-text)',
+			rows: ['..aaa..', '.a...a.', 'a..b..a', 'a.bbb.a', 'a..b..a', '.a...a.', '..aaa..'],
+		},
+	};
+	const g = glyphs[suit];
+	return <PixelGrid rows={g.rows} size={size} palette={{a: 'currentColor', b: g.accent}} />;
 }

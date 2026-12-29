@@ -1,0 +1,368 @@
+{
+	"ru": {
+		"hero.brand": {
+			"src": "/type/ru/hero-brand.png",
+			"w": 612,
+			"h": 96,
+			"block": 3,
+			"mobile": {
+				"src": "/type/ru/hero-brand-mobile.png",
+				"w": 352,
+				"h": 52,
+				"block": 2
+			}
+		},
+		"footer.brand": {
+			"src": "/type/ru/footer-brand.png",
+			"w": 820,
+			"h": 128,
+			"block": 4,
+			"mobile": {
+				"src": "/type/ru/footer-brand-mobile.png",
+				"w": 364,
+				"h": 56,
+				"block": 2
+			}
+		},
+		"home.rituals": {
+			"src": "/type/ru/home-rituals.png",
+			"w": 696,
+			"h": 62,
+			"block": 2,
+			"mobile": {
+				"src": "/type/ru/home-rituals-mobile.png",
+				"w": 352,
+				"h": 110,
+				"block": 2
+			}
+		},
+		"home.featured": {
+			"src": "/type/ru/home-featured.png",
+			"w": 746,
+			"h": 70,
+			"block": 2,
+			"mobile": {
+				"src": "/type/ru/home-featured-mobile.png",
+				"w": 348,
+				"h": 110,
+				"block": 2
+			}
+		},
+		"home.oracle": {
+			"src": "/type/ru/home-oracle.png",
+			"w": 838,
+			"h": 70,
+			"block": 2,
+			"mobile": {
+				"src": "/type/ru/home-oracle-mobile.png",
+				"w": 360,
+				"h": 100,
+				"block": 2
+			}
+		},
+		"page.deck": {
+			"src": "/type/ru/page-deck.png",
+			"w": 906,
+			"h": 190,
+			"block": 2,
+			"mobile": {
+				"src": "/type/ru/page-deck-mobile.png",
+				"w": 358,
+				"h": 180,
+				"block": 2
+			}
+		},
+		"page.grimoire": {
+			"src": "/type/ru/page-grimoire.png",
+			"w": 974,
+			"h": 96,
+			"block": 2,
+			"mobile": {
+				"src": "/type/ru/page-grimoire-mobile.png",
+				"w": 244,
+				"h": 170,
+				"block": 2
+			}
+		},
+		"page.credits": {
+			"src": "/type/ru/page-credits.png",
+			"w": 920,
+			"h": 172,
+			"block": 2,
+			"mobile": {
+				"src": "/type/ru/page-credits-mobile.png",
+				"w": 324,
+				"h": 186,
+				"block": 2
+			}
+		},
+		"page.privacy": {
+			"src": "/type/ru/page-privacy.png",
+			"w": 766,
+			"h": 172,
+			"block": 2,
+			"mobile": {
+				"src": "/type/ru/page-privacy-mobile.png",
+				"w": 360,
+				"h": 94,
+				"block": 2
+			}
+		},
+		"page.notFound": {
+			"src": "/type/ru/page-notFound.png",
+			"w": 832,
+			"h": 140,
+			"block": 2,
+			"mobile": {
+				"src": "/type/ru/page-notFound-mobile.png",
+				"w": 328,
+				"h": 158,
+				"block": 2
+			}
+		}
+	},
+	"be": {
+		"hero.brand": {
+			"src": "/type/be/hero-brand.png",
+			"w": 612,
+			"h": 96,
+			"block": 3,
+			"mobile": {
+				"src": "/type/be/hero-brand-mobile.png",
+				"w": 352,
+				"h": 52,
+				"block": 2
+			}
+		},
+		"footer.brand": {
+			"src": "/type/be/footer-brand.png",
+			"w": 820,
+			"h": 128,
+			"block": 4,
+			"mobile": {
+				"src": "/type/be/footer-brand-mobile.png",
+				"w": 364,
+				"h": 56,
+				"block": 2
+			}
+		},
+		"home.rituals": {
+			"src": "/type/be/home-rituals.png",
+			"w": 618,
+			"h": 132,
+			"block": 2,
+			"mobile": {
+				"src": "/type/be/home-rituals-mobile.png",
+				"w": 348,
+				"h": 100,
+				"block": 2
+			}
+		},
+		"home.featured": {
+			"src": "/type/be/home-featured.png",
+			"w": 732,
+			"h": 70,
+			"block": 2,
+			"mobile": {
+				"src": "/type/be/home-featured-mobile.png",
+				"w": 350,
+				"h": 110,
+				"block": 2
+			}
+		},
+		"home.oracle": {
+			"src": "/type/be/home-oracle.png",
+			"w": 722,
+			"h": 70,
+			"block": 2,
+			"mobile": {
+				"src": "/type/be/home-oracle-mobile.png",
+				"w": 340,
+				"h": 112,
+				"block": 2
+			}
+		},
+		"page.deck": {
+			"src": "/type/be/page-deck.png",
+			"w": 920,
+			"h": 190,
+			"block": 2,
+			"mobile": {
+				"src": "/type/be/page-deck-mobile.png",
+				"w": 352,
+				"h": 182,
+				"block": 2
+			}
+		},
+		"page.grimoire": {
+			"src": "/type/be/page-grimoire.png",
+			"w": 664,
+			"h": 188,
+			"block": 2,
+			"mobile": {
+				"src": "/type/be/page-grimoire-mobile.png",
+				"w": 250,
+				"h": 192,
+				"block": 2
+			}
+		},
+		"page.credits": {
+			"src": "/type/be/page-credits.png",
+			"w": 764,
+			"h": 172,
+			"block": 2,
+			"mobile": {
+				"src": "/type/be/page-credits-mobile.png",
+				"w": 324,
+				"h": 186,
+				"block": 2
+			}
+		},
+		"page.privacy": {
+			"src": "/type/be/page-privacy.png",
+			"w": 966,
+			"h": 140,
+			"block": 2,
+			"mobile": {
+				"src": "/type/be/page-privacy-mobile.png",
+				"w": 338,
+				"h": 158,
+				"block": 2
+			}
+		},
+		"page.notFound": {
+			"src": "/type/be/page-notFound.png",
+			"w": 892,
+			"h": 140,
+			"block": 2,
+			"mobile": {
+				"src": "/type/be/page-notFound-mobile.png",
+				"w": 352,
+				"h": 154,
+				"block": 2
+			}
+		}
+	},
+	"en": {
+		"hero.brand": {
+			"src": "/type/en/hero-brand.png",
+			"w": 630,
+			"h": 99,
+			"block": 3,
+			"mobile": {
+				"src": "/type/en/hero-brand-mobile.png",
+				"w": 352,
+				"h": 54,
+				"block": 2
+			}
+		},
+		"footer.brand": {
+			"src": "/type/en/footer-brand.png",
+			"w": 844,
+			"h": 132,
+			"block": 4,
+			"mobile": {
+				"src": "/type/en/footer-brand-mobile.png",
+				"w": 364,
+				"h": 52,
+				"block": 2
+			}
+		},
+		"home.rituals": {
+			"src": "/type/en/home-rituals.png",
+			"w": 760,
+			"h": 70,
+			"block": 2,
+			"mobile": {
+				"src": "/type/en/home-rituals-mobile.png",
+				"w": 354,
+				"h": 118,
+				"block": 2
+			}
+		},
+		"home.featured": {
+			"src": "/type/en/home-featured.png",
+			"w": 486,
+			"h": 70,
+			"block": 2,
+			"mobile": {
+				"src": "/type/en/home-featured-mobile.png",
+				"w": 292,
+				"h": 102,
+				"block": 2
+			}
+		},
+		"home.oracle": {
+			"src": "/type/en/home-oracle.png",
+			"w": 754,
+			"h": 70,
+			"block": 2,
+			"mobile": {
+				"src": "/type/en/home-oracle-mobile.png",
+				"w": 308,
+				"h": 96,
+				"block": 2
+			}
+		},
+		"page.deck": {
+			"src": "/type/en/page-deck.png",
+			"w": 896,
+			"h": 164,
+			"block": 2,
+			"mobile": {
+				"src": "/type/en/page-deck-mobile.png",
+				"w": 320,
+				"h": 176,
+				"block": 2
+			}
+		},
+		"page.grimoire": {
+			"src": "/type/en/page-grimoire.png",
+			"w": 700,
+			"h": 188,
+			"block": 2,
+			"mobile": {
+				"src": "/type/en/page-grimoire-mobile.png",
+				"w": 270,
+				"h": 192,
+				"block": 2
+			}
+		},
+		"page.credits": {
+			"src": "/type/en/page-credits.png",
+			"w": 916,
+			"h": 90,
+			"block": 2,
+			"mobile": {
+				"src": "/type/en/page-credits-mobile.png",
+				"w": 266,
+				"h": 174,
+				"block": 2
+			}
+		},
+		"page.privacy": {
+			"src": "/type/en/page-privacy.png",
+			"w": 860,
+			"h": 82,
+			"block": 2,
+			"mobile": {
+				"src": "/type/en/page-privacy-mobile.png",
+				"w": 292,
+				"h": 118,
+				"block": 2
+			}
+		},
+		"page.notFound": {
+			"src": "/type/en/page-notFound.png",
+			"w": 836,
+			"h": 150,
+			"block": 2,
+			"mobile": {
+				"src": "/type/en/page-notFound-mobile.png",
+				"w": 334,
+				"h": 120,
+				"block": 2
+			}
+		}
+	}
+}

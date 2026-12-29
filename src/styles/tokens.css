@@ -1,60 +1,108 @@
+/* Nocturnal Pixel Arcana — Design Tokens (v2)
+   Obsidian Night & Daylight Vellum base, enriched with Alchemical Gold plus three
+   restrained antique mineral accents: Astral Azure, Cinnabar Wax, Verdigris Sage. */
+
 :root,
 [data-theme='dark'] {
-	--ink-950: #0b090e;
-	--ink-900: #120f18;
-	--ink-850: #1a1523;
-	--vellum-100: #faf4e8;
-	--vellum-200: #f2e9d8;
-	--vellum-300: #e3d5bc;
-	--gold-400: #e2ba52;
-	--gold-500: #d4a838;
-	--gold-800: #7a5600;
+	--ink-1000: #07060a;
+	--ink-950: #0d0b12;
+	--ink-900: #14111b;
+	--ink-850: #1c1826;
+	--ink-800: #252032;
+
+	--vellum-100: #faf4e6;
+	--vellum-200: #ede3d0;
+	--vellum-300: #d8cbb4;
+	--stone-400: #9f9587;
+
+	--gold-400: #f2cb5b;
+	--gold-500: #e0b341;
+	--gold-800: #7a5500;
 
 	--bg: var(--ink-950);
 	--bg-raised: var(--ink-900);
 	--bg-surface: var(--ink-850);
 	--bg-alt: var(--vellum-200);
 
-	--fg: #efe6d5;
+	--fg: var(--vellum-200);
 	--fg-strong: var(--vellum-100);
-	--fg-dim: #cabda6;
-	--muted: #9c8f7a;
+	--fg-dim: var(--vellum-300);
+	--muted: var(--stone-400);
 
+	/* Primary spice — Alchemical Gold */
 	--accent: var(--gold-500);
 	--accent-bright: var(--gold-400);
 	--accent-ink: var(--ink-950);
 	--accent-text: var(--gold-400);
+	--accent-soft: rgba(224, 179, 65, 0.12);
 
-	--line: rgba(239, 230, 213, 0.16);
-	--line-strong: rgba(239, 230, 213, 0.34);
-	--line-gold: rgba(212, 168, 56, 0.44);
+	/* Mineral Accent 1 — Astral Azure (Moon, Water/Air, Wizard Aura) */
+	--azure: #6ca6d4;
+	--azure-text: #82bae6;
+	--azure-soft: rgba(108, 166, 212, 0.14);
+	--azure-line: rgba(108, 166, 212, 0.44);
+
+	/* Mineral Accent 2 — Cinnabar Wax (Reversed, Fire, Caution) */
+	--cinnabar: #d46952;
+	--cinnabar-text: #e37e68;
+	--cinnabar-soft: rgba(212, 105, 82, 0.14);
+	--cinnabar-line: rgba(212, 105, 82, 0.46);
+
+	/* Mineral Accent 3 — Verdigris Sage (Yes Verdict, Earth, Live Status) */
+	--sage: #63b08c;
+	--sage-text: #78c5a1;
+	--sage-soft: rgba(99, 176, 140, 0.14);
+	--sage-line: rgba(99, 176, 140, 0.44);
+
+	--line: rgba(237, 227, 208, 0.16);
+	--line-strong: rgba(237, 227, 208, 0.34);
+	--line-gold: rgba(224, 179, 65, 0.48);
+	--pixel-shadow: #050408;
 	--grain-opacity: 0.028;
 }
 
 [data-theme='light'] {
-	--bg: #f4ecdd;
-	--bg-raised: #ebe0cc;
-	--bg-surface: #e3d5bc;
-	--bg-alt: #e3d5bc;
+	--bg: #f3ebdc;
+	--bg-raised: #e9dec9;
+	--bg-surface: #dfd1b7;
+	--bg-alt: #dfd1b7;
 
-	--fg: #120f16;
-	--fg-strong: #07050a;
-	--fg-dim: #393240;
-	--muted: #62584d;
+	--fg: #141019;
+	--fg-strong: #07060a;
+	--fg-dim: #3b3342;
+	--muted: #5f5549;
 
-	--accent: #d4a838;
-	--accent-bright: #c59724;
-	--accent-ink: #120f16;
-	--accent-text: #7a5600;
+	--accent: #dfb038;
+	--accent-bright: #c99820;
+	--accent-ink: #141019;
+	--accent-text: #7a5500;
+	--accent-soft: rgba(223, 176, 56, 0.2);
 
-	--line: rgba(18, 15, 22, 0.16);
-	--line-strong: rgba(18, 15, 22, 0.34);
-	--line-gold: rgba(122, 86, 0, 0.42);
+	--azure: #2a6796;
+	--azure-text: #1f5178;
+	--azure-soft: rgba(42, 103, 150, 0.12);
+	--azure-line: rgba(31, 81, 120, 0.42);
+
+	--cinnabar: #a93827;
+	--cinnabar-text: #922c1d;
+	--cinnabar-soft: rgba(169, 56, 39, 0.12);
+	--cinnabar-line: rgba(146, 44, 29, 0.42);
+
+	--sage: #2d6d53;
+	--sage-text: #225942;
+	--sage-soft: rgba(45, 109, 83, 0.12);
+	--sage-line: rgba(34, 89, 66, 0.42);
+
+	--line: rgba(20, 16, 25, 0.18);
+	--line-strong: rgba(20, 16, 25, 0.36);
+	--line-gold: rgba(122, 85, 0, 0.46);
+	--pixel-shadow: rgba(20, 16, 25, 0.18);
 	--grain-opacity: 0.018;
 }
 
 :root {
-	--font-display: var(--font-prata), 'Times New Roman', Georgia, serif;
+	--font-pixel: 'Handjet', 'JetBrains Mono', ui-monospace, monospace;
+	--font-display: 'Handjet', var(--font-prata), Georgia, serif;
 	--font-oracle: var(--font-cormorant), Georgia, serif;
 	--font-sans: var(--font-golos), -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 	--font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -62,8 +110,8 @@
 	--container: 1320px;
 	--container-narrow: 920px;
 	--gutter: clamp(1rem, 3.2vw, 2.75rem);
-	--section-y: clamp(3rem, 6.5vw, 6.25rem);
-	--header-h: 3.75rem;
+	--section-y: clamp(2.75rem, 6vw, 5.5rem);
+	--header-h: 3.85rem;
 
 	--safe-top: max(env(safe-area-inset-top, 0px), var(--tg-safe-top, 0px));
 	--safe-bottom: max(env(safe-area-inset-bottom, 0px), var(--tg-safe-bottom, 0px));
@@ -74,9 +122,9 @@
 	--text-base: 1rem;
 	--text-lg: 1.125rem;
 	--text-xl: 1.35rem;
-	--text-2xl: clamp(1.55rem, 2.8vw, 2.2rem);
-	--text-3xl: clamp(1.95rem, 4.2vw, 3.25rem);
-	--text-hero: clamp(2.15rem, 5.2vw, 4.1rem);
+	--text-2xl: clamp(1.5rem, 2.7vw, 2.15rem);
+	--text-3xl: clamp(1.85rem, 4vw, 3rem);
+	--text-hero: clamp(2.1rem, 5vw, 3.9rem);
 
 	--space-1: 0.25rem;
 	--space-2: 0.5rem;
@@ -88,9 +136,11 @@
 	--space-10: 2.5rem;
 	--space-12: 3rem;
 
-	--radius: 1px;
-	--dur-fast: 180ms;
-	--dur: 380ms;
-	--dur-slow: 680ms;
+	/* Strictly 0px razor-sharp pixel-art geometry */
+	--radius: 0px;
+	--dur-fast: 140ms;
+	--dur: 320ms;
+	--dur-slow: 600ms;
 	--ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+	--ease-step: steps(4, end);
 }

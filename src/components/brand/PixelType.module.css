@@ -1,0 +1,43 @@
+.root {
+	display: block;
+	width: 100%;
+	max-width: var(--pt-w);
+	line-height: 1;
+}
+
+.stretch {
+	display: block;
+	width: 100%;
+	max-width: none;
+}
+
+.ink {
+	display: block;
+	width: 100%;
+	aspect-ratio: var(--pt-ar);
+	background-color: currentColor;
+	-webkit-mask-image: var(--pt-src);
+	mask-image: var(--pt-src);
+	-webkit-mask-size: 100% 100%;
+	mask-size: 100% 100%;
+	-webkit-mask-repeat: no-repeat;
+	mask-repeat: no-repeat;
+	image-rendering: pixelated;
+	image-rendering: crisp-edges;
+}
+
+@media (max-width: 680px) {
+	.root {
+		max-width: var(--pt-m-w);
+	}
+
+	.stretch {
+		max-width: none;
+	}
+
+	.ink {
+		aspect-ratio: var(--pt-m-ar);
+		-webkit-mask-image: var(--pt-m-src);
+		mask-image: var(--pt-m-src);
+	}
+}
