@@ -120,7 +120,7 @@
 	"home": {
 		"featuredNumber": "01",
 		"featuredTitle": "The Pixel 1909 Deck",
-		"featuredIntro": "All 78 plates of Pamela Colman Smith and Arthur Edward Waite’s London edition rendered in one unified 4×4 Bayer pixel-art system of obsidian, parchment, amethyst, and gold.",
+		"featuredIntro": "All 78 plates of Pamela Colman Smith and Arthur Edward Waite’s London edition are border-trimmed, denoised, and rendered as crisp 16-bit pixel art in obsidian, parchment, amethyst, and gold.",
 		"featuredCta": "Explore All 78 Arcana",
 		"featuredSlugs": [
 			"00-the-fool",
@@ -214,8 +214,8 @@
 			},
 			{
 				"number": "02",
-				"title": "4×4 Bayer Pixel Art & Magician Aurelius",
-				"body": "A reproducible Python + Pillow pipeline (scripts/generate-tarot-art.py) renders the 1909 scans as 120×206 lossless pixel plates (×3 nearest-neighbour) in one unified two-accent Amethyst & Gold system (obsidian, parchment, #9b63e8, #f0c43e). The signature Magician plate was crafted in Nano Banana 3 from the project owner’s art direction and anchors Aurelius’s animation, icons, greeting banners, and Open Graph plates."
+				"title": "16-bit Pixel Art & Border-Free Magician Aurelius",
+				"body": "A reproducible Python + Pillow pipeline (scripts/generate-tarot-art.py) trims crooked 1909 scan margins, denoises paper grain, and renders all 78 plates as crisp 90×154 16-bit pixel art (×4 nearest-neighbour, 0.27 MiB total) in one unified Amethyst & Gold palette (obsidian, parchment, #9b63e8, #f0c43e). The signature Magician artwork was created in Nano Banana 3, cropped free of its decorative border, and anchors Aurelius’s animation, icons, greeting banners, and Open Graph plates."
 			},
 			{
 				"number": "03",
