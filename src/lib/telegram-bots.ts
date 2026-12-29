@@ -93,3 +93,22 @@ export async function uploadBotProfilePhotoFromDisk(
 	});
 	return (await res.json()) as {ok: boolean; description?: string};
 }
+
+export async function editMessagePhotoFromDisk(
+	botToken: string,
+	chatId: number,
+	messageId: number,
+	relativePublicPngPath: string,
+): Promise<{ok: boolean; description?: string}> {
+	const bytes = await readFile(join(process.cwd(), 'public', relativePublicPngPath));
+	const form = new FormData();
+	form.append('chat_id', String(chatId));
+	form.append('message_id', String(messageId));
+	form.append('media', JSON.stringify({type: 'photo', media: 'attach://cover'}));
+	form.append('cover', new Blob([bytes], {type: 'image/png'}), 'cover.png');
+	const res = await fetch(`https://api.telegram.org/bot${botToken}/editMessageMedia`, {
+		method: 'POST',
+		body: form,
+	});
+	return (await res.json()) as {ok: boolean; description?: string};
+}

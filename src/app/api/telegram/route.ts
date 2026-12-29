@@ -2,6 +2,7 @@ import {NextResponse} from 'next/server';
 import {SITE, getSiteUrl} from '@/lib/site';
 import {
 	callBotJson,
+	editMessagePhotoFromDisk,
 	getArcanumBotToken,
 	getAureliumBotToken,
 	uploadBotProfilePhotoFromDisk,
@@ -51,6 +52,7 @@ export async function GET(request: Request) {
 
 	const forceBotPhotos = url.searchParams.get('bot_photos') === '1';
 	const updateChatPhotos = url.searchParams.get('chat_photos') === '1';
+	const updatePostCovers = url.searchParams.get('update_post_covers') === '1';
 	const cleanPostButtons = url.searchParams.get('clean_post_buttons') === '1';
 	const siteUrl = getSiteUrl();
 	const results: Record<string, unknown> = {};
@@ -123,9 +125,9 @@ export async function GET(request: Request) {
 		results.arcanumDescRu = await callBotJson(arcanumToken, 'setMyDescription', {
 			language_code: 'ru',
 			description: [
-				'✦ Алтарь «Арканум» · Интерактивное Таро (Mini App)',
+				'✦ Алтарь «Арканум» · Пиксельное Таро (Mini App)',
 				'',
-				'78 золочёных гравюр Памелы Колман Смит (1909), четыре ритуальных расклада, расчёт фазы Луны и приватный Личный Гримуар без куки и трекеров.',
+				'78 пиксельных гравюр Памелы Колман Смит (1909), живой волшебник Аурелий, четыре расклада, фаза Луны и приватный Гримуар без куки и трекеров.',
 				'',
 				'• Нажмите «✦ Алтарь» для запуска приложения',
 				'• Живая беседа и толкование: @arcanum_aurelium_bot',
@@ -191,7 +193,7 @@ export async function GET(request: Request) {
 		results.channelDesc = await callBotJson(arcanumToken, 'setChatDescription', {
 			chat_id: SITE.telegramChannelId,
 			description:
-				'Святилище Таро «Арканум»: 78 гравюр 1909 года и открытый код. Алтарь Mini App: @arcanum_fate_bot · ИИ-Звездочёт Аурелий: @arcanum_aurelium_bot',
+				'Пиксельное святилище Таро «Арканум»: 78 карт 1909 года в стиле 4×4 Bayer и открытый код. Алтарь Mini App: @arcanum_fate_bot · ИИ-Волшебник Аурелий: @arcanum_aurelium_bot',
 		});
 
 		results.groupDesc = await callBotJson(arcanumToken, 'setChatDescription', {
@@ -285,6 +287,24 @@ export async function GET(request: Request) {
 				SITE.telegramGroupId,
 				'brand/telegram-group-icon.png',
 			);
+		}
+
+		if (updatePostCovers) {
+			const coverTargets: Array<{key: string; messageId: number; path: string}> = [
+				{key: 'channelCover3', messageId: 3, path: 'og/ru.png'},
+				{key: 'channelCover4', messageId: 4, path: 'telegram/post-1909-etching.png'},
+				{key: 'channelCover5', messageId: 5, path: 'telegram/post-aurelius-oracle.png'},
+				{key: 'channelCover6', messageId: 6, path: 'telegram/post-four-rituals.png'},
+				{key: 'channelCover7', messageId: 7, path: 'telegram/post-arcana-star.png'},
+			];
+			for (const target of coverTargets) {
+				results[target.key] = await editMessagePhotoFromDisk(
+					arcanumToken,
+					SITE.telegramChannelId,
+					target.messageId,
+					target.path,
+				);
+			}
 		}
 	}
 
