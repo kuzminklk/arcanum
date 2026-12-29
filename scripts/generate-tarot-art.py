@@ -1,22 +1,23 @@
 #!/usr/bin/env python3
 """
-Unified Amethyst & Gold Pixel-Art Tarot pipeline for Arcanum («Арканум» v3).
+Unified 16-bit Amethyst & Gold Pixel-Art Tarot pipeline for Arcanum («Арканум» v4).
 
 Transforms all 78 public-domain December 1909 Rider–Waite–Smith ("Roses & Lilies")
-scans cached in `.cache/rws1909/` into ONE cohesive visual system inspired by the
-uploaded Nano Banana 3 "The Magician" plate:
-  - 4x4 Bayer ordered dithering on a `120x206` logical grid (upscaled x3 NEAREST -> `360x620`)
-  - Strictly TWO chromatic accents (Alchemical Gold + Mystic Amethyst) over Obsidian & Parchment:
-      0: #121017  Obsidian Night (deep ink lines & shadow)
-      1: #4e326e  Deep Amethyst (mid-shadow violet stone & robe tone)
-      2: #c9a13b  Alchemical Gold (warm midtones & gilded detail)
-      3: #e9e2cc  Archival Parchment (luminous highlights & paper)
-  - Crisp pixel double-border with stepped parchment/gold corner notches (matching The Magician!)
+scans cached in `.cache/rws1909/` into ONE cohesive, noise-free pixel-art system
+matching the cropped Nano Banana 3 Magician plate:
+  - Auto-crops uneven 1909 cream cardboard margins & crooked outer ink lines
+  - Median denoising removes paper grain & halftone speckles BEFORE quantization
+  - Hue-aware color mapping preserves authentic cool/warm separation strictly inside
+    our unified Obsidian + Stone + Parchment + Gold + Amethyst 11-tone palette
+  - Strong ink-outline preservation on a chunky `90x154` grid (`84x148` inner art
+    framed inside an `OBSIDIAN` + `GOLD`/`PARCHMENT` border so titles NEVER clip)
+  - Upscaled x4 NEAREST -> `360x616`, padded 2px top/bottom -> `360x620` lossless WebP
   - Reversible 180-deg symmetric pixel-art astrolabe card back in Gold & Amethyst.
 """
 
 from __future__ import annotations
 
+import colorsys
 import concurrent.futures
 import json
 import math
@@ -29,7 +30,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Iterable
 
-from PIL import Image, ImageDraw, ImageFilter, ImageOps
+from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageOps
 
 ROOT = Path(__file__).resolve().parent.parent
 CACHE_DIR = ROOT / ".cache" / "rws1909"
@@ -37,17 +38,32 @@ CARDS_OUT_DIR = ROOT / "public" / "cards"
 MANIFEST_TS_PATH = ROOT / "src" / "content" / "tarot" / "manifest.ts"
 
 USER_AGENT = (
-    "DigitalBelarusArcanum/3.0 "
+    "DigitalBelarusArcanum/4.0 "
     "(https://github.com/kuzminklk/arcanum; kuzminkdk@gmail.com)"
 )
 COMMONS_API = "https://commons.wikimedia.org/w/api.php"
 BACK_COMMONS_FILE = "Waite\u2013Smith Tarot Roses and Lilies cropped.jpg"
 
-GRID_W = 120
-GRID_H = 206
-UPSCALE = 3
+GRID_W = 90
+GRID_H = 154
+ART_W = 84
+ART_H = 148
+UPSCALE = 4
 CARD_W = GRID_W * UPSCALE  # 360
-CARD_H = 620               # 206*3 = 618 + 1px obsidian top/bottom pad
+CARD_H = 620               # 154*4 = 616 + 2px obsidian top/bottom pad
+
+# Unified 16-bit Amethyst & Gold palette distilled from magician-nb3.jpg
+OBSIDIAN = (18, 16, 23)        # #121017 - ink outlines & deep void
+NIGHT_PLUM = (32, 22, 50)      # #201632 - deep night sky / shadow
+AMETHYST_DARK = (58, 36, 86)   # #3a2456 - deep violet shadow / robes
+AMETHYST_MID = (96, 56, 142)   # #60388e - cool sky / water / cloaks
+AMETHYST_LIGHT = (154, 110, 212)  # #9a6ed4 - light sky / mist / lavender
+STONE_DARK = (62, 56, 70)      # #3e3846 - stone shadow / neutral dark
+STONE_MID = (112, 104, 120)    # #706878 - stone / armor / neutral mid
+GOLD_DARK = (132, 96, 30)      # #84601e - warm shadow / wood / bronze
+GOLD_MID = (204, 156, 48)      # #cc9c30 - amber / lion / ochre / wands
+GOLD_BRIGHT = (244, 204, 78)   # #f4cc4e - sun / halos / bright yellow sky
+PARCHMENT = (233, 226, 204)    # #e9e2cc - cream highlights / white linen / text
 
 BAYER_4X4 = (
     (0, 8, 2, 10),
@@ -55,22 +71,6 @@ BAYER_4X4 = (
     (3, 11, 1, 9),
     (15, 7, 13, 5),
 )
-
-# Unified Amethyst & Gold Observatory palette (from uploaded Nano Banana 3 The Magician)
-OBSIDIAN = (18, 16, 23)     # #121017
-AMETHYST_DEEP = (78, 50, 110)  # #4e326e
-AMETHYST = (155, 99, 232)   # #9b63e8
-GOLD = (240, 196, 62)       # #f0c43e
-GOLD_MID = (201, 161, 59)   # #c9a13b
-PARCHMENT = (233, 226, 204) # #e9e2cc
-STONE = (88, 82, 92)        # #58525c
-
-UNIFIED_RAMP: list[tuple[int, int, int]] = [
-    OBSIDIAN,
-    AMETHYST_DEEP,
-    GOLD_MID,
-    PARCHMENT,
-]
 
 
 @dataclass(frozen=True)
@@ -252,63 +252,150 @@ def ensure_cached_sources(commons_files: Iterable[str]) -> dict[str, Path]:
     return {name: cache_path_for(name) for name in all_files}
 
 
-def draw_pixel_card_frame(grid_img: Image.Image, is_major: bool) -> None:
-    """Cohesive Obsidian + Parchment + Gold/Amethyst stepped frame echoing The Magician."""
-    draw = ImageDraw.Draw(grid_img)
-    draw.rectangle((0, 0, GRID_W - 1, 3), fill=OBSIDIAN)
-    draw.rectangle((0, GRID_H - 4, GRID_W - 1, GRID_H - 1), fill=OBSIDIAN)
-    draw.rectangle((0, 0, 3, GRID_H - 1), fill=OBSIDIAN)
-    draw.rectangle((GRID_W - 4, 0, GRID_W - 1, GRID_H - 1), fill=OBSIDIAN)
+def safe_crop_outer_card(rgb: Image.Image) -> Image.Image:
+    """Trim ONLY the outer cardboard scan margin outside the printed black border,
+    never clipping the Roman numeral or bottom card title."""
+    w, h = rgb.size
+    px = rgb.convert("L").load()
 
-    # Outer parchment/gold rule + inner stone rule
-    outer = GOLD if is_major else PARCHMENT
-    corner = AMETHYST if is_major else GOLD
-    draw.rectangle((2, 2, GRID_W - 3, GRID_H - 3), outline=outer)
-    draw.rectangle((4, 4, GRID_W - 5, GRID_H - 5), outline=STONE)
+    def col_dark(x: int) -> float:
+        ys = range(int(h * 0.15), int(h * 0.85), 4)
+        return sum(1 for y in ys if px[x, y] < 110) / max(1, len(ys))
 
-    # Stepped corner diamond pixels (Gold for Minor, Amethyst for Major)
-    for cx, cy in ((1, 1), (GRID_W - 3, 1), (1, GRID_H - 3), (GRID_W - 3, GRID_H - 3)):
-        draw.rectangle((cx, cy, cx + 1, cy + 1), fill=corner)
+    def row_dark(y: int) -> float:
+        xs = range(int(w * 0.15), int(w * 0.85), 4)
+        return sum(1 for x in xs if px[x, y] < 110) / max(1, len(xs))
+
+    left = int(w * 0.025)
+    for x in range(int(w * 0.005), int(w * 0.07)):
+        if col_dark(x) > 0.45:
+            left = x + max(2, int(w * 0.004))
+            break
+
+    right = int(w * 0.975)
+    for x in range(int(w * 0.995), int(w * 0.93), -1):
+        if col_dark(x) > 0.45:
+            right = x - max(2, int(w * 0.004))
+            break
+
+    top = int(h * 0.018)
+    for y in range(int(h * 0.005), int(h * 0.05)):
+        if row_dark(y) > 0.45:
+            top = y + max(2, int(h * 0.003))
+            break
+
+    bottom = int(h * 0.972)
+    for y in range(int(h * 0.995), int(h * 0.94), -1):
+        if row_dark(y) > 0.45:
+            bottom = y - max(2, int(h * 0.003))
+            break
+
+    return rgb.crop((left, top, right, bottom))
+
+
+def map_pixel_to_amethyst_gold(r: int, g: int, b: int) -> tuple[int, int, int]:
+    """Map denoised 1909 RWS color pixel into clean 16-bit Amethyst & Gold blocks."""
+    rf, gf, bf = r / 255.0, g / 255.0, b / 255.0
+    h, s, _ = colorsys.rgb_to_hsv(rf, gf, bf)
+    lum = 0.299 * rf + 0.587 * gf + 0.114 * bf
+    hd = h * 360.0
+
+    if lum < 0.24:
+        return OBSIDIAN
+    if lum < 0.31:
+        return NIGHT_PLUM
+
+    # Paper-white / neutral cream / stone armor
+    if s < 0.18:
+        if lum > 0.80:
+            return PARCHMENT
+        if lum > 0.60:
+            return STONE_MID
+        if lum > 0.42:
+            return STONE_DARK
+        return NIGHT_PLUM
+
+    # Cool hues (blue skies, water, clouds, mountains, dark greens) -> Amethyst
+    if 135 <= hd <= 300:
+        if lum > 0.72:
+            return AMETHYST_LIGHT
+        if lum > 0.48:
+            return AMETHYST_MID
+        if lum > 0.32:
+            return AMETHYST_DARK
+        return NIGHT_PLUM
+
+    # Crimson/red cloaks & roses -> Royal/Deep Amethyst (matching Magician robe)
+    if hd >= 310 or hd <= 18:
+        if lum > 0.68:
+            return AMETHYST_LIGHT
+        if lum > 0.45:
+            return AMETHYST_MID
+        return AMETHYST_DARK
+
+    # Olive/sage ground -> muted stone / deep amethyst contrast
+    if 75 <= hd < 135:
+        if lum > 0.68:
+            return GOLD_MID
+        if lum > 0.44:
+            return STONE_MID if s < 0.40 else AMETHYST_DARK
+        return AMETHYST_DARK
+
+    # Warm gold/yellow skies, halos, lions, wands (flatten bright band so skies stay silky)
+    if lum > 0.86 and s < 0.32:
+        return PARCHMENT
+    if lum > 0.70:
+        return GOLD_MID if s > 0.48 and lum < 0.82 else GOLD_BRIGHT
+    if lum > 0.50:
+        return GOLD_MID
+    return GOLD_DARK
+
+
+def draw_pixel_card_frame(grid: Image.Image, is_major: bool) -> None:
+    """Crisp stepped double border around the padded inner sanctuary."""
+    d = ImageDraw.Draw(grid)
+    outer = GOLD_BRIGHT if is_major else PARCHMENT
+    corner = AMETHYST_LIGHT if is_major else GOLD_BRIGHT
+    d.rectangle((1, 1, GRID_W - 2, GRID_H - 2), outline=outer, width=1)
+    d.rectangle((2, 2, GRID_W - 3, GRID_H - 3), outline=OBSIDIAN, width=1)
+    for cx, cy in ((0, 0), (GRID_W - 2, 0), (0, GRID_H - 2), (GRID_W - 2, GRID_H - 2)):
+        d.rectangle((cx, cy, cx + 1, cy + 1), fill=corner)
 
 
 def render_pixel_tarot_card(src_path: Path, out_path: Path, suit: str) -> None:
-    """Render a 1909 RWS plate in ONE cohesive Amethyst & Gold Bayer pixel-art system."""
+    """Render a 1909 RWS plate as crisp, noise-free 16-bit Amethyst & Gold pixel art."""
     with Image.open(src_path) as raw:
         rgb = raw.convert("RGB")
-        fitted = ImageOps.fit(
-            rgb,
-            (GRID_W, GRID_H),
-            method=Image.Resampling.LANCZOS,
-            centering=(0.5, 0.5),
-        )
+        cropped = safe_crop_outer_card(rgb)
 
-    gray = ImageOps.autocontrast(fitted.convert("L"), cutoff=1)
-    gray = gray.point(lambda v: max(0, min(255, round((v - 14) / 228.0 * 255))))
-    gray = gray.filter(ImageFilter.UnsharpMask(radius=0.8, percent=140, threshold=2))
+    # Denoise paper grain & halftone dots BEFORE downsampling to the 84x148 pixel grid
+    smooth = cropped.filter(ImageFilter.MedianFilter(size=5))
+    gray_hi = ImageOps.autocontrast(smooth.convert("L"), cutoff=1)
 
-    px = gray.load()
-    grid_img = Image.new("RGB", (GRID_W, GRID_H))
-    dst = grid_img.load()
+    small_rgb = ImageEnhance.Color(
+        ImageOps.fit(smooth, (ART_W, ART_H), method=Image.Resampling.LANCZOS)
+    ).enhance(1.35)
+    small_ink = ImageOps.fit(gray_hi, (ART_W, ART_H), method=Image.Resampling.BOX)
 
-    for y in range(GRID_H):
-        brow = BAYER_4X4[y & 3]
-        for x in range(GRID_W):
-            v = (px[x, y] / 255.0) ** 1.15
-            scaled = v * 3.0
-            base_idx = int(scaled)
-            if base_idx >= 3:
-                dst[x, y] = UNIFIED_RAMP[3]
+    spx = small_rgb.load()
+    ipx = small_ink.load()
+    art = Image.new("RGB", (ART_W, ART_H))
+    dpx = art.load()
+
+    for y in range(ART_H):
+        for x in range(ART_W):
+            if ipx[x, y] < 74:
+                dpx[x, y] = OBSIDIAN
             else:
-                frac = scaled - base_idx
-                thr = (brow[x & 3] + 0.5) / 16.0
-                idx = base_idx + (1 if frac > thr * 0.82 + 0.09 else 0)
-                dst[x, y] = UNIFIED_RAMP[min(3, idx)]
+                dpx[x, y] = map_pixel_to_amethyst_gold(*spx[x, y])
 
-    draw_pixel_card_frame(grid_img, is_major=(suit == "major"))
+    grid = Image.new("RGB", (GRID_W, GRID_H), OBSIDIAN)
+    grid.paste(art, (3, 3))
+    draw_pixel_card_frame(grid, is_major=(suit == "major"))
 
-    big = grid_img.resize((GRID_W * UPSCALE, GRID_H * UPSCALE), Image.Resampling.NEAREST)
+    big = grid.resize((GRID_W * UPSCALE, GRID_H * UPSCALE), Image.Resampling.NEAREST)
     canvas = Image.new("RGB", (CARD_W, CARD_H), OBSIDIAN)
-    canvas.paste(big, (0, 1))
+    canvas.paste(big, (0, 2))
     canvas.save(out_path, format="WEBP", lossless=True, method=6)
 
 
@@ -321,7 +408,7 @@ def draw_pixel_diamond(
 
 
 def render_pixel_card_back(roses_src_path: Path, out_path: Path) -> None:
-    """Reversible 180-deg symmetric pixel-art Amethyst & Gold infinity-star card back."""
+    """Reversible 180-deg symmetric 16-bit pixel-art Amethyst & Gold astrolabe card back."""
     with Image.open(roses_src_path) as raw:
         rgb = raw.convert("RGB")
         rw, rh = rgb.size
@@ -337,8 +424,8 @@ def render_pixel_card_back(roses_src_path: Path, out_path: Path) -> None:
     sym.paste(top_half, (0, 0))
     sym.paste(ImageOps.flip(ImageOps.mirror(top_half)), (0, GRID_H // 2))
 
-    # Subtle obsidian -> deep plum botanical pixel texture
-    wm_ramp = [(18, 16, 23), (28, 22, 40), (46, 33, 66), (68, 46, 98)]
+    # Crisp obsidian -> plum -> deep amethyst pixel texture
+    wm_ramp = [OBSIDIAN, (26, 20, 40), NIGHT_PLUM, AMETHYST_DARK]
     gray = ImageOps.autocontrast(sym.convert("L"), cutoff=2)
     gpx = gray.load()
     grid = Image.new("RGB", (GRID_W, GRID_H), OBSIDIAN)
@@ -346,7 +433,7 @@ def render_pixel_card_back(roses_src_path: Path, out_path: Path) -> None:
     for y in range(GRID_H):
         brow = BAYER_4X4[y & 3]
         for x in range(GRID_W):
-            if 9 <= x < GRID_W - 9 and 9 <= y < GRID_H - 9:
+            if 7 <= x < GRID_W - 7 and 7 <= y < GRID_H - 7:
                 v = gpx[x, y] / 255.0
                 idx = min(3, int(v * 3.0 + (1 if (v * 3.0 % 1) > (brow[x & 3] + 0.5) / 16.0 else 0)))
                 dpx[x, y] = wm_ramp[idx]
@@ -354,52 +441,52 @@ def render_pixel_card_back(roses_src_path: Path, out_path: Path) -> None:
     draw = ImageDraw.Draw(grid)
     cx, cy = GRID_W // 2, GRID_H // 2
 
-    draw.rectangle((8, 8, GRID_W - 9, GRID_H - 9), outline=GOLD)
-    draw.rectangle((10, 10, GRID_W - 11, GRID_H - 11), outline=AMETHYST_DEEP)
+    draw.rectangle((6, 6, GRID_W - 7, GRID_H - 7), outline=GOLD_MID)
+    draw.rectangle((8, 8, GRID_W - 9, GRID_H - 9), outline=AMETHYST_DARK)
 
     # Meridian crosshairs
-    draw.line((cx, 12, cx, GRID_H - 13), fill=AMETHYST_DEEP)
-    draw.line((12, cy, GRID_W - 13, cy), fill=AMETHYST_DEEP)
+    draw.line((cx, 10, cx, GRID_H - 11), fill=AMETHYST_DARK)
+    draw.line((10, cy, GRID_W - 11, cy), fill=AMETHYST_DARK)
 
     # Concentric Gold & Amethyst orbital rings
-    for r, col in ((44, GOLD), (40, AMETHYST), (30, PARCHMENT), (24, AMETHYST_DEEP)):
+    for r, col in ((32, GOLD_BRIGHT), (29, AMETHYST_LIGHT), (22, PARCHMENT), (17, AMETHYST_DARK)):
         draw.ellipse((cx - r, cy - r, cx + r, cy + r), outline=col)
 
-    for i in range(16):
-        ang = math.radians(i * 22.5)
+    for i in range(12):
+        ang = math.radians(i * 30.0)
         draw.point(
-            (round(cx + 35 * math.cos(ang)), round(cy + 35 * math.sin(ang))),
-            fill=PARCHMENT if i % 4 == 0 else GOLD,
+            (round(cx + 25 * math.cos(ang)), round(cy + 25 * math.sin(ang))),
+            fill=PARCHMENT if i % 3 == 0 else GOLD_BRIGHT,
         )
 
     # Central 8-point pixel star
-    for k in range(-26, 27):
-        draw.point((cx + k, cy), fill=GOLD)
-        draw.point((cx, cy + k), fill=GOLD)
-    for k in range(-16, 17):
-        draw.point((cx + k, cy + k), fill=AMETHYST)
-        draw.point((cx + k, cy - k), fill=AMETHYST)
-    draw.ellipse((cx - 9, cy - 9, cx + 9, cy + 9), fill=OBSIDIAN, outline=GOLD)
-    draw_pixel_diamond(draw, cx, cy, 5, AMETHYST)
-    draw_pixel_diamond(draw, cx, cy, 2, PARCHMENT)
+    for k in range(-19, 20):
+        draw.point((cx + k, cy), fill=GOLD_BRIGHT)
+        draw.point((cx, cy + k), fill=GOLD_BRIGHT)
+    for k in range(-12, 13):
+        draw.point((cx + k, cy + k), fill=AMETHYST_LIGHT)
+        draw.point((cx + k, cy - k), fill=AMETHYST_LIGHT)
+    draw.ellipse((cx - 7, cy - 7, cx + 7, cy + 7), fill=OBSIDIAN, outline=GOLD_BRIGHT)
+    draw_pixel_diamond(draw, cx, cy, 4, AMETHYST_LIGHT)
+    draw_pixel_diamond(draw, cx, cy, 1, PARCHMENT)
 
     # Symmetric top & bottom lunar stars
-    for my in (28, GRID_H - 28):
-        draw.ellipse((cx - 8, my - 8, cx + 8, my + 8), fill=OBSIDIAN, outline=GOLD)
-        draw_pixel_diamond(draw, cx, my, 4, AMETHYST)
-        draw_pixel_diamond(draw, cx, my, 2, PARCHMENT)
-    for my in (48, GRID_H - 48):
-        draw.ellipse((cx - 5, my - 5, cx + 5, my + 5), fill=OBSIDIAN, outline=PARCHMENT)
-        draw.ellipse((cx - 2, my - 2, cx + 2, my + 2), fill=GOLD)
+    for my in (22, GRID_H - 22):
+        draw.ellipse((cx - 6, my - 6, cx + 6, my + 6), fill=OBSIDIAN, outline=GOLD_BRIGHT)
+        draw_pixel_diamond(draw, cx, my, 3, AMETHYST_LIGHT)
+        draw_pixel_diamond(draw, cx, my, 1, PARCHMENT)
+    for my in (38, GRID_H - 38):
+        draw.ellipse((cx - 4, my - 4, cx + 4, my + 4), fill=OBSIDIAN, outline=PARCHMENT)
+        draw.ellipse((cx - 1, my - 1, cx + 1, my + 1), fill=GOLD_BRIGHT)
 
-    for sx, sy in ((16, 16), (GRID_W - 17, 16), (16, GRID_H - 17), (GRID_W - 17, GRID_H - 17)):
-        draw_pixel_diamond(draw, sx, sy, 2, GOLD)
+    for sx, sy in ((13, 13), (GRID_W - 14, 13), (13, GRID_H - 14), (GRID_W - 14, GRID_H - 14)):
+        draw_pixel_diamond(draw, sx, sy, 2, GOLD_BRIGHT)
 
     draw_pixel_card_frame(grid, is_major=True)
 
     big = grid.resize((GRID_W * UPSCALE, GRID_H * UPSCALE), Image.Resampling.NEAREST)
     canvas = Image.new("RGB", (CARD_W, CARD_H), OBSIDIAN)
-    canvas.paste(big, (0, 1))
+    canvas.paste(big, (0, 2))
     canvas.save(out_path, format="WEBP", lossless=True, method=6)
 
 
@@ -415,13 +502,13 @@ def main() -> None:
         render_pixel_tarot_card(source_map[entry.commons_file], out, entry.suit)
         total_kb += out.stat().st_size / 1024.0
         if idx % 20 == 0 or idx == len(manifest):
-            print(f"  rendered {idx}/{len(manifest)} unified plates ({total_kb / 1024:.2f} MiB)")
+            print(f"  rendered {idx}/{len(manifest)} 16-bit plates ({total_kb / 1024:.2f} MiB)")
 
     back_out = CARDS_OUT_DIR / "card-back.webp"
     render_pixel_card_back(source_map[BACK_COMMONS_FILE], back_out)
     total_kb += back_out.stat().st_size / 1024.0
     print(
-        f"✔ Done: 79 unified Amethyst & Gold WebP plates ({total_kb / 1024:.2f} MiB) "
+        f"✔ Done: 79 crisp 16-bit Amethyst & Gold WebP plates ({total_kb / 1024:.2f} MiB) "
         f"in {time.monotonic() - t0:.1f}s."
     )
 

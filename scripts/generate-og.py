@@ -100,8 +100,8 @@ def build_base_canvas() -> Image.Image:
 def composite_showcase(img: Image.Image) -> None:
     d = ImageDraw.Draw(img)
 
-    # Hero Magician card on the right (uploaded Nano Banana 3 art)
-    mag = Image.open(BRAND_DIR / "magician-card.webp").convert("RGB").resize((330, 440), Image.Resampling.LANCZOS)
+    # Border-free Magician scene on the right (cropped from Nano Banana 3 art)
+    mag = Image.open(BRAND_DIR / "magician-card.webp").convert("RGB").resize((330, 440), Image.Resampling.NEAREST)
     mx, my = 648, 95
     d.rectangle((mx - 3, my - 3, mx + 332, my + 442), outline=GOLD_BRIGHT, width=2)
     img.paste(mag, (mx, my))

@@ -60,27 +60,32 @@ def load_font(path: Path, size: int, weight: int | None = None) -> ImageFont.Fre
     return font
 
 
+# Border-free crops of scripts/sources/magician-nb3.jpg (1500x2000):
+# Removes outer cream cardboard margin, starbursts, top "I" bar, and bottom text plaque!
+MAGICIAN_FULL_CROP = (172, 198, 1328, 1742)   # 1156x1544 (exact 3:4 archway + pillars + altar)
+MAGICIAN_PORTRAIT_CROP = (220, 270, 1280, 1330)  # 1060x1060 (tight arch, zero corner frame)
+
+
 def render_animated_magician_frames() -> None:
-    """Save the uploaded Magician card + pixel-aligned idle/casting animated frames for Aurelius."""
+    """Save border-free Magician artwork + pixel-aligned idle/casting animated frames."""
     raw = Image.open(MAGICIAN_SRC).convert("RGB")
 
-    # Full Magician card WebP for editorial sections & hero showcases
-    full = raw.resize((480, 640), Image.Resampling.LANCZOS)
+    # Border-free Magician scene WebP (exact 3:4, zero Nano Banana decorative frame/text)
+    full = raw.crop(MAGICIAN_FULL_CROP).resize((480, 640), Image.Resampling.NEAREST)
     full.save(BRAND_DIR / "magician-card.webp", format="WEBP", quality=92, method=6)
 
-    # Tight dramatic square crop inside the carved arch (wand, infinity halo, eyes, chalice)
-    base_240 = raw.crop((170, 155, 1330, 1315)).resize((240, 240), Image.Resampling.LANCZOS)
+    # Tight border-free square crop strictly inside the carved stone arch
+    base_240 = raw.crop(MAGICIAN_PORTRAIT_CROP).resize((240, 240), Image.Resampling.LANCZOS)
     idle_480 = base_240.resize((480, 480), Image.Resampling.NEAREST)
     idle_480.save(BRAND_DIR / "aurelius-idle.webp", format="WEBP", lossless=True, method=6)
 
-    # Pixel-aligned CASTING animation frame: brighter wand starburst, pulsing infinity halo,
-    # rising amethyst chalice flame, glinting violet eyes, twinkling stars
+    # Pixel-aligned CASTING animation frame: coordinates measured directly on 240x240 crop
     cast = base_240.copy()
     glow = Image.new("RGBA", (240, 240), (0, 0, 0, 0))
     gd = ImageDraw.Draw(glow)
 
-    # 1. Wand tip golden starburst at (86, 52)
-    wx, wy = 86, 52
+    # 1. Wand tip golden starburst at (83, 33)
+    wx, wy = 83, 33
     for r in range(-18, 19):
         if abs(r) <= 16:
             gd.point((wx + r, wy), fill=(*GOLD_BRIGHT, 235))
@@ -91,38 +96,38 @@ def render_animated_magician_frames() -> None:
     draw_pixel_diamond(gd, wx, wy, 6, (*GOLD_BRIGHT, 215))  # type: ignore[arg-type]
     draw_pixel_diamond(gd, wx, wy, 3, (255, 252, 232, 255))  # type: ignore[arg-type]
 
-    # 2. Infinity halo violet-gold pulse around (119, 77)
-    for lx, ly in ((108, 77), (131, 77)):
+    # 2. Infinity halo violet-gold pulse around (119, 66)
+    for lx, ly in ((109, 66), (130, 66)):
         gd.ellipse((lx - 13, ly - 9, lx + 13, ly + 9), outline=(*AMETHYST_BRIGHT, 220), width=1)
-    gd.point((100, 67), fill=(*GOLD_BRIGHT, 255))
-    gd.point((138, 67), fill=(*GOLD_BRIGHT, 255))
-    gd.point((119, 66), fill=(*AMETHYST_BRIGHT, 255))
+    gd.point((99, 55), fill=(*GOLD_BRIGHT, 255))
+    gd.point((140, 55), fill=(*GOLD_BRIGHT, 255))
+    gd.point((119, 53), fill=(*AMETHYST_BRIGHT, 255))
 
-    # 3. Amethyst eye glints at (114, 117) and (124, 117)
-    for ex, ey in ((114, 117), (124, 117)):
+    # 3. Amethyst eye glints at (113, 100) and (126, 100)
+    for ex, ey in ((113, 100), (126, 100)):
         gd.rectangle((ex - 1, ey - 1, ex + 1, ey + 1), fill=(*AMETHYST_BRIGHT, 255))
         gd.point((ex, ey), fill=(255, 252, 240, 255))
 
-    # 4. Rising chalice flame motes around (88, 174..198)
+    # 4. Rising chalice flame motes above (86, 195)
     for fx, fy, col in (
-        (88, 168, AMETHYST_BRIGHT),
-        (93, 162, GOLD_BRIGHT),
-        (84, 175, AMETHYST),
-        (92, 172, AMETHYST_BRIGHT),
-        (89, 180, PARCHMENT),
-        (96, 179, GOLD),
+        (86, 180, AMETHYST_BRIGHT),
+        (91, 174, GOLD_BRIGHT),
+        (82, 187, AMETHYST),
+        (90, 184, AMETHYST_BRIGHT),
+        (87, 192, PARCHMENT),
+        (94, 191, GOLD),
     ):
         draw_pixel_diamond(gd, fx, fy, 1, (*col, 245))  # type: ignore[arg-type]
 
     # 5. Constellation sparkle pulses
     for sx, sy, col in (
-        (171, 117, GOLD_BRIGHT),
-        (186, 128, AMETHYST_BRIGHT),
-        (199, 134, GOLD_BRIGHT),
-        (44, 165, GOLD_BRIGHT),
-        (143, 35, AMETHYST_BRIGHT),
-        (158, 92, GOLD_BRIGHT),
-        (60, 128, AMETHYST_BRIGHT),
+        (181, 106, GOLD_BRIGHT),
+        (198, 114, AMETHYST_BRIGHT),
+        (213, 119, GOLD_BRIGHT),
+        (32, 148, GOLD_BRIGHT),
+        (150, 26, AMETHYST_BRIGHT),
+        (166, 78, GOLD_BRIGHT),
+        (78, 76, AMETHYST_BRIGHT),
     ):
         draw_pixel_diamond(gd, sx, sy, 2, (*col, 240))  # type: ignore[arg-type]
         gd.point((sx, sy), fill=(255, 252, 238, 255))
@@ -230,7 +235,7 @@ def render_aurelium_bot_icon() -> Image.Image:
     """256x256 circular-safe Magician Aurelius icon framed in Gold & Amethyst -> 1024x1024."""
     G = 256
     raw = Image.open(MAGICIAN_SRC).convert("RGB")
-    portrait = raw.crop((170, 155, 1330, 1315)).resize((198, 198), Image.Resampling.LANCZOS)
+    portrait = raw.crop(MAGICIAN_PORTRAIT_CROP).resize((198, 198), Image.Resampling.LANCZOS)
 
     canvas = Image.new("RGB", (G, G), OBSIDIAN)
     mask = Image.new("L", (G, G), 0)
@@ -267,10 +272,10 @@ def render_bot_greeting_banners() -> None:
             d.rectangle((cx, cy, cx + 10, cy + 10), fill=col)
         return img
 
-    # 1. @arcanum_fate_bot greeting banner featuring Nano Banana 3 The Magician card!
+    # 1. @arcanum_fate_bot greeting banner featuring border-free Magician artwork!
     g1 = base_banner()
     d1 = ImageDraw.Draw(g1)
-    mag = Image.open(MAGICIAN_SRC).convert("RGB").resize((390, 520), Image.Resampling.LANCZOS)
+    mag = Image.open(MAGICIAN_SRC).convert("RGB").crop(MAGICIAN_FULL_CROP).resize((390, 520), Image.Resampling.NEAREST)
     g1.paste(mag, (736, 78))
     d1.rectangle((734, 76, 1127, 599), outline=GOLD_BRIGHT, width=2)
 

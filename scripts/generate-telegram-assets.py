@@ -178,7 +178,7 @@ def generate_editorial_plates() -> None:
     draw_frame(d1, 1200, 900)
     d1.text((76, 66), "ARCANUM  ·  RWS 1909  ·  AMETHYST & GOLD", fill=AMETHYST_BRIGHT, font=f_eyebrow)
     d1.text((76, 102), "Единый пиксельный гримуар", fill=PARCHMENT, font=f_title)
-    d1.text((76, 178), "Памела Колман Смит · 4×4 Bayer · Обсидиан, аметист, золото и пергамент", fill=STONE, font=f_sub)
+    d1.text((76, 178), "Памела Колман Смит · 16-bit пиксель-арт · Аметист и золото", fill=STONE, font=f_sub)
 
     for idx, (slug, label, col) in enumerate(
         [
@@ -233,7 +233,7 @@ def generate_editorial_plates() -> None:
     pillars = [
         ("01 · UNIFIED MONOLOGUE", "Цельный ответ Аурелия вместо четырёх разрозненных карточек", GOLD_BRIGHT),
         ("02 · TWO CLEAR RITUALS", "Выберите форму: Расклад карт или прямой вопрос Аурелию", AMETHYST_BRIGHT),
-        ("03 · AMETHYST & GOLD", "Единая палитра с портретом Мага (Nano Banana 3)", GOLD_BRIGHT),
+        ("03 · AMETHYST & GOLD", "Единая палитра с образом Мага (без рамки)", GOLD_BRIGHT),
         ("04 · ZERO-TRACKER PRIVACY", "Без куки и серверов: Гримуар хранится только на устройстве", AMETHYST_BRIGHT),
     ]
     for idx, (head, desc, accent) in enumerate(pillars):
