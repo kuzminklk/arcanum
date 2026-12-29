@@ -44,13 +44,13 @@ python3 scripts/generate-og.py             # regenerate per-locale Open Graph im
 
 **Structure and styling.** Compose shared primitives from `src/styles/components.css` (`.container`, `.section`, `.on-paper`, `.grimoire-frame`, `.plate-ticks`, `.panel`, `.btn`, `.btn-gold`, `.tag`, `.tag-gold`, `.field`, `.eyebrow`, `.mono`, `.oracle-voice`) and semantic tokens from `src/styles/tokens.css`. Never hardcode colours, spacing or motion durations in component styles.
 
-## Design rules — "Nocturnal Pixel Arcana" (Pixel-Art Observatory)
+## Design rules — "Nocturnal Pixel Arcana" v3 (Amethyst & Gold System)
 
-- Obsidian-indigo Night Ink (`#0d0b12`, `#14111b` raised, `#ede3d0` parchment text) and Daylight Vellum (`#f3ebdc`, `#e9dec9` raised, `#141019` iron-gall ink), seasoned with **Alchemical Gold** (`#e0b341`, `#f2cb5b` on dark / `#7a5500` on light) plus three restrained antique mineral accents calibrated to WCAG AA+: **Astral Azure** (`#6ca6d4` / `#1f5178`), **Cinnabar Wax** (`#d46952` / `#922c1d`), and **Verdigris Sage** (`#63b08c` / `#225942`).
+- Palette distilled directly from the signature Magician plate: Obsidian Night (`#121017`, `#1b1724` raised, `#252031` surface, `#e9e2cc` parchment text) and Daylight Vellum (`#f0e7d6`, `#e5dac4` raised, `#121017` obsidian ink), with **strictly two accents** calibrated to WCAG AA+: **Alchemical Gold** (`#f0c43e` / `#ffd966` dark, `#7a5700` light) and **Amethyst Purple** (`#9b63e8` / `#bc96f5` dark, `#5b2e96` light, `#53335f` deep).
 - Alternating surfaces use `.on-paper` so vellum bands retain crisp contrast across both themes.
-- Strictly `0px` sharp pixel corners, `2px` bevelled borders, pixel corner ticks, `.pixelated` nearest-neighbour rendering, self-hosted **Handjet** pixel UI typography, and build-time **italic pixel-serif PNG alpha masks** (`PixelType`). Never introduce purple neon gradients, glassmorphism blur, soft SaaS drop shadows, or rounded cards.
-- **Aurelius-first UX & unified answers:** Wizard Aurelius stands center stage in `WizardStage` with two pixel-aligned animation frames (`aurelius-idle.webp`, `aurelius-casting.webp`), blinking status dots, mood emoji, tap whispers, and typewriter reply animation. Oracle readings render as **one unified flowing monologue** (`unifiedMessage`) rather than four disconnected boxes, plus direct pre-spread chat (`kind: 'ask'`).
-- Imagery is exclusively the reproducible 1909 Pamela Colman Smith public-domain deck processed into 4×4 Bayer pixel-art lossless `.webp` plates (`public/cards/*.webp`, ~0.56 MiB total) and studio-generated pixel wizard/observatory assets (`public/brand/*`). Document every visual source in `docs/design/image-credits.md` and on `/[locale]/credits`.
+- Strictly `0px` sharp pixel corners, `2px` bevelled borders, pixel corner ticks, `.pixelated` nearest-neighbour rendering, self-hosted **Handjet** pixel UI typography, and build-time **italic pixel-serif PNG alpha masks** (`PixelType`). Never introduce glassmorphism blur, soft SaaS drop shadows, rounded cards, or rainbow accents.
+- **Two solid rituals & unified Aurelius voice:** Magician Aurelius stands center stage in `WizardStage` with two pixel-aligned animation frames (`aurelius-idle.webp`, `aurelius-casting.webp`), blinking gold/amethyst status dots, single mood badge, tap whispers, and typewriter reply animation. The Ritual Chamber offers exactly two ritual tabs: **Card Spread** (`I / III / V / ±` with unified flowing monologue `unifiedMessage`) and **Direct Question** (multi-turn dialogue thread with one-tap transition to card draw).
+- Imagery is exclusively the reproducible 1909 Pamela Colman Smith public-domain deck processed into unified Amethyst & Gold 4×4 Bayer pixel-art lossless `.webp` plates (`public/cards/*.webp`, `0.56 MiB` total), the owner-provided **Nano Banana 3 Magician** centerpiece (`scripts/sources/magician-nb3.jpg` → `public/brand/magician-card.webp`, animated Aurelius frames, bot icons & greeting banners), and studio-generated observatory assets (`public/brand/*`). Document every visual source in `docs/design/image-credits.md` and on `/[locale]/credits`.
 
 **Telegram Mini App framing & SDK.** Unlike standalone marketing sites that send `X-Frame-Options: DENY`, this app must render inside Telegram Web (`web.telegram.org`) iframes as well as mobile WebViews. Keep `Content-Security-Policy: frame-ancestors 'self' https://web.telegram.org https://*.telegram.org;` in `next.config.ts` (see [ADR 0002](docs/decisions/0002-telegram-mini-app-framing-and-sdk.md)). Respect `--safe-top`, `--safe-bottom` and `--content-safe-top` CSS variables populated from `Telegram.WebApp.safeAreaInset` and `contentSafeAreaInset`. Do not modify `@sun_priest_bot` («Жрец Солнца», dedicated to `@digital_belarus_sun`); bind a dedicated Tarot bot via `scripts/setup-telegram-bot.mjs`.
 
@@ -64,7 +64,7 @@ python3 scripts/generate-og.py             # regenerate per-locale Open Graph im
 
 ```text
 Agent: Antigravity
-Model: Gemini Carbon (High, Orchestrator)
+Model: Gemini Helium (XHigh, Orchestrator)
 ```
 
 Use the actual harness and model that produced future commits, placing effort/tier and role qualifiers in parentheses. Never add trailers on behalf of a human author and do not duplicate trailers when amending.

@@ -1,8 +1,8 @@
 # Visual language
 
-- **Updated in v2 (2026-12-29):** See [ADR 0005](../decisions/0005-pixel-art-observatory-and-aurelius-first-flow.md). The live v2 visual language is **Nocturnal Pixel Arcana** — 4×4 Bayer pixel-art 1909 plates (`120×206` ×3 lossless WebP, `0.56 MiB`), obsidian `#0d0b12` + vellum `#f3ebdc`/`#ede3d0` + gold `#e0b341` + mineral accents (azure `#6ca6d4`, cinnabar `#d46952`, sage `#63b08c`), self-hosted Handjet UI font, italic pixel-serif `PixelType` masks, and animated pixel Wizard Aurelius (`aurelius-idle.webp` / `aurelius-casting.webp`).
+- **Updated in v3 (2026-12-29):** See [ADR 0006](../decisions/0006-amethyst-gold-system-and-two-rituals.md). The live v3 design system consolidates all tokens, 79 Tarot plates, brand assets, bot greetings, and channel covers into **one unified two-accent system — Amethyst & Gold** — distilled directly from the owner-supplied Nano Banana 3 Magician plate: Obsidian Night `#121017` (`#1b1724` raised, `#252031` surface, `#e9e2cc` parchment text), Daylight Vellum `#f0e7d6` (`#e5dac4` raised, `#121017` ink), **Gold** (`#f0c43e` / `#ffd966` dark, `#7a5700` light), and **Amethyst** (`#9b63e8` / `#bc96f5` dark, `#5b2e96` light, `#53335f` deep). The legacy v2 multi-accent tokens (`azure`, `cinnabar`, `sage`) have been removed.
 
-Status: updated to v2 (historical v1 notes below retained for reference)
+Status: updated to v3 (historical v1 notes below retained for reference)
 Owner: designer
 Related: [typography](typography.md) | [image credits](image-credits.md) | [tokens](../../src/styles/tokens.css) | [manifest](../../src/content/tarot/manifest.ts)
 
