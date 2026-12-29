@@ -1,6 +1,8 @@
 # Visual language
 
-Status: implemented (v1 — "Nocturnal Arcana": Gilded Engraved Grimoire)
+- **Updated in v2 (2026-12-29):** See [ADR 0005](../decisions/0005-pixel-art-observatory-and-aurelius-first-flow.md). The live v2 visual language is **Nocturnal Pixel Arcana** — 4×4 Bayer pixel-art 1909 plates (`120×206` ×3 lossless WebP, `0.56 MiB`), obsidian `#0d0b12` + vellum `#f3ebdc`/`#ede3d0` + gold `#e0b341` + mineral accents (azure `#6ca6d4`, cinnabar `#d46952`, sage `#63b08c`), self-hosted Handjet UI font, italic pixel-serif `PixelType` masks, and animated pixel Wizard Aurelius (`aurelius-idle.webp` / `aurelius-casting.webp`).
+
+Status: updated to v2 (historical v1 notes below retained for reference)
 Owner: designer
 Related: [typography](typography.md) | [image credits](image-credits.md) | [tokens](../../src/styles/tokens.css) | [manifest](../../src/content/tarot/manifest.ts)
 

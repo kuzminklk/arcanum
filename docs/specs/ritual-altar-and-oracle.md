@@ -13,7 +13,7 @@ Seekers inside Telegram Mini Apps and web browsers need a tactile, atmospheric T
 1. The Ritual Altar offers four spreads: `daily` (1 card), `triad` (3 cards), `crossroads` (5 cards) and `verdict` (1 card with Yes/No/Conditional scales).
 2. Shuffling uses `crypto.getRandomValues` Fisher–Yates permutation across all 78 cards with ~28% reversal probability.
 3. Users either draw manually from the 78-card face-down fan ribbon or tap one-click automatic draw, then reveal plates individually or all at once with contextual Telegram `HapticFeedback` (`heavy` for Major Arcana, `light` for Minor Arcana, `success` when the prophecy arrives).
-4. Once all plates are revealed, `POST /api/oracle` generates a structured prophecy (`invocation`, `positions`, `synthesis`, `counsel`, `elemental`, optional `verdict`) using configured LLM credentials or the built-in Symbolic Arcana Synthesis Engine, clearly badging the active engine mode.
+4. Once all plates are revealed, `POST /api/oracle` generates a **unified, flowing prophecy monologue** (`unifiedMessage`, `moodEmoji`, `reactions`, plus backward-compatible `invocation`, `positions`, `synthesis`, `counsel`, `elemental`, optional `verdict`) delivered through Wizard Aurelius's typewriter dialogue box. Seekers can also chat with Aurelius **before drawing cards** via `kind: 'ask'`.
 5. Users may ask multi-turn follow-up questions in the Stargazer chat, save readings to `localStorage` (`arcanum-grimoire-v1`), export their Grimoire as JSON, copy the prophecy or share it to Telegram.
 
 ## Acceptance criteria

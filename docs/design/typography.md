@@ -1,6 +1,8 @@
 # Typography
 
-Status: implemented (v1 — four-voice grimoire & instrument stack)
+- **Updated in v2 (2026-12-29):** See [ADR 0005](../decisions/0005-pixel-art-observatory-and-aurelius-first-flow.md). UI, buttons, nav, tags, eyebrows, and spread tabs now use self-hosted **Handjet** (variable `100–900`, SIL OFL 1.1, `public/fonts/handjet-*.woff2`, 24 KB total covering `ru`, `be` `ў`/`і`/`ё`, and `en`), and display mastheads/page titles use build-time **1-bit italic pixel-serif PNG alpha masks** rasterized from Cormorant Garamond via `scripts/generate-pixel-type.py` (`src/components/brand/PixelType.tsx`).
+
+Status: updated to v2 (historical v1 stack notes below retained for reference)
 Owner: designer
 Related: [visual language](visual-language.md) | [image credits](image-credits.md) | [tokens](../../src/styles/tokens.css)
 

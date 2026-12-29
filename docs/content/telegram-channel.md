@@ -9,13 +9,13 @@ Related: [Telegram Mini App runbook](../ops/telegram-mini-app.md) | [image credi
 - **Mini App Altar Bot:** [Алтарь «Арканум»](https://t.me/arcanum_fate_bot) (`9044476017`, display name `Арканум`) — dedicated launcher for the **Arcanum Telegram Mini App** (`✦ Алтарь` Menu Button, `/start`, `/altar`, `/daily`, `/fate`, `/crossroads`, `/deck`, `/grimoire`, `/help`) via `/api/telegram/arcanum`.
 - **AI Stargazer & Chat Wizard Bot:** [Звездочёт Аурелий](https://t.me/arcanum_aurelium_bot) (`9103043568`, display name `Аурелий`) — dedicated conversational AI Wizard (`Аурелий` / `Аўрэлій` / `Aurelius`) via `/api/telegram/aurelium`, powered by server `DEEPSEEK_API_KEY` with Symbolic Arcana Engine fallback.
 
-## Channel, group & bot visual identity
+## Channel, group & bot visual identity (v2 Pixel-Art Observatory)
 
-- **Arcanum App Bot & PWA icon (`1024 × 1024`):** [`public/brand/arcanum-bot-icon.png`](../../public/brand/arcanum-bot-icon.png) (`.jpg` uploaded via `setMyProfilePhoto`, plus `icon-512.png`, `icon-192.png`, `apple-touch-icon.png`, `favicon.ico` and `mark.svg`) — circular-safe gilded 3-card Tarot triptych framed by an engraved astrolabe degree ring, lunar crescent and eight-point star.
-- **Aurelius Wizard Bot icon (`1024 × 1024`):** [`public/brand/aurelium-bot-icon.png`](../../public/brand/aurelium-bot-icon.png) — circular-safe Stargazer Aurelius celestial eye & octagram seal.
-- **Channel icon (`1024 × 1024`):** [`public/brand/telegram-channel-icon.png`](../../public/brand/telegram-channel-icon.png) — obsidian night ink (`#0b090e`), gilded astrolabe degree ring, interlocking octagram, radiant eight-point star and vellum philosopher's diamond.
-- **Group icon (`1024 × 1024`):** [`public/brand/telegram-group-icon.png`](../../public/brand/telegram-group-icon.png) — companion Vesica Piscis twin dialogue orbits around Aurelius's watchful star-eye medallion.
-- Regenerate icons and plates with `python3 scripts/generate-brand-assets.py` and `python3 scripts/generate-telegram-assets.py`.
+- **Arcanum App Bot & PWA icon (`1024 × 1024`):** [`public/brand/arcanum-bot-icon.png`](../../public/brand/arcanum-bot-icon.png) — circular-safe pixel-art 3-card Tarot triptych with mineral corner jewels (gold, azure, cinnabar, sage).
+- **Aurelius Wizard Bot icon (`1024 × 1024`):** [`public/brand/aurelium-bot-icon.png`](../../public/brand/aurelium-bot-icon.png) — circular-safe pixel-art portrait of Stargazer Aurelius inside a gilded pixel astrolabe ring.
+- **Channel icon (`1024 × 1024`, Night):** [`public/brand/telegram-channel-icon.png`](../../public/brand/telegram-channel-icon.png) — obsidian pixel octagram, lunar crescent, and azure star.
+- **Group icon (`1024 × 1024`, Daylight Vellum):** [`public/brand/telegram-group-icon.png`](../../public/brand/telegram-group-icon.png) — paired vellum companion icon with twin azure/cinnabar dialogue orbits around a watchful pixel star-eye.
+- Regenerate icons, masks, and post covers with `python3 scripts/generate-pixel-type.py`, `python3 scripts/generate-tarot-art.py`, `python3 scripts/generate-brand-assets.py`, `python3 scripts/generate-og.py`, and `python3 scripts/generate-telegram-assets.py`. Live sync including post covers: `GET /api/telegram?sync=1&bot_photos=1&chat_photos=1&update_post_covers=1`.
 
 ## Role division between [Алтарь «Арканум»](https://t.me/arcanum_fate_bot) and [Звездочёт Аурелий](https://t.me/arcanum_aurelium_bot)
 
