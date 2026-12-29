@@ -147,7 +147,7 @@ function detectQuestionDomain(question: string): QuestionDomain {
 		return 'choice';
 	}
 	if (
-		/страх|тревог|смысл|душ|внутрен|тен[ьи]|устал|трывог|сэнс|цень|унутр|fear|anxiet|shadow|soul|meaning|inner|heal|purpose/.test(
+		/страх|тревог|смысл|душ|внутрен|тен[ьи]|устал|отпуст|этап|настроен|трывог|сэнс|цень|унутр|адпуст|настрой|fear|anxiet|shadow|soul|meaning|inner|heal|purpose|release|chapter|mood/.test(
 			q,
 		)
 	) {
@@ -633,10 +633,10 @@ export function synthesizeSymbolicAsk(
 
 	const answer =
 		req.locale === 'ru'
-			? `${emoji} Слышу вас${name ? `, ${name}` : ''}. Сейчас над обсерваторией ${lunar.label.toLowerCase()} (${lunar.illumination}% света). ${DOMAIN_LENS[domain].ru} Нажмите «Вытянуть карты» — и я разложу для вас пиксельные Арканы 1909 года, чтобы дать точный и цельный ответ. 🌙`
+			? `${emoji} Слышу вас${name ? `, ${name}` : ''}. Сейчас над обсерваторией ${lunar.label.toLowerCase()} (${lunar.illumination}% света). ${DOMAIN_LENS[domain].ru} Нажмите «Разложить карты по вопросу» — и я вытяну пиксельные Арканы 1909 года, чтобы дать точный и цельный ответ. 🌙`
 			: req.locale === 'be'
-				? `${emoji} Чую вас${name ? `, ${name}` : ''}. Цяпер над абсерваторыяй ${lunar.label.toLowerCase()} (${lunar.illumination}% святла). ${DOMAIN_LENS[domain].be} Націсніце «Выцягнуць карты» — і я раскладу для вас піксельныя Арканы 1909 года, каб даць дакладны і цэльны адказ. 🌙`
-				: `${emoji} I hear you${name ? `, ${name}` : ''}. Tonight's sky holds the ${lunar.label} (${lunar.illumination}% lit). ${DOMAIN_LENS[domain].en} Tap "Draw Cards" and I will cast the pixel-etched 1909 plates to weave one clear reading for you. 🌙`;
+				? `${emoji} Чую вас${name ? `, ${name}` : ''}. Цяпер над абсерваторыяй ${lunar.label.toLowerCase()} (${lunar.illumination}% святла). ${DOMAIN_LENS[domain].be} Націсніце «Раскласці карты па пытанні» — і я выцягну піксельныя Арканы 1909 года, каб даць дакладны і цэльны адказ. 🌙`
+				: `${emoji} I hear you${name ? `, ${name}` : ''}. Tonight's sky holds the ${lunar.label} (${lunar.illumination}% lit). ${DOMAIN_LENS[domain].en} Tap "Draw cards for this question" and I will cast the pixel-etched 1909 plates to weave one clear reading for you. 🌙`;
 
 	return {
 		engineMode: 'symbolic',
