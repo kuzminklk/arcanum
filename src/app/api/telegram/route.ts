@@ -110,16 +110,16 @@ export async function GET(request: Request) {
 		results.arcanumShortDescRu = await callBotJson(arcanumToken, 'setMyShortDescription', {
 			language_code: 'ru',
 			short_description:
-				'Алтарь «Арканум»: 78 гравюр 1909 года и расклады. Звездочёт: @arcanum_aurelium_bot',
+				'Алтарь «Арканум»: 78 пиксельных Арканов и два ритуала. Маг: @arcanum_aurelium_bot',
 		});
 		results.arcanumShortDescBe = await callBotJson(arcanumToken, 'setMyShortDescription', {
 			language_code: 'be',
 			short_description:
-				'Алтар «Арканум»: 78 гравюр 1909 года і расклады. Звездар: @arcanum_aurelium_bot',
+				'Алтар «Арканум»: 78 піксельных Арканаў і два рытуалы. Маг: @arcanum_aurelium_bot',
 		});
 		results.arcanumShortDescEn = await callBotJson(arcanumToken, 'setMyShortDescription', {
 			short_description:
-				'Arcanum Altar: 78 gilded 1909 Tarot plates & Grimoire. Aurelius: @arcanum_aurelium_bot',
+				'Arcanum Altar: 78 pixel 1909 plates & two rituals. Magician: @arcanum_aurelium_bot',
 		});
 
 		results.arcanumDescRu = await callBotJson(arcanumToken, 'setMyDescription', {
@@ -127,19 +127,19 @@ export async function GET(request: Request) {
 			description: [
 				'✦ Алтарь «Арканум» · Пиксельное Таро (Mini App)',
 				'',
-				'78 пиксельных гравюр Памелы Колман Смит (1909), живой волшебник Аурелий, четыре расклада, фаза Луны и приватный Гримуар без куки и трекеров.',
+				'Единая система аметиста и золота: 78 пластин Памелы Колман Смит (1909, 4×4 Bayer), анимированный Маг Аурелий и два цельных ритуала — расклад карт (I / III / V / ±) или прямой вопрос.',
 				'',
 				'• Нажмите «✦ Алтарь» для запуска приложения',
-				'• Живая беседа и толкование: @arcanum_aurelium_bot',
+				'• Живая беседа и карты в чате: @arcanum_aurelium_bot',
 				'• Канал святилища: @arcanum_fate',
 			].join('\n'),
 		});
 		results.arcanumDescBe = await callBotJson(arcanumToken, 'setMyDescription', {
 			language_code: 'be',
 			description: [
-				'✦ Алтар «Арканум» · Інтэрактыўнае Таро (Mini App)',
+				'✦ Алтар «Арканум» · Піксельнае Таро (Mini App)',
 				'',
-				'78 пазалочаных гравюр Памелы Колман Сміт (1909), чатыры расклады, фаза Месяца і прыватны Грымуар без кукі і трэкераў.',
+				'Адзіная сістэма аметысту і золата: 78 пласцін Памелы Колман Сміт (1909, 4×4 Bayer), анімаваны Маг Аўрэлій і два рытуалы — расклад карт (I / III / V / ±) або прамое пытанне.',
 				'',
 				'• Націсніце «✦ Алтар» для запуску праграмы',
 				'• Жывая гутарка са Звездаром Аўрэліем: @arcanum_aurelium_bot',
@@ -148,12 +148,12 @@ export async function GET(request: Request) {
 		});
 		results.arcanumDescEn = await callBotJson(arcanumToken, 'setMyDescription', {
 			description: [
-				'✦ Arcanum Altar · Interactive Tarot Sanctuary (Mini App)',
+				'✦ Arcanum Altar · Pixel-Art Tarot Sanctuary (Mini App)',
 				'',
-				'78 gilded 1909 Pamela Colman Smith Tarot plates, four spreads, lunar telemetry, and a local-only Grimoire.',
+				'Unified Amethyst & Gold design: 78 December 1909 plates (4×4 Bayer), animated Magician Aurelius, and two clean rituals — Card Spread (I / III / V / ±) or Direct Question.',
 				'',
 				'• Open the Mini App Altar below',
-				'• Live chat with Stargazer Aurelius: @arcanum_aurelium_bot',
+				'• Live chat with Magician Aurelius: @arcanum_aurelium_bot',
 				'• Channel: @arcanum_fate',
 			].join('\n'),
 		});
@@ -193,13 +193,13 @@ export async function GET(request: Request) {
 		results.channelDesc = await callBotJson(arcanumToken, 'setChatDescription', {
 			chat_id: SITE.telegramChannelId,
 			description:
-				'Пиксельное святилище Таро «Арканум»: 78 карт 1909 года в стиле 4×4 Bayer и открытый код. Алтарь Mini App: @arcanum_fate_bot · ИИ-Волшебник Аурелий: @arcanum_aurelium_bot',
+				'Пиксельное святилище Таро «Арканум» в аметисте и золоте: 78 карт 1909 года (4×4 Bayer) и два ритуала. Алтарь Mini App: @arcanum_fate_bot · ИИ-Маг Аурелий: @arcanum_aurelium_bot',
 		});
 
 		results.groupDesc = await callBotJson(arcanumToken, 'setChatDescription', {
 			chat_id: SITE.telegramGroupId,
 			description:
-				'Гостиная канала @arcanum_fate. Обсуждаем 78 Арканов и проект «Арканум». В чате отвечает ИИ-Звездочёт Аурелий (@arcanum_aurelium_bot), а Mini App Алтарь открывается в @arcanum_fate_bot.',
+				'Гостиная канала @arcanum_fate. Обсуждаем 78 Арканов и обновление «Аметист и Золото». В чате отвечает ИИ-Маг Аурелий (@arcanum_aurelium_bot), а Алтарь открывается в @arcanum_fate_bot.',
 		});
 
 		if (cleanPostButtons) {
@@ -290,12 +290,99 @@ export async function GET(request: Request) {
 		}
 
 		if (updatePostCovers) {
-			const coverTargets: Array<{key: string; messageId: number; path: string}> = [
-				{key: 'channelCover3', messageId: 3, path: 'og/ru.png'},
-				{key: 'channelCover4', messageId: 4, path: 'telegram/post-1909-etching.png'},
-				{key: 'channelCover5', messageId: 5, path: 'telegram/post-aurelius-oracle.png'},
-				{key: 'channelCover6', messageId: 6, path: 'telegram/post-four-rituals.png'},
-				{key: 'channelCover7', messageId: 7, path: 'telegram/post-arcana-star.png'},
+			const coverTargets: Array<{
+				key: string;
+				messageId: number;
+				path: string;
+				captionHtml: string;
+				buttons: Array<{text: string; url: string}>;
+			}> = [
+				{
+					key: 'channelCover3',
+					messageId: 3,
+					path: 'og/ru.png',
+					captionHtml: [
+						'✦ <b>Святилище «Арканум» · Обновление «Аметист и Золото»</b>',
+						'',
+						'Мы собрали весь проект в единую пиксельную дизайн-систему вокруг нового образа <b>Мага Аурелия</b> — строго два акцента (золото и аметист), обсидиановая ночь и дневной пергамент.',
+						'',
+						'• 78 карт декабря 1909 года в 4×4 Bayer пиксель-арте (RU · BE · EN)',
+						'• Два цельных ритуала на Алтаре: <b>расклад карт</b> или <b>прямой вопрос</b> Магу',
+						'• Без куки, трекеров и серверной базы — Гримуар хранится только у вас',
+					].join('\n'),
+					buttons: [
+						{text: '✦ Алтарь «Арканум»', url: `${SITE.telegramBotUrl}?start=altar`},
+						{text: '☾ Маг Аурелий', url: SITE.aureliumBotUrl},
+					],
+				},
+				{
+					key: 'channelCover4',
+					messageId: 4,
+					path: 'telegram/post-1909-etching.png',
+					captionHtml: [
+						'✦ <b>Единая пиксельная система · Аметист и золото</b>',
+						'',
+						'Отказ от лишней пестроты: все 78 сканов Памелы Колман Смит (декабрь 1909, Public Domain) теперь пропущены через общий конвейер <code>4×4 Bayer</code> в четырёх согласованных тонах — обсидиан, аметист, золото и пергамент.',
+						'',
+						'Вес всей колоды — всего <b>0,56 МБ</b> без потерь. Каждая пластина моментально раскрывается и в ночной, и в пергаментной теме.',
+					].join('\n'),
+					buttons: [
+						{text: '✦ Алтарь «Арканум»', url: `${SITE.telegramBotUrl}?start=altar`},
+						{text: '☾ Гостиная', url: SITE.telegramGroupInviteUrl},
+					],
+				},
+				{
+					key: 'channelCover5',
+					messageId: 5,
+					path: 'telegram/post-aurelius-oracle.png',
+					captionHtml: [
+						'✦ <b>Маг Аурелий · Один живой голос</b>',
+						'',
+						'Аурелий теперь в центре обсерватории — в капюшоне, с посохом, знаком бесконечности и живой анимацией произнесения. Вместо четырёх разрозненных карточек вы получаете <b>один связный монолог</b> с кликабельными ссылками на выпавшие Арканы.',
+						'',
+						'А если хочется просто поговорить — напишите Магу напрямую в @arcanum_aurelium_bot или откройте вкладку «Прямой вопрос» на Алтаре.',
+					].join('\n'),
+					buttons: [
+						{text: '☾ Маг Аурелий', url: SITE.aureliumBotUrl},
+						{text: '✦ Алтарь «Арканум»', url: `${SITE.telegramBotUrl}?start=altar`},
+					],
+				},
+				{
+					key: 'channelCover6',
+					messageId: 6,
+					path: 'telegram/post-four-rituals.png',
+					captionHtml: [
+						'✦ <b>Два ритуала на Алтаре · Без лишнего шума</b>',
+						'',
+						'Мы убрали дублирующие секции и кнопки. Теперь у зеркала есть ровно две ясные формы обращения:',
+						'',
+						'<b>01 · Расклад карт</b> — <code>I</code> (Карта Дня), <code>III</code> (Триада), <code>V</code> (Перекрёсток) или <code>±</code> (Да / Нет)',
+						'<b>02 · Прямой вопрос</b> — свободная многоходовая беседа с Аурелием, которую в один тап можно перенести на карты.',
+					].join('\n'),
+					buttons: [
+						{text: '✦ Открыть Алтарь', url: `${SITE.telegramBotUrl}?start=triad`},
+						{text: '☾ Маг Аурелий', url: SITE.aureliumBotUrl},
+					],
+				},
+				{
+					key: 'channelCover7',
+					messageId: 7,
+					path: 'telegram/post-arcana-star.png',
+					captionHtml: [
+						'✦ <b>Разбор пластины · XVII Звезда</b>',
+						'',
+						'Тихий путеводный свет после бури: восьмилучевая звезда надежды, два кувшина живой воды над прудом и сушей, птица мысли на кроне вдали.',
+						'',
+						'• <b>Прямая:</b> исцеление, дальний ориентир, чистота замысла',
+						'• <b>Перевёрнутая:</b> усталость и сомнение, заслонившие родник',
+						'',
+						'Какая гравюра в новой палитре аметиста и золота откликается вам сильнее всего? Поделитесь в комментариях и «Гостиной».',
+					].join('\n'),
+					buttons: [
+						{text: '✦ Вытянуть карту', url: `${SITE.telegramBotUrl}?start=daily`},
+						{text: '☾ Маг Аурелий', url: SITE.aureliumBotUrl},
+					],
+				},
 			];
 			for (const target of coverTargets) {
 				results[target.key] = await editMessagePhotoFromDisk(
@@ -303,8 +390,36 @@ export async function GET(request: Request) {
 					SITE.telegramChannelId,
 					target.messageId,
 					target.path,
+					{
+						captionHtml: target.captionHtml,
+						replyMarkup: {inline_keyboard: [target.buttons]},
+					},
 				);
 			}
+
+			results.groupPost9 = await callBotJson(arcanumToken, 'editMessageText', {
+				chat_id: SITE.telegramGroupId,
+				message_id: 9,
+				text: [
+					'✦ <b>Добро пожаловать в «Гостиную» канала «Святилище»</b>',
+					'',
+					'Мы обновили «Арканум» до единой пиксельной системы <b>«Аметист и Золото»</b> вокруг образа Мага Аурелия:',
+					'• @arcanum_fate_bot — Mini App Алтарь с двумя ритуалами (<b>расклад карт</b> I/III/V/± или <b>прямой вопрос</b>)',
+					'• @arcanum_aurelium_bot — живой ИИ-Маг прямо здесь в чате (<code>/card</code>, <code>/fate</code> или просто пишите)',
+					'',
+					'Расскажите, как вам новый стиль гравюр и какой Аркан сегодня выпадал вам чаще всего?',
+				].join('\n'),
+				parse_mode: 'HTML',
+				disable_web_page_preview: true,
+				reply_markup: {
+					inline_keyboard: [
+						[
+							{text: '✦ Алтарь «Арканум»', url: `${SITE.telegramBotUrl}?start=altar`},
+							{text: '☾ Маг Аурелий', url: SITE.aureliumBotUrl},
+						],
+					],
+				},
+			});
 		}
 	}
 
@@ -359,26 +474,26 @@ export async function GET(request: Request) {
 		results.aureliumShortDescRu = await callBotJson(aureliumToken, 'setMyShortDescription', {
 			language_code: 'ru',
 			short_description:
-				'ИИ-Звездочёт Аурелий: беседы о Таро и расклады в чате. Алтарь: @arcanum_fate_bot',
+				'ИИ-Маг Аурелий: прямые беседы о Таро и расклады в чате. Алтарь: @arcanum_fate_bot',
 		});
 		results.aureliumShortDescBe = await callBotJson(aureliumToken, 'setMyShortDescription', {
 			language_code: 'be',
 			short_description:
-				'ШІ-Звездар Аўрэлій: гутаркі пра Таро і расклады ў чаце. Алтар: @arcanum_fate_bot',
+				'ШІ-Маг Аўрэлій: прамыя гутаркі пра Таро і расклады ў чаце. Алтар: @arcanum_fate_bot',
 		});
 		results.aureliumShortDescEn = await callBotJson(aureliumToken, 'setMyShortDescription', {
 			short_description:
-				'AI Stargazer Aurelius: Tarot dialogue & chat readings. Altar: @arcanum_fate_bot',
+				'AI Magician Aurelius: direct Tarot chat & draws. Altar: @arcanum_fate_bot',
 		});
 
 		results.aureliumDescRu = await callBotJson(aureliumToken, 'setMyDescription', {
 			language_code: 'ru',
 			description: [
-				'✦ Звездочёт Аурелий · ИИ-Хранитель 78 Пластин',
+				'✦ Маг Аурелий · ИИ-Хранитель 78 Арканов',
 				'',
-				'Я веду живые беседы о символике Таро 1909 года, помогаю увидеть узоры судьбы и рассказываю об устройстве проекта «Арканум».',
+				'Я отвечаю одним живым голосом в аметисте и золоте: толкование всех 78 пиксельных пластин 1909 года, прямые беседы и быстрые расклады.',
 				'',
-				'• Напишите любой вопрос или назовите интересующий Аркан',
+				'• Напиши любой вопрос прямо сюда',
 				'• Команды в чате: /card и /fate',
 				'• Алтарь Mini App: @arcanum_fate_bot · Канал: @arcanum_fate',
 			].join('\n'),
@@ -386,20 +501,20 @@ export async function GET(request: Request) {
 		results.aureliumDescBe = await callBotJson(aureliumToken, 'setMyDescription', {
 			language_code: 'be',
 			description: [
-				'✦ Звездар Аўрэлій · ШІ-Захавальнік 78 Пласцін',
+				'✦ Маг Аўрэлій · ШІ-Захавальнік 78 Арканаў',
 				'',
-				'Я вяду жывыя гутаркі пра сімволіку Таро 1909 года, дапамагаю чытаць узоры лёсу і распавядаю пра праект «Арканум».',
+				'Я адказваю адным жывым голасам у аметысце і золаце: тлумачэнне 78 піксельных пласцін 1909 года, прамыя гутаркі і хуткія расклады.',
 				'',
-				'• Напішыце сваё пытанне альбо назавіце Аркан',
+				'• Напішы любое пытанне наўпрост сюды',
 				'• Каманды: /card і /fate',
 				'• Алтар Mini App: @arcanum_fate_bot · Канал: @arcanum_fate',
 			].join('\n'),
 		});
 		results.aureliumDescEn = await callBotJson(aureliumToken, 'setMyDescription', {
 			description: [
-				'✦ Stargazer Aurelius · AI Wizard & Tarot Companion',
+				'✦ Magician Aurelius · AI Keeper of the 78 Arcana',
 				'',
-				'Converse with me about any of the 78 December 1909 Tarot plates, draw /card or /fate readings right in chat, and explore the Arcanum project.',
+				'One living voice in Amethyst & Gold: direct Tarot dialogue, all 78 pixel-etched 1909 plates, and instant /card or /fate draws in chat.',
 				'',
 				'• Mini App Altar: @arcanum_fate_bot · Channel: @arcanum_fate',
 			].join('\n'),

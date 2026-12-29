@@ -42,15 +42,13 @@ const WIZARD_COPY: Record<
 	ru: {
 		startGreeting: (name) =>
 			[
-				`✦ <b>Звездочёт Аурелий · ИИ-Хранитель Арканов</b>`,
+				`✦ <b>Маг и Звездочёт Аурелий · Хранитель 78 Арканов</b>`,
 				'',
-				`Приветствую у моего стола, ${escapeHtml(name)}! Я отвечаю за живую беседу, толкование узоров судьбы и разбор всех 78 гравюр Памелы Колман Смит 1909 года.`,
+				`Приветствую в обсерватории, ${escapeHtml(name)}. Я — пиксельный Маг Аурелий: веду живую беседу, отвечаю одним ясным голосом и толкую все 78 пластин Памелы Колман Смит 1909 года.`,
 				'',
-				`• Просто <b>напишите мне свой вопрос</b> или назовите любой Аркан — разберём его символику и тени`,
-				`• Вызовите <code>/card</code> для мгновенной Карты Дня с гравюрой или <code>/fate ваш вопрос</code> для расклада «Триада Судьбы» прямо в чате`,
-				`• А для тактильного тасования полной колоды загляните в ${altarLink('ru')}`,
-				'',
-				`Расскажите: что привело вас сегодня — хотите испытать судьбу быстрым раскладом или побеседовать о Таро и устройстве проекта «Арканум»?`,
+				`• <b>Прямой вопрос:</b> просто напиши сюда — отвечу без колоды и формальностей`,
+				`• <b>Расклад карт:</b> <code>/card</code> для мгновенной пластины или <code>/fate вопрос</code> для Триады Судьбы`,
+				`• Интерактивный Алтарь в аметисте и золоте ждёт в ${altarLink('ru')}`,
 			].join('\n'),
 		help: [
 			`✦ <b>Команды: ${aureliusLink('ru')}</b>`,
@@ -79,15 +77,13 @@ const WIZARD_COPY: Record<
 	be: {
 		startGreeting: (name) =>
 			[
-				`✦ <b>Звездар Аўрэлій · ШІ-Захавальнік Арканаў</b>`,
+				`✦ <b>Маг і Звездар Аўрэлій · Захавальнік 78 Арканаў</b>`,
 				'',
-				`Вітаю каля майго стала, ${escapeHtml(name)}! Я вяду жывыя гутаркі, дапамагаю чытаць узоры лёсу і тлумачу ўсе 78 гравюр Памелы Колман Сміт 1909 года.`,
+				`Вітаю ў абсерваторыі, ${escapeHtml(name)}. Я — піксельны Маг Аўрэлій: вяду жывую гутарку, адказваю адным ясным голасам і тлумачу ўсе 78 пласцін Памелы Колман Сміт 1909 года.`,
 				'',
-				`• Проста <b>напішыце сваё пытанне</b> альбо назавіце любы Аркан`,
-				`• Выклічце <code>/card</code> для імгненнай Карты Дня з гравюрай ці <code>/fate ваша пытанне</code> для раскладу з 3 карт у чаце`,
-				`• А для тактыльнага тасавання зазірніце ў ${altarLink('be')}`,
-				'',
-				`Што прывяло вас сёння да размовы — жаданне выцягнуць карту ці цікавасць да сімволікі Таро і праекта «Арканум»?`,
+				`• <b>Прамое пытанне:</b> проста напішы сюды — адкажу адразу, без раскладу`,
+				`• <b>Расклад карт:</b> <code>/card</code> для імгненнай пласціны ці <code>/fate пытанне</code> для Трыяды Лёсу`,
+				`• Інтэрактыўны Алтар у аметысце і золаце чакае ў ${altarLink('be')}`,
 			].join('\n'),
 		help: [
 			`✦ <b>Магчымасці: ${aureliusLink('be')}</b>`,
@@ -116,15 +112,13 @@ const WIZARD_COPY: Record<
 	en: {
 		startGreeting: (name) =>
 			[
-				`✦ <b>Stargazer Aurelius · AI Keeper of the Arcana</b>`,
+				`✦ <b>Magician Aurelius · AI Keeper of the 78 Arcana</b>`,
 				'',
-				`Welcome to my table, ${escapeHtml(name)}! I am the conversational Wizard and Tarot scholar of Arcanum — here to illuminate fate, interpret all 78 December 1909 plates, and discuss the project.`,
+				`Welcome to the observatory, ${escapeHtml(name)}. I am pixel Magician Aurelius — here for live dialogue, unified readings, and all 78 December 1909 Pamela Colman Smith plates.`,
 				'',
-				`• Simply <b>write your inquiry</b> or name any Arcana plate to explore its symbolism`,
-				`• Send <code>/card</code> for an instant 1909 plate draw or <code>/fate your question</code> for a live 3-card Triad reading right in chat`,
-				`• Visit ${altarLink('en')} whenever you wish to shuffle visually on the Mini App Altar`,
-				'',
-				`What brings you here today — a question for the cards, curiosity about a particular Arcana, or the story behind Arcanum?`,
+				`• <b>Direct question:</b> write freely right here for an immediate answer`,
+				`• <b>Card spread:</b> send <code>/card</code> for a single plate or <code>/fate your question</code> for a 3-card Triad`,
+				`• Launch the Amethyst &amp; Gold Mini App Altar in ${altarLink('en')}`,
 			].join('\n'),
 		help: [
 			`✦ <b>Commands: ${aureliusLink('en')}</b>`,
@@ -261,7 +255,7 @@ export async function POST(request: Request) {
 		const greetingCaption = copy.startGreeting(senderName);
 		const photoRes = await callBotJson(botToken, 'sendPhoto', {
 			chat_id: chatId,
-			photo: `${getSiteUrl()}/brand/aurelium-bot-icon.jpg`,
+			photo: `${getSiteUrl()}/brand/aurelius-greeting.jpg?v=3`,
 			caption: greetingCaption,
 			parse_mode: 'HTML',
 			...replyOpts,

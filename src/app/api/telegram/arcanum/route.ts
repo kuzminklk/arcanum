@@ -39,10 +39,10 @@ const APP_BOT_COPY: Record<
 			[
 				`✦ <b>Арканум · Алтарь Таро</b>`,
 				'',
-				`Приветствую, ${escapeHtml(name)}. Этот бот открывает интерактивное приложение <b>«Арканум»</b>: тактильное тасование 78 золочёных гравюр декабря 1909 года, четыре расклада, Кодекс Арканов и Личный Гримуар.`,
+				`Приветствую, ${escapeHtml(name)}. Этот бот открывает пиксельное Mini App <b>«Арканум»</b> в единой системе аметиста и золота: 78 пластин декабря 1909 года (4×4 Bayer), Кодекс Арканов и Личный Гримуар.`,
 				'',
-				`• Нажмите кнопку ниже или синюю кнопку <b>«✦ Алтарь»</b> для запуска Mini App`,
-				`• А для живой беседы о судьбе, разбора карт в чате и вопросов о проекте загляните к нашему ИИ-Звездочёту — ${aureliusLink('ru')}`,
+				`• <b>Два ритуала на Алтаре:</b> расклад карт (I / III / V / ±) или прямой вопрос Магу Аурелию`,
+				`• Живая беседа о судьбе и разбор карт прямо в чате — ${aureliusLink('ru')}`,
 				`• Канал: ${channelLink('ru')} · Чат: ${groupLink('ru')}`,
 			].join('\n'),
 		help: [
@@ -73,10 +73,10 @@ const APP_BOT_COPY: Record<
 			[
 				`✦ <b>Арканум · Алтар Таро</b>`,
 				'',
-				`Вітаю, ${escapeHtml(name)}. Гэты бот адкрывае інтэрактыўную праграму <b>«Арканум»</b>: тактыльнае тасаванне 78 пазалочаных гравюр снежня 1909 года, чатыры расклады, Кодэкс Арканаў і Асабісты Грымуар.`,
+				`Вітаю, ${escapeHtml(name)}. Гэты бот адкрывае піксельнае Mini App <b>«Арканум»</b> у адзінай сістэме аметысту і золата: 78 пласцін снежня 1909 года (4×4 Bayer), Кодэкс Арканаў і Асабісты Грымуар.`,
 				'',
-				`• Націсніце кнопку ніжэй альбо <b>«✦ Алтар»</b> для запуску Mini App`,
-				`• А для жывой гутаркі пра лёс, Таро і праект напішыце спадарожніку — ${aureliusLink('be')}`,
+				`• <b>Два рытуалы на Алтары:</b> расклад карт (I / III / V / ±) або прамое пытанне Магу Аўрэлію`,
+				`• Жывая гутарка пра лёс і разбор карт у чаце — ${aureliusLink('be')}`,
 				`• Канал: ${channelLink('be')} · Чат: ${groupLink('be')}`,
 			].join('\n'),
 		help: [
@@ -107,10 +107,10 @@ const APP_BOT_COPY: Record<
 			[
 				`✦ <b>Arcanum · Tarot Sanctuary App</b>`,
 				'',
-				`Welcome, ${escapeHtml(name)}. This bot is your gateway to the <b>Arcanum Mini App</b>: tactile shuffling of all 78 gilded December 1909 Tarot plates, four spreads, the Arcana Codex, and your Personal Grimoire.`,
+				`Welcome, ${escapeHtml(name)}. This bot launches the <b>Arcanum Mini App</b> in our unified Amethyst &amp; Gold pixel system: 78 December 1909 plates (4×4 Bayer), the Arcana Codex, and your device-only Grimoire.`,
 				'',
-				`• Tap below or use the <b>✦ Altar</b> Menu Button to launch the Mini App`,
-				`• For live conversation, chat card draws, and questions about Tarot or the project, speak with ${aureliusLink('en')}`,
+				`• <b>Two Altar rituals:</b> Card Spread (I / III / V / ±) or Direct Question to Magician Aurelius`,
+				`• Live dialogue and chat card draws — ${aureliusLink('en')}`,
 				`• Channel: ${channelLink('en')} · Chat: ${groupLink('en')}`,
 			].join('\n'),
 		help: [
@@ -270,7 +270,7 @@ export async function POST(request: Request) {
 	if (command === 'start' || command === 'altar') {
 		const photoRes = await callBotJson(botToken, 'sendPhoto', {
 			chat_id: msg.chat.id,
-			photo: `${getSiteUrl()}/og/${locale}.png`,
+			photo: `${getSiteUrl()}/brand/arcanum-greeting.jpg?v=3`,
 			caption: text,
 			parse_mode: 'HTML',
 			...replyOpts,

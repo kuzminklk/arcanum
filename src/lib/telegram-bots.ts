@@ -99,13 +99,33 @@ export async function editMessagePhotoFromDisk(
 	chatId: number,
 	messageId: number,
 	relativePublicPngPath: string,
+	options?: {
+		captionHtml?: string;
+		replyMarkup?: Record<string, unknown>;
+	},
 ): Promise<{ok: boolean; description?: string}> {
 	const bytes = await readFile(join(process.cwd(), 'public', relativePublicPngPath));
+	const isJpg = /\.jpe?g$/i.test(relativePublicPngPath);
 	const form = new FormData();
 	form.append('chat_id', String(chatId));
 	form.append('message_id', String(messageId));
-	form.append('media', JSON.stringify({type: 'photo', media: 'attach://cover'}));
-	form.append('cover', new Blob([bytes], {type: 'image/png'}), 'cover.png');
+	const mediaPayload: Record<string, unknown> = {
+		type: 'photo',
+		media: 'attach://cover',
+	};
+	if (options?.captionHtml) {
+		mediaPayload.caption = options.captionHtml;
+		mediaPayload.parse_mode = 'HTML';
+	}
+	form.append('media', JSON.stringify(mediaPayload));
+	if (options?.replyMarkup) {
+		form.append('reply_markup', JSON.stringify(options.replyMarkup));
+	}
+	form.append(
+		'cover',
+		new Blob([bytes], {type: isJpg ? 'image/jpeg' : 'image/png'}),
+		isJpg ? 'cover.jpg' : 'cover.png',
+	);
 	const res = await fetch(`https://api.telegram.org/bot${botToken}/editMessageMedia`, {
 		method: 'POST',
 		body: form,
