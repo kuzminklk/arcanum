@@ -186,21 +186,21 @@ const DISCUSSION_TOPICS: Record<Locale, string[]> = {
 	ru: [
 		'Какой из 22 Старших Арканов вызывает у вас наибольшее внутреннее сопротивление — и почему именно он чаще всего оказывается точкой роста?',
 		'Как вы читаете перевёрнутые карты: как предупреждение о внешнем препятствии или как силу, обращённую внутрь?',
-		'В «Аркануме» мы перевели сканы Памелы Колман Смит декабря 1909 года в четырёхтоновый ночной золочёный офорт. Какая гравюра в таком свете раскрылась для вас по-новому?',
+		'В «Аркануме» мы перевели сканы Памелы Колман Смит декабря 1909 года в пиксельный офорт 4×4 Bayer с минеральными акцентами. Какая гравюра в таком свете раскрылась для вас по-новому?',
 		`Когда вы стоите перед выбором, вам ближе один прицельный Аркан («Карта Дня» / «Вердикт») или развёрнутый «Перекрёсток Пяти Путей» на Алтаре (${SITE.telegramBotHandle})?`,
 		`Мы разделили святилище на два бота: ${SITE.telegramBotHandle} хранит Mini App Алтарь, а я (${SITE.aureliumBotHandle}) веду беседы и расклады в чате. Какой функции вам больше всего хотелось бы в следующих обновлениях?`,
 	],
 	be: [
 		'Які з 22 Старэйшых Арканаў выклікае ў вас найбольшы ўнутраны супраціў — і чаму менавіта ён часцей за ўсё аказваецца кропкай росту?',
 		'Як вы чытаеце перавернутыя карты: як засцярогу пра знешнюю перашкоду ці як сілу, скіраваную ўнутр?',
-		'У «Аркануме» мы перавялі гравюры Памелы Колман Сміт снежня 1909 года ў пазалочаны начны афорт. Якая пласціна ў такім святле адкрылася для вас па-новаму?',
+		'У «Аркануме» мы перавялі гравюры Памелы Колман Сміт снежня 1909 года ў піксельны афорт 4×4 Bayer з мінеральнымі акцэнтамі. Якая пласціна ў такім святле адкрылася для вас па-новаму?',
 		`Калі вы стаіце на ростанях, вам бліжэй адзін прыцэльны Аркан альбо разгорнутыя «Ростані Пяці Шляхоў» у ${SITE.telegramBotHandle}?`,
 		`Мы падзялілі свяцілішча на два боты: ${SITE.telegramBotHandle} адкрывае Mini App Алтар, а я (${SITE.aureliumBotHandle}) вяду жывыя гутаркі ў чаце. Якую магчымасць вы хацелі б убачыць далей?`,
 	],
 	en: [
 		'Which of the 22 Major Arcana stirs the sharpest inner resistance in you — and why do those plates so often mark our truest threshold of growth?',
 		'How do you approach reversed cards at the table: as delayed outer momentum, or as an archetype asking for inward shadow work first?',
-		'In Arcanum we rendered Pamela Colman Smith’s December 1909 plates as four-tone gilded nocturnal etchings. Which card’s details stand out most vividly to your eye?',
+		'In Arcanum we rendered Pamela Colman Smith’s December 1909 plates as crisp 4×4 Bayer pixel-art etchings with mineral suit accents. Which card’s details stand out most vividly to your eye?',
 		`When weighing a real crossroads, do you prefer a single pointed plate or the five-card Crossroads spread inside ${SITE.telegramBotHandle}?`,
 		`We divided the sanctuary into two companions: ${SITE.telegramBotHandle} hosts the Mini App Altar while I (${SITE.aureliumBotHandle}) converse right here in chat. What ritual or feature should we craft next?`,
 	],
@@ -333,23 +333,16 @@ export async function generateQuickTriadChatReading(
 	});
 
 	const lines = [
-		`✦ <b>${escapeHtml(spread.title)}</b> · ${reading.lunarGlyph} ${escapeHtml(reading.lunarLabel)}`,
+		`${reading.moodEmoji} <b>${escapeHtml(spread.title)}</b> · ${reading.lunarGlyph} ${escapeHtml(reading.lunarLabel)}`,
 		question ? `<i>«${escapeHtml(question)}»</i>` : '',
 		'',
-		escapeHtml(reading.invocation),
-		'',
-		...reading.positions.map(
-			(p, i) =>
-				`<b>0${i + 1} · ${escapeHtml(p.positionLabel)} — ${escapeHtml(p.cardTitle)}</b>\n${escapeHtml(p.reading)}`,
-		),
-		'',
-		`<b>✦ ${locale === 'be' ? 'Наказ Аўрэлія' : locale === 'en' ? 'Counsel' : 'Напутствие Аурелия'}:</b> ${escapeHtml(reading.counsel)}`,
+		escapeHtml(reading.unifiedMessage),
 		'',
 		locale === 'be'
-			? 'Якая з трох пласцін адгукнулася вам наймацней?'
+			? 'Што адгукнулася вам наймацней у гэтых пласцінах?'
 			: locale === 'en'
-				? 'Which of these three plates resonates most strongly with your situation?'
-				: 'Какая из трёх выпавших пластин откликнулась вам точнее всего?',
+				? 'What resonates most strongly with you in these plates?'
+				: 'Что откликнулось вам точнее всего в этих картах?',
 	].filter(Boolean);
 
 	return lines.join('\n').slice(0, 3950);
@@ -531,7 +524,7 @@ export async function generateTelegramChatReply(opts: GenerateChatReplyOptions):
 		`- Application Bot (${SITE.telegramBotHandle}): Dedicated gateway to the interactive Telegram Mini App Altar, tactile 78-card shuffle, 4 spreads, Codex, and device-only localStorage Grimoire.`,
 		`- Wizard & Assistant Bot (YOU, ${SITE.aureliumBotHandle}): Dedicated AI Stargazer, Tarot scholar, and conversational guide who talks with people in chat, draws quick cards (/card) and 3-card readings (/fate), illuminates fate symbolically, and discusses Tarot & the Arcanum project.`,
 		`- Channel: ${SITE.telegramChannelHandle}, Open-source repo: ${SITE.githubUrl}, built by engineer Daniel Kuzmin ("Digital Belarus" / «Цифровая Беларусь», Minsk).`,
-		'- Visual craft: "Nocturnal Arcana" — all 78 public-domain December 1909 Pamela Colman Smith & A. E. Waite ("Roses & Lilies") Tarot scans processed via Python + Pillow into 4-stop gilded copperplate etchings (#0b090e obsidian, umber, bronze-gold #d4a838, aged vellum #f2e9d8). Zero cookies, zero analytics, zero database.',
+		'- Visual craft: "Nocturnal Pixel Arcana" — all 78 public-domain December 1909 Pamela Colman Smith & A. E. Waite ("Roses & Lilies") Tarot scans transformed into crisp 4x4 Bayer-dithered pixel-art plates with obsidian (#0d0b12), vellum (#ede3d0), alchemical gold (#e0b341), astral azure (#6ca6d4), cinnabar (#d46952), and verdigris sage (#63b08c) mineral accents. Zero cookies, zero analytics, zero database.',
 		`- Current moon: ${lunar.label} (${lunar.illumination}% illuminated) — ${lunar.omen}`,
 		'CONVERSATION RULES:',
 		'1. Reply warmly, insightfully, and concisely (2 to 5 sentences, clean plain text without Markdown ** or ### symbols). Reference Telegram bots and the channel with @mentions (@arcanum_fate_bot, @arcanum_aurelium_bot, @arcanum_fate) and keep users inside Telegram (do not send them to an external website URL).',

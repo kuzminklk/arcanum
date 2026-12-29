@@ -2,6 +2,7 @@ import {describe, expect, it} from 'vitest';
 import {
 	computeElementalSummary,
 	computeSpreadVerdict,
+	synthesizeSymbolicAsk,
 	synthesizeSymbolicFollowUp,
 	synthesizeSymbolicReading,
 	type OracleCardPayload,
@@ -53,9 +54,26 @@ describe('oracle-engine symbolic synthesis', () => {
 
 		expect(reading.engineMode).toBe('symbolic');
 		expect(reading.invocation).toContain('Даниил');
+		expect(reading.unifiedMessage).toContain('Даниил');
+		expect(reading.moodEmoji.length).toBeGreaterThan(0);
+		expect(reading.reactions).toHaveLength(3);
 		expect(reading.positions).toHaveLength(1);
 		expect(reading.verdict).toBe('yes');
 		expect(reading.verdictExplanation).toBeTruthy();
+	});
+
+	it('answers pre-spread direct wizard inquiries with mood emoji', () => {
+		const res = synthesizeSymbolicAsk(
+			{
+				kind: 'ask',
+				locale: 'en',
+				question: 'Should I take the new job?',
+				seekerName: 'Daniel',
+			},
+			new Date(Date.UTC(2026, 11, 25, 0, 0, 0)),
+		);
+		expect(res.answer).toContain('Daniel');
+		expect(res.moodEmoji.length).toBeGreaterThan(0);
 	});
 
 	it('answers timing and shadow follow-up questions contextually', () => {

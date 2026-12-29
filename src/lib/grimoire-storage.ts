@@ -26,6 +26,8 @@ export interface SavedGrimoireEntry {
 	engineMode: 'llm' | 'symbolic';
 	verdict?: VerdictPolarity;
 	cards: SavedReadingCard[];
+	unifiedMessage?: string;
+	moodEmoji?: string;
 	invocation: string;
 	positions: Array<{positionLabel: string; cardTitle: string; reading: string}>;
 	synthesis: string;

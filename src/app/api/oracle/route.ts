@@ -2,6 +2,7 @@ import {NextResponse} from 'next/server';
 import {hasLocale} from 'next-intl';
 import {routing} from '@/i18n/routing';
 import {
+	generateOracleAsk,
 	generateOracleFollowUp,
 	generateOracleReading,
 	type OracleCardPayload,
@@ -54,17 +55,39 @@ export async function POST(request: Request) {
 	const record = body as Record<string, unknown>;
 	const localeRaw = sanitizeText(record.locale, 8);
 	const locale = hasLocale(routing.locales, localeRaw) ? localeRaw : routing.defaultLocale;
+	const question = sanitizeText(record.question, 500);
+	const seekerName = sanitizeText(record.seekerName, 64);
+
+	if (record.kind === 'ask') {
+		if (!question) {
+			return NextResponse.json({error: 'Missing question'}, {status: 400});
+		}
+		const rawHistory = Array.isArray(record.history) ? record.history : [];
+		const history: OracleFollowUpTurn[] = rawHistory
+			.filter((t): t is Record<string, unknown> => Boolean(t && typeof t === 'object'))
+			.slice(-6)
+			.map((t) => ({
+				role: t.role === 'user' ? 'user' : 'wizard',
+				text: sanitizeText(t.text, 800),
+			}));
+		const response = await generateOracleAsk({
+			kind: 'ask',
+			locale,
+			question,
+			seekerName,
+			history,
+		});
+		return NextResponse.json(response);
+	}
+
 	const spreadRaw = sanitizeText(record.spreadId, 24) as SpreadId;
 	const spreadId: SpreadId = VALID_SPREADS.has(spreadRaw) ? spreadRaw : 'triad';
+	const spreadTitle = sanitizeText(record.spreadTitle, 96) || spreadId;
 
 	const rawCards = Array.isArray(record.cards) ? record.cards : [];
 	if (rawCards.length < 1 || rawCards.length > 5 || !rawCards.every(isValidCardPayload)) {
 		return NextResponse.json({error: 'Invalid drawn cards array'}, {status: 400});
 	}
-
-	const question = sanitizeText(record.question, 500);
-	const seekerName = sanitizeText(record.seekerName, 64);
-	const spreadTitle = sanitizeText(record.spreadTitle, 96) || spreadId;
 
 	if (record.kind === 'followup') {
 		const followUpQuestion = sanitizeText(record.followUpQuestion, 400);
@@ -88,7 +111,7 @@ export async function POST(request: Request) {
 			question,
 			seekerName,
 			cards: rawCards,
-			priorSynthesis: sanitizeText(record.priorSynthesis, 1200),
+			priorSynthesis: sanitizeText(record.priorSynthesis, 1800),
 			history,
 			followUpQuestion,
 		});
