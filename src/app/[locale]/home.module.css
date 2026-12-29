@@ -8,32 +8,35 @@
 }
 
 .headingBlock {
-	max-width: 44rem;
+	max-width: 46rem;
 	display: flex;
 	flex-direction: column;
 	gap: var(--space-2);
 }
 
 .indexNum {
-	font-family: var(--font-mono);
-	font-size: var(--text-xs);
-	letter-spacing: 0.14em;
+	font-family: var(--font-pixel);
+	font-size: 0.92rem;
+	letter-spacing: 0.12em;
 	color: var(--accent-text);
 }
 
 .sectionTitle {
-	font-size: var(--text-3xl);
+	color: var(--fg-strong);
 }
 
 .sectionIntro {
 	color: var(--fg-dim);
-	font-size: var(--text-lg);
+	font-size: var(--text-base);
+	max-width: 58ch;
 }
 
+/* NOCTRA-inspired 4-column hairline ritual grid */
 .ritualsGrid {
 	display: grid;
 	grid-template-columns: repeat(4, minmax(0, 1fr));
-	gap: var(--space-4);
+	border: 1px solid var(--line-strong);
+	background-color: var(--bg-raised);
 }
 
 @media (max-width: 980px) {
@@ -50,11 +53,53 @@
 
 .ritualCard {
 	padding: var(--space-5);
-	border: 1px solid var(--line);
-	background-color: var(--bg-raised);
+	border-right: 1px solid var(--line-strong);
+	border-bottom: 1px solid var(--line-strong);
 	display: flex;
 	flex-direction: column;
-	gap: var(--space-2);
+	gap: var(--space-3);
+	color: var(--fg);
+	transition:
+		background-color var(--dur-fast) var(--ease-out),
+		color var(--dur-fast) var(--ease-out);
+}
+
+.ritualCard:hover {
+	background-color: var(--bg-surface);
+}
+
+.ritualCard:hover .ritualArrow {
+	color: var(--accent-text);
+}
+
+.ritualIconRow {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	color: var(--fg-strong);
+}
+
+.ritualRule {
+	height: 1px;
+	background-color: var(--line);
+}
+
+.ritualName {
+	font-size: 1.28rem;
+	letter-spacing: 0.03em;
+	text-transform: uppercase;
+}
+
+.ritualDesc {
+	font-size: var(--text-sm);
+	color: var(--fg-dim);
+	flex: 1;
+}
+
+.ritualArrow {
+	font-family: var(--font-mono);
+	font-size: 0.85rem;
+	color: var(--muted);
 }
 
 .featuredGrid {
@@ -78,13 +123,16 @@
 .featuredCard {
 	display: flex;
 	flex-direction: column;
-	border: 1px solid var(--line);
+	border: 2px solid var(--line-strong);
 	background-color: var(--bg-raised);
-	transition: border-color var(--dur-fast) var(--ease-out);
+	transition:
+		border-color var(--dur-fast) var(--ease-out),
+		transform var(--dur-fast) var(--ease-out);
 }
 
 .featuredCard:hover {
 	border-color: var(--accent);
+	transform: translate(-2px, -2px);
 }
 
 .featuredArt {
@@ -101,9 +149,13 @@
 	gap: 2px;
 }
 
+.featuredTitle {
+	font-size: 1.05rem;
+}
+
 .oracleGrid {
 	display: grid;
-	grid-template-columns: 260px minmax(0, 1fr);
+	grid-template-columns: 240px minmax(0, 1fr);
 	gap: var(--space-8);
 	align-items: start;
 }
@@ -116,10 +168,12 @@
 
 .oraclePlate {
 	width: 100%;
-	max-width: 260px;
+	max-width: 240px;
+	height: auto;
 	aspect-ratio: 1 / 1;
 	object-fit: cover;
-	border: 1px solid var(--line-gold);
+	border: 2px solid var(--line-gold);
+	box-shadow: 4px 4px 0 0 var(--pixel-shadow);
 }
 
 .pillarsGrid {

@@ -21,11 +21,11 @@
 	gap: 0.48rem;
 	min-height: 2rem;
 	padding: 0.3rem 0.65rem;
-	border: 1px solid var(--line);
+	border: 2px solid var(--line-strong);
 	background-color: var(--bg);
-	font-family: var(--font-mono);
-	font-size: 0.72rem;
-	letter-spacing: 0.04em;
+	font-family: var(--font-pixel);
+	font-size: 0.9rem;
+	letter-spacing: 0.05em;
 	color: var(--fg-dim);
 	transition:
 		border-color var(--dur-fast) var(--ease-out),
@@ -119,10 +119,10 @@
 	gap: 0.35rem;
 	min-height: 2rem;
 	padding: 0.3rem 0.65rem;
-	border: 1px solid var(--line);
-	font-family: var(--font-mono);
-	font-size: 0.7rem;
-	letter-spacing: 0.08em;
+	border: 2px solid var(--line-strong);
+	font-family: var(--font-pixel);
+	font-size: 0.9rem;
+	letter-spacing: 0.06em;
 	text-transform: uppercase;
 	color: var(--fg-dim);
 	transition:

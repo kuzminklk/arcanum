@@ -5,6 +5,8 @@ import {Link} from '@/i18n/navigation';
 import {routing, type Locale} from '@/i18n/routing';
 import {getCardBySlug, getSpreads} from '@/content/tarot';
 import {RitualAltar} from '@/components/altar/RitualAltar';
+import {PixelType} from '@/components/brand/PixelType';
+import {SpreadPixelIcon} from '@/components/brand/Sigils';
 import {getLunarTelemetry} from '@/lib/lunar';
 import {pageMetadata} from '@/lib/seo';
 import styles from './home.module.css';
@@ -48,6 +50,7 @@ export default async function HomePage({params, searchParams}: HomePageProps) {
 		.filter((c): c is NonNullable<typeof c> => Boolean(c));
 
 	const pillars = tHome.raw('oraclePillars') as Array<{title: string; body: string}>;
+	const pillarAccents = ['var(--accent-text)', 'var(--azure-text)', 'var(--sage-text)'];
 
 	return (
 		<>
@@ -62,25 +65,39 @@ export default async function HomePage({params, searchParams}: HomePageProps) {
 				<div className="container">
 					<div className={styles.sectionMasthead}>
 						<div className={styles.headingBlock}>
-							<span className={styles.indexNum}>{tHome('ritualsNumber')}</span>
-							<h2 id="rituals-heading" className={styles.sectionTitle}>
-								{tHome('ritualsTitle')}
-							</h2>
+							<span className={styles.indexNum}>[{tHome('ritualsNumber')}]</span>
+							<PixelType
+								name="home.rituals"
+								locale={locale}
+								text={tHome('ritualsTitle')}
+								as="h2"
+								id="rituals-heading"
+								className={styles.sectionTitle}
+							/>
 							<p className={styles.sectionIntro}>{tHome('ritualsIntro')}</p>
 						</div>
 					</div>
 
 					<div className={styles.ritualsGrid}>
 						{spreads.map((sp) => (
-							<div key={sp.id} className={styles.ritualCard}>
-								<span className="eyebrow">
-									{sp.numeral} · {sp.cardCount} ◈
+							<Link
+								key={sp.id}
+								href={`/?spread=${sp.id}`}
+								className={styles.ritualCard}
+							>
+								<div className={styles.ritualIconRow}>
+									<SpreadPixelIcon spreadId={sp.id} size={26} />
+									<span className="coord">
+										[{sp.numeral} · {sp.cardCount}]
+									</span>
+								</div>
+								<div className={styles.ritualRule} />
+								<h3 className={styles.ritualName}>{sp.title}</h3>
+								<p className={styles.ritualDesc}>{sp.description}</p>
+								<span className={styles.ritualArrow} aria-hidden="true">
+									[↗]
 								</span>
-								<h3 style={{fontSize: '1.2rem'}}>{sp.title}</h3>
-								<p style={{fontSize: 'var(--text-sm)', color: 'var(--fg-dim)'}}>
-									{sp.description}
-								</p>
-							</div>
+							</Link>
 						))}
 					</div>
 				</div>
@@ -90,15 +107,20 @@ export default async function HomePage({params, searchParams}: HomePageProps) {
 				<div className="container">
 					<div className={styles.sectionMasthead}>
 						<div className={styles.headingBlock}>
-							<span className={styles.indexNum}>{tHome('featuredNumber')}</span>
-							<h2 id="featured-heading" className={styles.sectionTitle}>
-								{tHome('featuredTitle')}
-							</h2>
+							<span className={styles.indexNum}>[{tHome('featuredNumber')}]</span>
+							<PixelType
+								name="home.featured"
+								locale={locale}
+								text={tHome('featuredTitle')}
+								as="h2"
+								id="featured-heading"
+								className={styles.sectionTitle}
+							/>
 							<p className={styles.sectionIntro}>{tHome('featuredIntro')}</p>
 						</div>
 						<Link href="/deck" className="btn btn-gold">
 							<span>{tHome('featuredCta')}</span>
-							<span aria-hidden="true">→</span>
+							<span aria-hidden="true">[↗]</span>
 						</Link>
 					</div>
 
@@ -116,13 +138,13 @@ export default async function HomePage({params, searchParams}: HomePageProps) {
 									width={360}
 									height={620}
 									loading="lazy"
-									className={styles.featuredArt}
+									className={`${styles.featuredArt} pixelated`}
 								/>
 								<div className={styles.featuredCaption}>
 									<span className="mono" style={{color: 'var(--accent-text)'}}>
 										{card.roman}
 									</span>
-									<h3 style={{fontSize: '1rem'}}>{card.copy.name}</h3>
+									<h3 className={styles.featuredTitle}>{card.copy.name}</h3>
 								</div>
 							</Link>
 						))}
@@ -140,27 +162,40 @@ export default async function HomePage({params, searchParams}: HomePageProps) {
 							width={480}
 							height={480}
 							loading="lazy"
-							className={styles.oraclePlate}
+							className={`${styles.oraclePlate} pixelated`}
 						/>
 
 						<div>
-							<span className={styles.indexNum}>{tHome('oracleNumber')}</span>
-							<h2
-								id="oracle-about-heading"
-								className={styles.sectionTitle}
-								style={{marginBlock: '0.4rem 0.9rem'}}
-							>
-								{tHome('oracleTitle')}
-							</h2>
+							<span className={styles.indexNum}>[{tHome('oracleNumber')}]</span>
+							<div style={{marginBlock: '0.45rem 0.9rem'}}>
+								<PixelType
+									name="home.oracle"
+									locale={locale}
+									text={tHome('oracleTitle')}
+									as="h2"
+									id="oracle-about-heading"
+									className={styles.sectionTitle}
+								/>
+							</div>
 							<p className="oracle-voice" style={{marginBottom: '0.85rem'}}>
 								{tHome('oracleLead')}
 							</p>
 							<p style={{color: 'var(--fg-dim)'}}>{tHome('oracleBody')}</p>
 
 							<div className={styles.pillarsGrid}>
-								{pillars.map((pillar) => (
+								{pillars.map((pillar, idx) => (
 									<div key={pillar.title} className="panel">
-										<h3 style={{fontSize: '1.05rem', marginBottom: '0.4rem'}}>
+										<span
+											className="coord"
+											style={{
+												color: pillarAccents[idx % pillarAccents.length],
+												display: 'block',
+												marginBottom: '0.35rem',
+											}}
+										>
+											[0{idx + 1}]
+										</span>
+										<h3 style={{fontSize: '1.15rem', marginBottom: '0.4rem'}}>
 											{pillar.title}
 										</h3>
 										<p

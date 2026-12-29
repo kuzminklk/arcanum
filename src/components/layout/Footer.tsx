@@ -2,6 +2,7 @@ import {useTranslations} from 'next-intl';
 import {Link} from '@/i18n/navigation';
 import type {Locale} from '@/i18n/routing';
 import {AlchemicalMark} from '@/components/brand/Sigils';
+import {PixelType} from '@/components/brand/PixelType';
 import {PreferencesControls} from '@/components/layout/PreferencesControls';
 import {SITE} from '@/lib/site';
 import styles from './Footer.module.css';
@@ -94,6 +95,17 @@ export function Footer({locale}: {locale: Locale}) {
 							</a>
 						</div>
 					</div>
+				</div>
+
+				{/* NOCTRA-inspired monumental pixel-serif footer wordmark */}
+				<div className={styles.wordmarkBand} aria-hidden="true">
+					<PixelType
+						name="footer.brand"
+						locale={locale}
+						text={SITE.brand[locale]}
+						stretch
+						className={styles.wordmark}
+					/>
 				</div>
 			</div>
 		</footer>

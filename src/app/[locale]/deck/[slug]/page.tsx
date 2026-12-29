@@ -87,7 +87,7 @@ export default async function CardDetailPage({params}: CardPageProps) {
 								alt={card.copy.name}
 								width={360}
 								height={620}
-								className={styles.plateImg}
+								className={`${styles.plateImg} pixelated`}
 							/>
 						</div>
 

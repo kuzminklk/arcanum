@@ -2,6 +2,7 @@ import type {Metadata} from 'next';
 import {hasLocale} from 'next-intl';
 import {getTranslations, setRequestLocale} from 'next-intl/server';
 import {Link} from '@/i18n/navigation';
+import {PixelType} from '@/components/brand/PixelType';
 import {routing, type Locale} from '@/i18n/routing';
 import {pageMetadata} from '@/lib/seo';
 
@@ -45,10 +46,12 @@ export default async function CreditsPage({params}: CreditsPageProps) {
 
 				<header style={{marginBottom: '2.5rem'}}>
 					<span className="eyebrow">§ {t('eyebrow')}</span>
-					<h1 style={{fontSize: 'var(--text-3xl)', marginBlock: '0.45rem 0.75rem'}}>
-						{t('title')}
-					</h1>
-					<p style={{fontSize: 'var(--text-lg)', color: 'var(--fg-dim)'}}>{t('intro')}</p>
+					<div style={{marginBlock: '0.5rem 0.75rem'}}>
+						<PixelType name="page.credits" locale={locale} text={t('title')} as="h1" />
+					</div>
+					<p style={{fontSize: 'var(--text-base)', color: 'var(--fg-dim)'}}>
+						{t('intro')}
+					</p>
 				</header>
 
 				<div style={{display: 'flex', flexDirection: 'column', gap: '1.25rem'}}>

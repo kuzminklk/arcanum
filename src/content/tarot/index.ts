@@ -47,25 +47,25 @@ export const SUIT_LABELS: Record<Locale, Record<TarotSuit, string>> = {
 
 export const ELEMENT_LABELS: Record<Locale, Record<TarotElement, string>> = {
 	ru: {
-		spirit: 'Эфир · Дух',
-		fire: 'Огонь · 🜂',
-		water: 'Вода · 🜄',
-		air: 'Воздух · 🜁',
-		earth: 'Земля · 🜃',
+		spirit: '✨ Эфир · Дух',
+		fire: '🔥 Огонь',
+		water: '💧 Вода',
+		air: '💨 Воздух',
+		earth: '🌿 Земля',
 	},
 	be: {
-		spirit: 'Эфір · Дух',
-		fire: 'Агонь · 🜂',
-		water: 'Вада · 🜄',
-		air: 'Паветра · 🜁',
-		earth: 'Зямля · 🜃',
+		spirit: '✨ Эфір · Дух',
+		fire: '🔥 Агонь',
+		water: '💧 Вада',
+		air: '💨 Паветра',
+		earth: '🌿 Зямля',
 	},
 	en: {
-		spirit: 'Aether · Spirit',
-		fire: 'Fire · 🜂',
-		water: 'Water · 🜄',
-		air: 'Air · 🜁',
-		earth: 'Earth · 🜃',
+		spirit: '✨ Aether · Spirit',
+		fire: '🔥 Fire',
+		water: '💧 Water',
+		air: '💨 Air',
+		earth: '🌿 Earth',
 	},
 };
 

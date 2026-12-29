@@ -32,17 +32,37 @@
 		"telegramBadge": "Telegram"
 	},
 	"altar": {
-		"eyebrow": "Arcanum · Nocturnal Observatory",
-		"title": "Mirror of Fate & Stargazer Aurelius",
-		"subtitle": "Choose a spread, whisper your inquiry, and draw from 78 engraved 1909 Tarot plates. AI Stargazer Aurelius weaves symbols, elemental dignities, and the lunar phase into a clear reading.",
-		"telegramGreeting": "The stars welcome you before the altar, {name}.",
+		"eyebrow": "Arcanum · Pixel Observatory",
+		"title": "Arcanum",
+		"subtitle": "Ask Stargazer Aurelius about fate, choices, or today's path — he draws pixel-etched 1909 plates and weaves one living answer.",
+		"telegramGreeting": "The stars welcome you, {name}! ✨",
+		"wizardGreeting": "Hail, traveler! 🌙 I am Aurelius, keeper of the 78 pixel Arcana. Ask about fate, a choice ahead, or today's omen — I will draw the plates and speak with one clear voice.",
+		"wizardGreetingNamed": "Welcome back, {name}! 🌙 Good to see you at the observatory. What shall we ask the 78 pixel Arcana today?",
+		"wizardStatusIdle": "READY TO READ",
+		"wizardStatusShuffling": "SHUFFLING DECK…",
+		"wizardStatusPicking": "CHOOSE YOUR PLATES",
+		"wizardStatusCasting": "READING ARCANA…",
+		"wizardStatusSpeaking": "SPEAKING",
+		"wizardTapAria": "Tap Stargazer Aurelius",
+		"wizardTapWhispers": [
+			"The stars favor bold questions tonight! ✨",
+			"Hit \"Shuffle & Ask\" — the deck is already whispering. 🃏",
+			"Reversed cards aren't curses — they just invite a closer look. 🌙",
+			"Tip: ask about your next step, not someone else's will. 🕯️"
+		],
+		"askDirectlyBtn": "Just Ask",
+		"skipAnimationBtn": "Skip typing",
+		"drawnPlatesLabel": "Drawn Arcana",
+		"showBreakdownLabel": "Show position notes",
+		"hideBreakdownLabel": "Hide notes",
+		"quickPromptPrefix": "Ask Aurelius",
 		"lunarPrefix": "Moon",
 		"spreadLabel": "Choose a ritual spread",
-		"questionLabel": "Your inquiry to the Arcana (optional)",
-		"questionPlaceholder": "What question do you bring before the mirror of fate?",
-		"sampleQuestionsLabel": "Sample inquiries",
+		"questionLabel": "Ask Aurelius about your fate",
+		"questionPlaceholder": "e.g., should I launch a new project this winter?",
+		"sampleQuestionsLabel": "Prompt ideas",
 		"clearQuestion": "Clear",
-		"beginShuffleBtn": "Shuffle the 78 Plates",
+		"beginShuffleBtn": "Shuffle & Ask",
 		"shufflingStatus": "Shuffling and cutting the engraved deck…",
 		"deckReadyPrompt": "Draw plates from the ribbon: {picked} of {total}",
 		"autoPickBtn": "Let Fate Draw",
@@ -88,8 +108,8 @@
 		"ritualsTitle": "Four Rituals Before the Mirror",
 		"ritualsIntro": "Each spread matches a distinct scale of inquiry — from a single dawn compass to a five-plate examination of a major crossroads.",
 		"featuredNumber": "02",
-		"featuredTitle": "The Engraved 1909 Deck",
-		"featuredIntro": "All 78 plates of Pamela Colman Smith and Arthur Edward Waite’s first London edition are rendered in gilded nocturnal etching with full trilingual commentary.",
+		"featuredTitle": "The Pixel 1909 Deck",
+		"featuredIntro": "All 78 plates of Pamela Colman Smith and Arthur Edward Waite’s first London edition are rendered in crisp 4×4 Bayer pixel art with mineral suit accents.",
 		"featuredCta": "Explore All 78 Arcana",
 		"featuredSlugs": [
 			"00-the-fool",
@@ -123,7 +143,7 @@
 		"eyebrow": "Complete Compendium · 78 Etchings",
 		"title": "Codex of the Seventy-Eight Arcana",
 		"intro": "Study the iconography, astrological attributions, and upright and reversed facets of every Major and Minor Arcana plate.",
-		"searchPlaceholder": "Search by card name, numeral, or keyword…",
+		"searchPlaceholder": "Search name or keyword…",
 		"filterAll": "All (78)",
 		"filterMajor": "Major (22)",
 		"filterWands": "Wands (14)",
@@ -183,13 +203,13 @@
 			},
 			{
 				"number": "02",
-				"title": "Studio Gilded Nocturnal Etching & Astrolabe Plates",
-				"body": "A reproducible Python + Pillow pipeline (scripts/generate-tarot-art.py) transforms the 1909 scans through a four-stop Nocturnal Arcana duotone/tritone LUT (obsidian, umber, burnished bronze-gold, vellum). The symmetrical astrolabe card back, Aurelius’s celestial seal, inline SVG suit glyphs, and Open Graph plates are studio-generated and licensed under MIT."
+				"title": "4×4 Bayer Pixel Art & Aurelius Character",
+				"body": "A reproducible Python + Pillow pipeline (scripts/generate-tarot-art.py) renders the 1909 scans as 120×206 lossless pixel plates (×3 nearest-neighbour) with mineral accents (gold, azure, cinnabar, sage). The pixel wizard Aurelius, icons, card back, and Open Graph plates are studio-generated under MIT."
 			},
 			{
 				"number": "03",
 				"title": "Typography (SIL Open Font License 1.1)",
-				"body": "Display serif Prata (Cyreal), oracle voice Cormorant Garamond (Christian Thalmann), UI grotesque Golos Text (ParaType), and monospace telemetry JetBrains Mono are self-hosted at build time with zero external CDN requests."
+				"body": "Pixel UI face Handjet (Google Fonts), pixel-serif display masks rasterized from Cormorant Garamond (Christian Thalmann), reading voice Cormorant Garamond, Golos Text (ParaType), and JetBrains Mono are self-hosted at build time with zero external CDN requests."
 			},
 			{
 				"number": "04",
@@ -241,7 +261,7 @@
 	},
 	"footer": {
 		"tagline": "Trilingual Tarot sanctuary and AI Stargazer Aurelius for Telegram and the web.",
-		"attribution": "Card artwork: Pamela Colman Smith & A. E. Waite, December 1909 (Public Domain, Wikimedia Commons). Gilded nocturnal etching & code: Digital Belarus.",
+		"attribution": "Card artwork: Pamela Colman Smith & A. E. Waite, December 1909 (Public Domain, Wikimedia Commons). 4×4 Bayer pixel art & code: Digital Belarus.",
 		"creditsLink": "Sources & Licences",
 		"privacyLink": "Privacy",
 		"studioLabel": "Digital Belarus",

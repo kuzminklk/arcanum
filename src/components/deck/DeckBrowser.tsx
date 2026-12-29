@@ -100,7 +100,7 @@ export function DeckBrowser({cards, locale}: {cards: TarotCard[]; locale: Locale
 									width={360}
 									height={620}
 									loading="lazy"
-									className={styles.plateImg}
+									className={`${styles.plateImg} pixelated`}
 								/>
 							</div>
 							<div className={styles.cardBody}>

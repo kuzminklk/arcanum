@@ -3,6 +3,7 @@ import {hasLocale} from 'next-intl';
 import {getTranslations, setRequestLocale} from 'next-intl/server';
 import {routing, type Locale} from '@/i18n/routing';
 import {GrimoireJournal} from '@/components/grimoire/GrimoireJournal';
+import {PixelType} from '@/components/brand/PixelType';
 import {pageMetadata} from '@/lib/seo';
 
 type GrimoirePageProps = {
@@ -38,10 +39,12 @@ export default async function GrimoirePage({params}: GrimoirePageProps) {
 			<div className="container-narrow">
 				<header style={{marginBottom: '2.25rem'}}>
 					<span className="eyebrow">☽ {t('eyebrow')}</span>
-					<h1 style={{fontSize: 'var(--text-3xl)', marginBlock: '0.45rem 0.75rem'}}>
-						{t('title')}
-					</h1>
-					<p style={{fontSize: 'var(--text-lg)', color: 'var(--fg-dim)'}}>{t('intro')}</p>
+					<div style={{marginBlock: '0.5rem 0.75rem'}}>
+						<PixelType name="page.grimoire" locale={locale} text={t('title')} as="h1" />
+					</div>
+					<p style={{fontSize: 'var(--text-base)', color: 'var(--fg-dim)'}}>
+						{t('intro')}
+					</p>
 				</header>
 
 				<GrimoireJournal locale={locale} />

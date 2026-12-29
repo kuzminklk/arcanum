@@ -18,9 +18,10 @@
 }
 
 .plateBox {
-	border: 1px solid var(--line-gold);
-	background-color: #0b090e;
+	border: 2px solid var(--line-gold);
+	background-color: var(--ink-950);
 	max-width: 340px;
+	box-shadow: 4px 4px 0 0 var(--pixel-shadow);
 }
 
 .plateImg {

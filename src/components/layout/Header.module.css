@@ -28,19 +28,20 @@
 }
 
 .brandTitle {
-	font-family: var(--font-display);
-	font-size: 1.05rem;
-	letter-spacing: 0.12em;
+	font-family: var(--font-pixel);
+	font-weight: 600;
+	font-size: 1.32rem;
+	letter-spacing: 0.1em;
 	text-transform: uppercase;
-	line-height: 1.1;
+	line-height: 1;
 }
 
 .lunarReadout {
 	font-family: var(--font-mono);
-	font-size: 0.68rem;
-	letter-spacing: 0.08em;
+	font-size: 0.66rem;
+	letter-spacing: 0.06em;
 	text-transform: uppercase;
-	color: var(--muted);
+	color: var(--azure-text);
 }
 
 .navDesktop {
@@ -50,13 +51,14 @@
 }
 
 .navLink {
-	font-family: var(--font-mono);
-	font-size: var(--text-xs);
-	letter-spacing: 0.11em;
+	font-family: var(--font-pixel);
+	font-weight: 500;
+	font-size: 0.98rem;
+	letter-spacing: 0.09em;
 	text-transform: uppercase;
 	color: var(--fg-dim);
 	padding-block: var(--space-2);
-	border-bottom: 1px solid transparent;
+	border-bottom: 2px solid transparent;
 	transition:
 		color var(--dur-fast) var(--ease-out),
 		border-color var(--dur-fast) var(--ease-out);
@@ -88,9 +90,9 @@
 	gap: 2px;
 	min-height: 3.35rem;
 	padding: 0.5rem 0.25rem;
-	font-family: var(--font-mono);
-	font-size: 0.65rem;
-	letter-spacing: 0.07em;
+	font-family: var(--font-pixel);
+	font-size: 0.82rem;
+	letter-spacing: 0.06em;
 	text-transform: uppercase;
 	color: var(--muted);
 	border-right: 1px solid var(--line);

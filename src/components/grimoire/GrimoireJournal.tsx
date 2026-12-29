@@ -137,9 +137,8 @@ export function GrimoireJournal({locale}: {locale: Locale}) {
 							))}
 						</div>
 
-						<p className="oracle-voice">{entry.counsel}</p>
-						<p style={{color: 'var(--fg-dim)', fontSize: 'var(--text-sm)'}}>
-							{entry.synthesis}
+						<p className="oracle-voice" style={{whiteSpace: 'pre-line'}}>
+							{entry.unifiedMessage || `${entry.counsel}\n\n${entry.synthesis}`}
 						</p>
 
 						{entry.followUps.length > 0 ? (

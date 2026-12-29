@@ -95,3 +95,14 @@
 	flex-wrap: wrap;
 	gap: var(--space-3);
 }
+
+.wordmarkBand {
+	padding-top: var(--space-6);
+	border-top: 1px solid var(--line);
+	color: var(--fg-strong);
+	opacity: 0.9;
+}
+
+.wordmark {
+	width: 100%;
+}
