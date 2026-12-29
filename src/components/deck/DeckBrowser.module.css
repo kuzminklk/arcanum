@@ -73,7 +73,7 @@
 .plateWrap {
 	aspect-ratio: 360 / 620;
 	overflow: hidden;
-	background-color: #0b090e;
+	background-color: var(--ink-950);
 	border-bottom: 1px solid var(--line);
 }
 

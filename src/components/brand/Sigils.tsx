@@ -37,16 +37,16 @@ export function AlchemicalMark({size = 28}: {size?: number}) {
 		'................',
 		'..gggggggggggg..',
 		'.gddddddddddddg.',
-		'.gda...yy...adg.',
+		'.gdp...yy...pdg.',
 		'.gd....yy....dg.',
 		'.gd...yyyy...dg.',
-		'.gd..yybbvy..dg.',
-		'.gdyyybvvbyyydg.',
-		'.gd..yybbvy..dg.',
+		'.gd..yyppvy..dg.',
+		'.gdyyypvvpyyydg.',
+		'.gd..yyppvy..dg.',
 		'.gd...yyyy...dg.',
 		'.gd....yy....dg.',
 		'.gd..y.yy.y..dg.',
-		'.gdc..vvvv..cdg.',
+		'.gdp..vvvv..pdg.',
 		'.gddddddddddddg.',
 		'..gggggggggggg..',
 		'................',
@@ -59,10 +59,8 @@ export function AlchemicalMark({size = 28}: {size?: number}) {
 				g: 'var(--accent)',
 				d: 'var(--bg-raised)',
 				y: 'var(--accent-bright)',
-				b: 'var(--azure)',
+				p: 'var(--purple)',
 				v: 'var(--fg-strong)',
-				a: 'var(--sage)',
-				c: 'var(--cinnabar)',
 			}}
 		/>
 	);
@@ -83,13 +81,13 @@ export function AstrolabeDivider() {
 		>
 			<span style={{flex: 1, height: '1px', background: 'var(--line-strong)'}} />
 			<svg width="48" height="12" viewBox="0 0 24 6" fill="none" shapeRendering="crispEdges">
-				<rect x="0" y="2" width="2" height="2" fill="var(--azure)" />
+				<rect x="0" y="2" width="2" height="2" fill="var(--purple)" />
 				<rect x="5" y="2" width="1" height="2" fill="currentColor" />
 				<rect x="10" y="2" width="4" height="2" fill="currentColor" />
 				<rect x="11" y="0" width="2" height="6" fill="currentColor" />
 				<rect x="11" y="2" width="2" height="2" fill="var(--fg-strong)" />
 				<rect x="18" y="2" width="1" height="2" fill="currentColor" />
-				<rect x="22" y="2" width="2" height="2" fill="var(--cinnabar)" />
+				<rect x="22" y="2" width="2" height="2" fill="var(--purple)" />
 			</svg>
 			<span style={{flex: 1, height: '1px', background: 'var(--line-strong)'}} />
 		</div>
@@ -115,7 +113,7 @@ export function SpreadPixelIcon({spreadId, size = 22}: {spreadId: SpreadId; size
 			],
 		},
 		triad: {
-			accent: 'var(--azure-text)',
+			accent: 'var(--purple-text)',
 			rows: [
 				'...........',
 				'.bbb.a.bbb.',
@@ -131,7 +129,7 @@ export function SpreadPixelIcon({spreadId, size = 22}: {spreadId: SpreadId; size
 			],
 		},
 		crossroads: {
-			accent: 'var(--sage-text)',
+			accent: 'var(--accent-text)',
 			rows: [
 				'....aaa....',
 				'....a.a....',
@@ -147,7 +145,7 @@ export function SpreadPixelIcon({spreadId, size = 22}: {spreadId: SpreadId; size
 			],
 		},
 		verdict: {
-			accent: 'var(--cinnabar-text)',
+			accent: 'var(--purple-text)',
 			rows: [
 				'.....a.....',
 				'.aaaaaaaaa.',
@@ -184,19 +182,19 @@ export function SuitGlyph({suit, size = 16}: {suit: TarotSuit; size?: number}) {
 			rows: ['...a...', '...a...', '.a.a.a.', 'aaabaaa', '.a.a.a.', '...a...', '...a...'],
 		},
 		wands: {
-			accent: 'var(--cinnabar-text)',
+			accent: 'var(--accent-text)',
 			rows: ['...b...', '..bbb..', '...a...', '..aaa..', '...a...', '...a...', '..aaa..'],
 		},
 		cups: {
-			accent: 'var(--azure-text)',
+			accent: 'var(--purple-text)',
 			rows: ['.aaaaa.', '.abbba.', '.abbba.', '..aaa..', '...a...', '...a...', '..aaa..'],
 		},
 		swords: {
-			accent: 'var(--azure-text)',
+			accent: 'var(--purple-text)',
 			rows: ['...b...', '...b...', '...a...', '...a...', '.aaaaa.', '...a...', '..aaa..'],
 		},
 		pentacles: {
-			accent: 'var(--sage-text)',
+			accent: 'var(--accent-text)',
 			rows: ['..aaa..', '.a...a.', 'a..b..a', 'a.bbb.a', 'a..b..a', '.a...a.', '..aaa..'],
 		},
 	};

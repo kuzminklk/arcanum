@@ -1,103 +1,93 @@
-/* Nocturnal Pixel Arcana — Design Tokens (v2)
-   Obsidian Night & Daylight Vellum base, enriched with Alchemical Gold plus three
-   restrained antique mineral accents: Astral Azure, Cinnabar Wax, Verdigris Sage. */
+/* Nocturnal Pixel Arcana — Unified Design Tokens (v3)
+   Palette distilled directly from the Magician plate: Obsidian Night & Daylight
+   Vellum base with strictly TWO accents — Alchemical Gold and Amethyst Purple. */
 
 :root,
 [data-theme='dark'] {
-	--ink-1000: #07060a;
-	--ink-950: #0d0b12;
-	--ink-900: #14111b;
-	--ink-850: #1c1826;
-	--ink-800: #252032;
+	--ink-1000: #0a080e;
+	--ink-950: #121017;
+	--ink-900: #1b1724;
+	--ink-850: #252031;
+	--ink-800: #352e42;
 
-	--vellum-100: #faf4e6;
-	--vellum-200: #ede3d0;
-	--vellum-300: #d8cbb4;
-	--stone-400: #9f9587;
+	--vellum-100: #faf5e8;
+	--vellum-200: #e9e2cc;
+	--vellum-300: #d1c6b0;
+	--stone-400: #9e94a6;
 
-	--gold-400: #f2cb5b;
-	--gold-500: #e0b341;
-	--gold-800: #7a5500;
+	--gold-400: #ffd966;
+	--gold-500: #f0c43e;
+	--gold-800: #7a5700;
+
+	--purple-300: #bc96f5;
+	--purple-400: #b284f2;
+	--purple-500: #9b63e8;
+	--purple-700: #5b2e96;
+	--purple-800: #53335f;
 
 	--bg: var(--ink-950);
 	--bg-raised: var(--ink-900);
 	--bg-surface: var(--ink-850);
-	--bg-alt: var(--vellum-200);
+	--bg-alt: #f0e7d6;
 
 	--fg: var(--vellum-200);
 	--fg-strong: var(--vellum-100);
 	--fg-dim: var(--vellum-300);
 	--muted: var(--stone-400);
 
-	/* Primary spice — Alchemical Gold */
+	/* Accent 1 — Alchemical Gold (Yellow) */
 	--accent: var(--gold-500);
 	--accent-bright: var(--gold-400);
 	--accent-ink: var(--ink-950);
-	--accent-text: var(--gold-400);
-	--accent-soft: rgba(224, 179, 65, 0.12);
+	--accent-text: #f2c94c;
+	--accent-soft: rgba(240, 196, 62, 0.13);
 
-	/* Mineral Accent 1 — Astral Azure (Moon, Water/Air, Wizard Aura) */
-	--azure: #6ca6d4;
-	--azure-text: #82bae6;
-	--azure-soft: rgba(108, 166, 212, 0.14);
-	--azure-line: rgba(108, 166, 212, 0.44);
+	/* Accent 2 — Amethyst (Purple) */
+	--purple: var(--purple-500);
+	--purple-bright: var(--purple-400);
+	--purple-deep: var(--purple-800);
+	--purple-ink: var(--ink-950);
+	--purple-text: var(--purple-300);
+	--purple-soft: rgba(155, 99, 232, 0.14);
+	--purple-line: rgba(155, 99, 232, 0.46);
 
-	/* Mineral Accent 2 — Cinnabar Wax (Reversed, Fire, Caution) */
-	--cinnabar: #d46952;
-	--cinnabar-text: #e37e68;
-	--cinnabar-soft: rgba(212, 105, 82, 0.14);
-	--cinnabar-line: rgba(212, 105, 82, 0.46);
-
-	/* Mineral Accent 3 — Verdigris Sage (Yes Verdict, Earth, Live Status) */
-	--sage: #63b08c;
-	--sage-text: #78c5a1;
-	--sage-soft: rgba(99, 176, 140, 0.14);
-	--sage-line: rgba(99, 176, 140, 0.44);
-
-	--line: rgba(237, 227, 208, 0.16);
-	--line-strong: rgba(237, 227, 208, 0.34);
-	--line-gold: rgba(224, 179, 65, 0.48);
-	--pixel-shadow: #050408;
-	--grain-opacity: 0.028;
+	--line: rgba(233, 226, 204, 0.16);
+	--line-strong: rgba(233, 226, 204, 0.34);
+	--line-gold: rgba(240, 196, 62, 0.5);
+	--pixel-shadow: #07050a;
+	--grain-opacity: 0.024;
 }
 
 [data-theme='light'] {
-	--bg: #f3ebdc;
-	--bg-raised: #e9dec9;
-	--bg-surface: #dfd1b7;
-	--bg-alt: #dfd1b7;
+	--bg: #f0e7d6;
+	--bg-raised: #e5dac4;
+	--bg-surface: #dad0b9;
+	--bg-alt: #dad0b9;
 
-	--fg: #141019;
-	--fg-strong: #07060a;
-	--fg-dim: #3b3342;
-	--muted: #5f5549;
+	--fg: #121017;
+	--fg-strong: #0a080e;
+	--fg-dim: #3b3245;
+	--muted: #5f5366;
 
-	--accent: #dfb038;
-	--accent-bright: #c99820;
-	--accent-ink: #141019;
-	--accent-text: #7a5500;
-	--accent-soft: rgba(223, 176, 56, 0.2);
+	--accent: #e5b72f;
+	--accent-bright: #c99714;
+	--accent-ink: #121017;
+	--accent-text: #7a5700;
+	--accent-soft: rgba(229, 183, 47, 0.22);
 
-	--azure: #2a6796;
-	--azure-text: #1f5178;
-	--azure-soft: rgba(42, 103, 150, 0.12);
-	--azure-line: rgba(31, 81, 120, 0.42);
+	--purple: #6f3db3;
+	--purple-bright: #5b2e96;
+	--purple-deep: #4c267e;
+	--purple-ink: #faf5e8;
+	--purple-text: #5b2e96;
+	--purple-soft: rgba(91, 46, 150, 0.11);
+	--purple-line: rgba(91, 46, 150, 0.44);
 
-	--cinnabar: #a93827;
-	--cinnabar-text: #922c1d;
-	--cinnabar-soft: rgba(169, 56, 39, 0.12);
-	--cinnabar-line: rgba(146, 44, 29, 0.42);
-
-	--sage: #2d6d53;
-	--sage-text: #225942;
-	--sage-soft: rgba(45, 109, 83, 0.12);
-	--sage-line: rgba(34, 89, 66, 0.42);
-
-	--line: rgba(20, 16, 25, 0.18);
-	--line-strong: rgba(20, 16, 25, 0.36);
-	--line-gold: rgba(122, 85, 0, 0.46);
-	--pixel-shadow: rgba(20, 16, 25, 0.18);
-	--grain-opacity: 0.018;
+	--line: rgba(18, 16, 23, 0.17);
+	--line-strong: rgba(18, 16, 23, 0.34);
+	--line-gold: rgba(122, 87, 0, 0.46);
+	--pixel-shadow: rgba(18, 16, 23, 0.18);
+	--grain-opacity: 0.016;
 }
 
 :root {

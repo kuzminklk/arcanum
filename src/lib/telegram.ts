@@ -93,7 +93,7 @@ export function triggerHaptic(
 export function syncTelegramChrome(theme: 'dark' | 'light'): void {
 	const webApp = getTelegramWebApp();
 	if (!webApp) return;
-	const surface = theme === 'light' ? '#f4ecdd' : '#0b090e';
+	const surface = theme === 'light' ? '#f0e7d6' : '#121017';
 	try {
 		webApp.setHeaderColor?.(surface);
 		webApp.setBackgroundColor?.(surface);

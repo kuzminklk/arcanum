@@ -22,37 +22,33 @@
 }
 
 .on-paper {
-	--bg: #efe5d2;
-	--bg-raised: #e5d8bf;
-	--bg-surface: #dacaae;
-	--fg: #141019;
-	--fg-strong: #07060a;
-	--fg-dim: #3b3342;
-	--muted: #5f5549;
-	--accent-text: #7a5500;
-	--azure: #2a6796;
-	--azure-text: #1f5178;
-	--azure-soft: rgba(42, 103, 150, 0.12);
-	--azure-line: rgba(31, 81, 120, 0.42);
-	--cinnabar: #a93827;
-	--cinnabar-text: #922c1d;
-	--cinnabar-soft: rgba(169, 56, 39, 0.12);
-	--cinnabar-line: rgba(146, 44, 29, 0.42);
-	--sage: #2d6d53;
-	--sage-text: #225942;
-	--sage-soft: rgba(45, 109, 83, 0.12);
-	--sage-line: rgba(34, 89, 66, 0.42);
-	--line: rgba(20, 16, 25, 0.18);
-	--line-strong: rgba(20, 16, 25, 0.36);
-	--line-gold: rgba(122, 85, 0, 0.46);
-	--pixel-shadow: rgba(20, 16, 25, 0.18);
+	--bg: #efe6d4;
+	--bg-raised: #e4d8c0;
+	--bg-surface: #d8cbb0;
+	--fg: #121017;
+	--fg-strong: #0a080e;
+	--fg-dim: #3b3245;
+	--muted: #5f5366;
+	--accent-text: #7a5700;
+	--accent-soft: rgba(229, 183, 47, 0.22);
+	--purple: #6f3db3;
+	--purple-bright: #5b2e96;
+	--purple-deep: #4c267e;
+	--purple-ink: #faf5e8;
+	--purple-text: #5b2e96;
+	--purple-soft: rgba(91, 46, 150, 0.11);
+	--purple-line: rgba(91, 46, 150, 0.44);
+	--line: rgba(18, 16, 23, 0.17);
+	--line-strong: rgba(18, 16, 23, 0.34);
+	--line-gold: rgba(122, 87, 0, 0.46);
+	--pixel-shadow: rgba(18, 16, 23, 0.18);
 	background-color: var(--bg);
 	color: var(--fg);
 }
 
 [data-theme='light'] .on-paper {
-	--bg: #e5d7be;
-	--bg-raised: #d9c8aa;
+	--bg: #e4d7be;
+	--bg-raised: #d8c8aa;
 	background-color: var(--bg);
 }
 
@@ -188,16 +184,28 @@
 	color: var(--accent-ink);
 }
 
-.btn-azure {
-	background-color: var(--azure-soft);
-	border-color: var(--azure-line);
-	color: var(--azure-text);
+.btn-purple {
+	background-color: var(--purple-soft);
+	border-color: var(--purple-line);
+	color: var(--purple-text);
 }
 
-.btn-azure:hover:not(:disabled) {
-	background-color: var(--azure);
-	border-color: var(--azure);
-	color: var(--ink-950);
+.btn-purple:hover:not(:disabled) {
+	background-color: var(--purple-bright);
+	border-color: var(--fg-strong);
+	color: var(--purple-ink);
+}
+
+.btn-purple-solid {
+	background-color: var(--purple-bright);
+	border-color: var(--purple-text);
+	color: var(--purple-ink);
+}
+
+.btn-purple-solid:hover:not(:disabled) {
+	background-color: var(--purple-text);
+	border-color: var(--fg-strong);
+	color: var(--purple-ink);
 }
 
 .tag {
@@ -221,22 +229,10 @@
 	color: var(--accent-text);
 }
 
-.tag-azure {
-	border-color: var(--azure-line);
-	background-color: var(--azure-soft);
-	color: var(--azure-text);
-}
-
-.tag-cinnabar {
-	border-color: var(--cinnabar-line);
-	background-color: var(--cinnabar-soft);
-	color: var(--cinnabar-text);
-}
-
-.tag-sage {
-	border-color: var(--sage-line);
-	background-color: var(--sage-soft);
-	color: var(--sage-text);
+.tag-purple {
+	border-color: var(--purple-line);
+	background-color: var(--purple-soft);
+	color: var(--purple-text);
 }
 
 .field {
@@ -290,7 +286,7 @@
 	display: inline-block;
 	width: 8px;
 	height: 8px;
-	background-color: var(--sage);
+	background-color: var(--accent-bright);
 	flex-shrink: 0;
 	animation: pixel-blink 2.4s steps(2, end) infinite;
 }
@@ -299,8 +295,8 @@
 	background-color: var(--accent-bright);
 }
 
-.status-dot--azure {
-	background-color: var(--azure);
+.status-dot--purple {
+	background-color: var(--purple-bright);
 }
 
 @keyframes pixel-blink {

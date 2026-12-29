@@ -1,20 +1,18 @@
 #!/usr/bin/env python3
 """
-Deterministic Pixel-Art Tarot & Stargazer art pipeline for Arcanum («Арканум»).
+Unified Amethyst & Gold Pixel-Art Tarot pipeline for Arcanum («Арканум» v3).
 
 Transforms all 78 public-domain December 1909 Rider–Waite–Smith ("Roses & Lilies")
-scans cached in `.cache/rws1909/` into crisp 4x4 Bayer-dithered pixel-art plates
-on a `120x206` logical grid upscaled x3 with NEAREST neighbor to `360x620`
-lossless WebP (`public/cards/*.webp`, plus static JPEGs via `generate-telegram-assets.py`).
-
-Color architecture — Nocturnal Pixel Arcana:
-  - Major Arcana: obsidian -> antique umber -> alchemical gold -> luminous vellum
-  - Wands (Fire): subtle cinnabar-bronze warmth + cinnabar corner jewel
-  - Cups (Water): subtle astral-azure depth + azure corner jewel
-  - Swords (Air): subtle moon-steel silver-blue + ice-azure corner jewel
-  - Pentacles (Earth): subtle verdigris-gold moss + sage corner jewel
-
-Also renders the reversible pixel-art astrolabe card back (`public/cards/card-back.webp`).
+scans cached in `.cache/rws1909/` into ONE cohesive visual system inspired by the
+uploaded Nano Banana 3 "The Magician" plate:
+  - 4x4 Bayer ordered dithering on a `120x206` logical grid (upscaled x3 NEAREST -> `360x620`)
+  - Strictly TWO chromatic accents (Alchemical Gold + Mystic Amethyst) over Obsidian & Parchment:
+      0: #121017  Obsidian Night (deep ink lines & shadow)
+      1: #4e326e  Deep Amethyst (mid-shadow violet stone & robe tone)
+      2: #c9a13b  Alchemical Gold (warm midtones & gilded detail)
+      3: #e9e2cc  Archival Parchment (luminous highlights & paper)
+  - Crisp pixel double-border with stepped parchment/gold corner notches (matching The Magician!)
+  - Reversible 180-deg symmetric pixel-art astrolabe card back in Gold & Amethyst.
 """
 
 from __future__ import annotations
@@ -31,7 +29,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Iterable
 
-from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageOps
+from PIL import Image, ImageDraw, ImageFilter, ImageOps
 
 ROOT = Path(__file__).resolve().parent.parent
 CACHE_DIR = ROOT / ".cache" / "rws1909"
@@ -39,7 +37,7 @@ CARDS_OUT_DIR = ROOT / "public" / "cards"
 MANIFEST_TS_PATH = ROOT / "src" / "content" / "tarot" / "manifest.ts"
 
 USER_AGENT = (
-    "DigitalBelarusArcanum/2.0 "
+    "DigitalBelarusArcanum/3.0 "
     "(https://github.com/kuzminklk/arcanum; kuzminkdk@gmail.com)"
 )
 COMMONS_API = "https://commons.wikimedia.org/w/api.php"
@@ -48,8 +46,8 @@ BACK_COMMONS_FILE = "Waite\u2013Smith Tarot Roses and Lilies cropped.jpg"
 GRID_W = 120
 GRID_H = 206
 UPSCALE = 3
-CARD_W = GRID_W * UPSCALE        # 360
-CARD_H = 620                     # 206*3 = 618, centered with 1px obsidian top/bottom pad
+CARD_W = GRID_W * UPSCALE  # 360
+CARD_H = 620               # 206*3 = 618 + 1px obsidian top/bottom pad
 
 BAYER_4X4 = (
     (0, 8, 2, 10),
@@ -58,33 +56,21 @@ BAYER_4X4 = (
     (15, 7, 13, 5),
 )
 
-# Unified Nocturnal Pixel Arcana base colors (matching src/styles/tokens.css)
-INK_950 = (13, 11, 18)           # #0d0b12 obsidian-indigo
-INK_900 = (20, 17, 27)           # #14111b raised surface
-GOLD_500 = (224, 179, 65)        # #e0b341 alchemical gold
-GOLD_400 = (242, 203, 91)        # #f2cb5b bright gold
-VELLUM_200 = (237, 227, 208)     # #ede3d0 warm archival parchment
-AZURE = (108, 166, 212)          # #6ca6d4 astral azure
-CINNABAR = (212, 105, 82)        # #d46952 cinnabar wax
-SAGE = (99, 176, 140)            # #63b08c verdigris sage
-STEEL = (158, 178, 204)          # cool moon-silver air accent
+# Unified Amethyst & Gold Observatory palette (from uploaded Nano Banana 3 The Magician)
+OBSIDIAN = (18, 16, 23)     # #121017
+AMETHYST_DEEP = (78, 50, 110)  # #4e326e
+AMETHYST = (155, 99, 232)   # #9b63e8
+GOLD = (240, 196, 62)       # #f0c43e
+GOLD_MID = (201, 161, 59)   # #c9a13b
+PARCHMENT = (233, 226, 204) # #e9e2cc
+STONE = (88, 82, 92)        # #58525c
 
-# 4-stop pixel ramps per suit (rich, moody, unified with antique mineral pigment hints)
-SUIT_RAMPS: dict[str, list[tuple[int, int, int]]] = {
-    "major":     [(13, 11, 18), (54, 40, 27), (186, 142, 58), (242, 232, 212)],
-    "wands":     [(15, 10, 16), (68, 36, 27), (192, 120, 62), (242, 229, 208)],
-    "cups":      [(11, 12, 22), (34, 52, 74), (118, 150, 174), (235, 232, 220)],
-    "swords":    [(12, 12, 20), (44, 49, 65), (138, 146, 164), (238, 234, 222)],
-    "pentacles": [(11, 13, 16), (37, 54, 42), (132, 154, 92), (238, 232, 212)],
-}
-
-CORNER_JEWELS: dict[str, tuple[int, int, int]] = {
-    "major": GOLD_400,
-    "wands": CINNABAR,
-    "cups": AZURE,
-    "swords": STEEL,
-    "pentacles": SAGE,
-}
+UNIFIED_RAMP: list[tuple[int, int, int]] = [
+    OBSIDIAN,
+    AMETHYST_DEEP,
+    GOLD_MID,
+    PARCHMENT,
+]
 
 
 @dataclass(frozen=True)
@@ -183,9 +169,7 @@ def verify_against_ts_manifest(cards: list[CardEntry]) -> None:
         src,
     )
     if len(major_matches) != 22:
-        raise RuntimeError(
-            f"Expected 22 major() declarations in manifest.ts, found {len(major_matches)}"
-        )
+        raise RuntimeError(f"Expected 22 major() declarations, found {len(major_matches)}")
     for idx, (num_s, slug_tail, roman, commons_tail) in enumerate(major_matches):
         pad = f"{int(num_s):02d}"
         entry = cards[idx]
@@ -210,13 +194,7 @@ def http_get_bytes(url: str, retries: int = 4) -> bytes:
                 return resp.read()
         except urllib.error.HTTPError as err:
             last_err = err
-            retry_after = err.headers.get("Retry-After") if err.headers else None
-            wait_s = (
-                float(retry_after)
-                if retry_after and retry_after.isdigit()
-                else 1.5 * (2**attempt)
-            )
-            time.sleep(min(wait_s, 15.0))
+            time.sleep(min(15.0, 1.5 * (2**attempt)))
         except Exception as err:  # noqa: BLE001
             last_err = err
             time.sleep(1.2 * (2**attempt))
@@ -258,7 +236,6 @@ def ensure_cached_sources(commons_files: Iterable[str]) -> dict[str, Path]:
         if not cache_path_for(name).exists() or cache_path_for(name).stat().st_size == 0
     ]
     if missing:
-        print(f"Resolving {len(missing)} Wikimedia Commons URLs...")
         url_map = batch_resolve_commons_urls(missing)
 
         def download_one(commons_name: str) -> None:
@@ -275,8 +252,27 @@ def ensure_cached_sources(commons_files: Iterable[str]) -> dict[str, Path]:
     return {name: cache_path_for(name) for name in all_files}
 
 
+def draw_pixel_card_frame(grid_img: Image.Image, is_major: bool) -> None:
+    """Cohesive Obsidian + Parchment + Gold/Amethyst stepped frame echoing The Magician."""
+    draw = ImageDraw.Draw(grid_img)
+    draw.rectangle((0, 0, GRID_W - 1, 3), fill=OBSIDIAN)
+    draw.rectangle((0, GRID_H - 4, GRID_W - 1, GRID_H - 1), fill=OBSIDIAN)
+    draw.rectangle((0, 0, 3, GRID_H - 1), fill=OBSIDIAN)
+    draw.rectangle((GRID_W - 4, 0, GRID_W - 1, GRID_H - 1), fill=OBSIDIAN)
+
+    # Outer parchment/gold rule + inner stone rule
+    outer = GOLD if is_major else PARCHMENT
+    corner = AMETHYST if is_major else GOLD
+    draw.rectangle((2, 2, GRID_W - 3, GRID_H - 3), outline=outer)
+    draw.rectangle((4, 4, GRID_W - 5, GRID_H - 5), outline=STONE)
+
+    # Stepped corner diamond pixels (Gold for Minor, Amethyst for Major)
+    for cx, cy in ((1, 1), (GRID_W - 3, 1), (1, GRID_H - 3), (GRID_W - 3, GRID_H - 3)):
+        draw.rectangle((cx, cy, cx + 1, cy + 1), fill=corner)
+
+
 def render_pixel_tarot_card(src_path: Path, out_path: Path, suit: str) -> None:
-    """Render a 1909 RWS scan as a crisp 4-tone Bayer-dithered pixel plate."""
+    """Render a 1909 RWS plate in ONE cohesive Amethyst & Gold Bayer pixel-art system."""
     with Image.open(src_path) as raw:
         rgb = raw.convert("RGB")
         fitted = ImageOps.fit(
@@ -287,12 +283,9 @@ def render_pixel_tarot_card(src_path: Path, out_path: Path, suit: str) -> None:
         )
 
     gray = ImageOps.autocontrast(fitted.convert("L"), cutoff=1)
-    # Level stretch keeps Pamela Colman Smith ink crisp at low pixel resolution
     gray = gray.point(lambda v: max(0, min(255, round((v - 14) / 228.0 * 255))))
     gray = gray.filter(ImageFilter.UnsharpMask(radius=0.8, percent=140, threshold=2))
 
-    ramp = SUIT_RAMPS[suit]
-    jewel = CORNER_JEWELS[suit]
     px = gray.load()
     grid_img = Image.new("RGB", (GRID_W, GRID_H))
     dst = grid_img.load()
@@ -300,36 +293,21 @@ def render_pixel_tarot_card(src_path: Path, out_path: Path, suit: str) -> None:
     for y in range(GRID_H):
         brow = BAYER_4X4[y & 3]
         for x in range(GRID_W):
-            # Mild gamma 1.14 keeps skies rich and linework anchored
-            v = (px[x, y] / 255.0) ** 1.14
+            v = (px[x, y] / 255.0) ** 1.15
             scaled = v * 3.0
             base_idx = int(scaled)
             if base_idx >= 3:
-                dst[x, y] = ramp[3]
+                dst[x, y] = UNIFIED_RAMP[3]
             else:
                 frac = scaled - base_idx
                 thr = (brow[x & 3] + 0.5) / 16.0
-                # Softened threshold damps noise in flat areas while keeping retro hatching
                 idx = base_idx + (1 if frac > thr * 0.82 + 0.09 else 0)
-                dst[x, y] = ramp[min(3, idx)]
+                dst[x, y] = UNIFIED_RAMP[min(3, idx)]
 
-    # Crisp pixel double-border + 2x2 mineral-accent corner jewels on the logical grid
-    draw = ImageDraw.Draw(grid_img)
-    draw.rectangle((0, 0, GRID_W - 1, 3), fill=INK_950)
-    draw.rectangle((0, GRID_H - 4, GRID_W - 1, GRID_H - 1), fill=INK_950)
-    draw.rectangle((0, 0, 3, GRID_H - 1), fill=INK_950)
-    draw.rectangle((GRID_W - 4, 0, GRID_W - 1, GRID_H - 1), fill=INK_950)
+    draw_pixel_card_frame(grid_img, is_major=(suit == "major"))
 
-    draw.rectangle((2, 2, GRID_W - 3, GRID_H - 3), outline=GOLD_500)
-    draw.rectangle((4, 4, GRID_W - 5, GRID_H - 5), outline=VELLUM_200)
-
-    # 2x2 suit-accent pixel jewels in corners
-    for cx, cy in ((1, 1), (GRID_W - 3, 1), (1, GRID_H - 3), (GRID_W - 3, GRID_H - 3)):
-        draw.rectangle((cx, cy, cx + 1, cy + 1), fill=jewel)
-
-    # Upscale x3 with NEAREST and pad cleanly to 360x620
     big = grid_img.resize((GRID_W * UPSCALE, GRID_H * UPSCALE), Image.Resampling.NEAREST)
-    canvas = Image.new("RGB", (CARD_W, CARD_H), INK_950)
+    canvas = Image.new("RGB", (CARD_W, CARD_H), OBSIDIAN)
     canvas.paste(big, (0, 1))
     canvas.save(out_path, format="WEBP", lossless=True, method=6)
 
@@ -342,52 +320,28 @@ def draw_pixel_diamond(
         draw.line((cx - span, cy + dy, cx + span, cy + dy), fill=fill)
 
 
-def draw_pixel_star8(
-    draw: ImageDraw.ImageDraw,
-    cx: int,
-    cy: int,
-    r_main: int,
-    r_diag: int,
-    fill: tuple[int, int, int],
-    core: tuple[int, int, int] | None = None,
-) -> None:
-    # Cardinal arms
-    for d in range(-r_main, r_main + 1):
-        draw.point((cx + d, cy), fill=fill)
-        draw.point((cx, cy + d), fill=fill)
-        if abs(d) < r_main // 2:
-            draw.point((cx + d, cy - 1), fill=fill)
-            draw.point((cx + d, cy + 1), fill=fill)
-            draw.point((cx - 1, cy + d), fill=fill)
-            draw.point((cx + 1, cy + d), fill=fill)
-    # Diagonal arms
-    for d in range(-r_diag, r_diag + 1):
-        draw.point((cx + d, cy + d), fill=fill)
-        draw.point((cx + d, cy - d), fill=fill)
-    draw_pixel_diamond(draw, cx, cy, max(2, r_main // 4), fill)
-    if core:
-        draw_pixel_diamond(draw, cx, cy, max(1, r_main // 7), core)
-
-
 def render_pixel_card_back(roses_src_path: Path, out_path: Path) -> None:
-    """Reversible 180-deg symmetric pixel-art astrolabe & Roses/Lilies card back."""
+    """Reversible 180-deg symmetric pixel-art Amethyst & Gold infinity-star card back."""
     with Image.open(roses_src_path) as raw:
         rgb = raw.convert("RGB")
         rw, rh = rgb.size
         mx, my = int(rw * 0.06), int(rh * 0.06)
-        trimmed = rgb.crop((mx, my, rw - mx, rh - my))
-        fitted = ImageOps.fit(trimmed, (GRID_W, GRID_H), Image.Resampling.LANCZOS)
+        fitted = ImageOps.fit(
+            rgb.crop((mx, my, rw - mx, rh - my)),
+            (GRID_W, GRID_H),
+            Image.Resampling.LANCZOS,
+        )
 
     top_half = fitted.crop((0, 0, GRID_W, GRID_H // 2))
     sym = Image.new("RGB", (GRID_W, GRID_H))
     sym.paste(top_half, (0, 0))
     sym.paste(ImageOps.flip(ImageOps.mirror(top_half)), (0, GRID_H // 2))
 
-    # Subtle obsidian-umber-gold dithered watermark
-    wm_ramp = [(13, 11, 18), (22, 18, 30), (38, 30, 34), (66, 50, 32)]
+    # Subtle obsidian -> deep plum botanical pixel texture
+    wm_ramp = [(18, 16, 23), (28, 22, 40), (46, 33, 66), (68, 46, 98)]
     gray = ImageOps.autocontrast(sym.convert("L"), cutoff=2)
     gpx = gray.load()
-    grid = Image.new("RGB", (GRID_W, GRID_H), INK_950)
+    grid = Image.new("RGB", (GRID_W, GRID_H), OBSIDIAN)
     dpx = grid.load()
     for y in range(GRID_H):
         brow = BAYER_4X4[y & 3]
@@ -400,56 +354,51 @@ def render_pixel_card_back(roses_src_path: Path, out_path: Path) -> None:
     draw = ImageDraw.Draw(grid)
     cx, cy = GRID_W // 2, GRID_H // 2
 
-    # Inner double sanctuary frame
-    draw.rectangle((8, 8, GRID_W - 9, GRID_H - 9), outline=GOLD_500)
-    draw.rectangle((10, 10, GRID_W - 11, GRID_H - 11), outline=(92, 74, 42))
+    draw.rectangle((8, 8, GRID_W - 9, GRID_H - 9), outline=GOLD)
+    draw.rectangle((10, 10, GRID_W - 11, GRID_H - 11), outline=AMETHYST_DEEP)
 
     # Meridian crosshairs
-    draw.line((cx, 12, cx, GRID_H - 13), fill=(92, 74, 42))
-    draw.line((12, cy, GRID_W - 13, cy), fill=(92, 74, 42))
+    draw.line((cx, 12, cx, GRID_H - 13), fill=AMETHYST_DEEP)
+    draw.line((12, cy, GRID_W - 13, cy), fill=AMETHYST_DEEP)
 
-    # Pixel astrolabe circles
-    for r, col in ((44, GOLD_500), (40, AZURE), (30, GOLD_400), (24, (92, 74, 42))):
+    # Concentric Gold & Amethyst orbital rings
+    for r, col in ((44, GOLD), (40, AMETHYST), (30, PARCHMENT), (24, AMETHYST_DEEP)):
         draw.ellipse((cx - r, cy - r, cx + r, cy + r), outline=col)
 
-    # Pixel degree dots along orbital ring
     for i in range(16):
         ang = math.radians(i * 22.5)
-        dx = round(cx + 35 * math.cos(ang))
-        dy = round(cy + 35 * math.sin(ang))
-        draw.point((dx, dy), fill=VELLUM_200 if i % 4 == 0 else GOLD_400)
+        draw.point(
+            (round(cx + 35 * math.cos(ang)), round(cy + 35 * math.sin(ang))),
+            fill=PARCHMENT if i % 4 == 0 else GOLD,
+        )
 
-    # Central 8-point compass star + obsidian sanctuary eye
-    draw_pixel_star8(draw, cx, cy, 26, 16, GOLD_400, INK_950)
-    draw.ellipse((cx - 8, cy - 8, cx + 8, cy + 8), fill=INK_950, outline=GOLD_500)
-    draw_pixel_diamond(draw, cx, cy, 4, VELLUM_200)
-    draw.point((cx, cy), fill=AZURE)
+    # Central 8-point pixel star
+    for k in range(-26, 27):
+        draw.point((cx + k, cy), fill=GOLD)
+        draw.point((cx, cy + k), fill=GOLD)
+    for k in range(-16, 17):
+        draw.point((cx + k, cy + k), fill=AMETHYST)
+        draw.point((cx + k, cy - k), fill=AMETHYST)
+    draw.ellipse((cx - 9, cy - 9, cx + 9, cy + 9), fill=OBSIDIAN, outline=GOLD)
+    draw_pixel_diamond(draw, cx, cy, 5, AMETHYST)
+    draw_pixel_diamond(draw, cx, cy, 2, PARCHMENT)
 
-    # Top & bottom symmetric lunar phase medallions (crescent + full star)
+    # Symmetric top & bottom lunar stars
     for my in (28, GRID_H - 28):
-        draw.ellipse((cx - 8, my - 8, cx + 8, my + 8), fill=INK_950, outline=GOLD_500)
-        draw_pixel_diamond(draw, cx, my, 4, AZURE)
-        draw_pixel_diamond(draw, cx, my, 2, VELLUM_200)
+        draw.ellipse((cx - 8, my - 8, cx + 8, my + 8), fill=OBSIDIAN, outline=GOLD)
+        draw_pixel_diamond(draw, cx, my, 4, AMETHYST)
+        draw_pixel_diamond(draw, cx, my, 2, PARCHMENT)
     for my in (48, GRID_H - 48):
-        draw.ellipse((cx - 6, my - 6, cx + 6, my + 6), fill=INK_950, outline=VELLUM_200)
-        draw.ellipse((cx - 3, my - 3, cx + 3, my + 3), fill=GOLD_400)
+        draw.ellipse((cx - 5, my - 5, cx + 5, my + 5), fill=OBSIDIAN, outline=PARCHMENT)
+        draw.ellipse((cx - 2, my - 2, cx + 2, my + 2), fill=GOLD)
 
-    # Outer double border + cinnabar/azure corner jewels (symmetric)
-    draw.rectangle((0, 0, GRID_W - 1, 3), fill=INK_950)
-    draw.rectangle((0, GRID_H - 4, GRID_W - 1, GRID_H - 1), fill=INK_950)
-    draw.rectangle((0, 0, 3, GRID_H - 1), fill=INK_950)
-    draw.rectangle((GRID_W - 4, 0, GRID_W - 1, GRID_H - 1), fill=INK_950)
-    draw.rectangle((2, 2, GRID_W - 3, GRID_H - 3), outline=GOLD_500)
-    draw.rectangle((4, 4, GRID_W - 5, GRID_H - 5), outline=VELLUM_200)
-    for bx, by in ((1, 1), (GRID_W - 3, 1), (1, GRID_H - 3), (GRID_W - 3, GRID_H - 3)):
-        draw.rectangle((bx, by, bx + 1, by + 1), fill=AZURE)
-
-    # Corner inner sparkles
     for sx, sy in ((16, 16), (GRID_W - 17, 16), (16, GRID_H - 17), (GRID_W - 17, GRID_H - 17)):
-        draw_pixel_diamond(draw, sx, sy, 2, GOLD_400)
+        draw_pixel_diamond(draw, sx, sy, 2, GOLD)
+
+    draw_pixel_card_frame(grid, is_major=True)
 
     big = grid.resize((GRID_W * UPSCALE, GRID_H * UPSCALE), Image.Resampling.NEAREST)
-    canvas = Image.new("RGB", (CARD_W, CARD_H), INK_950)
+    canvas = Image.new("RGB", (CARD_W, CARD_H), OBSIDIAN)
     canvas.paste(big, (0, 1))
     canvas.save(out_path, format="WEBP", lossless=True, method=6)
 
@@ -466,13 +415,15 @@ def main() -> None:
         render_pixel_tarot_card(source_map[entry.commons_file], out, entry.suit)
         total_kb += out.stat().st_size / 1024.0
         if idx % 20 == 0 or idx == len(manifest):
-            print(f"  rendered {idx}/{len(manifest)} pixel plates ({total_kb / 1024:.2f} MiB)")
+            print(f"  rendered {idx}/{len(manifest)} unified plates ({total_kb / 1024:.2f} MiB)")
 
     back_out = CARDS_OUT_DIR / "card-back.webp"
     render_pixel_card_back(source_map[BACK_COMMONS_FILE], back_out)
     total_kb += back_out.stat().st_size / 1024.0
-    elapsed = time.monotonic() - t0
-    print(f"✔ Done: 79 lossless pixel-art WebP plates ({total_kb / 1024:.2f} MiB) in {elapsed:.1f}s.")
+    print(
+        f"✔ Done: 79 unified Amethyst & Gold WebP plates ({total_kb / 1024:.2f} MiB) "
+        f"in {time.monotonic() - t0:.1f}s."
+    )
 
 
 if __name__ == "__main__":

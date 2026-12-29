@@ -66,16 +66,6 @@ DISPLAY: dict[str, dict] = {
         "mobile": {"height": 52, "block": 2, "max": 360, "maxLines": 1, "upper": True},
         "runs": [("meta.siteName", "italic")],
     },
-    "home.rituals": {
-        "height": 42,
-        "block": 2,
-        "max": 860,
-        "maxLines": 2,
-        "tracking": 0.012,
-        "weight": 620,
-        "mobile": {"height": 34, "block": 2, "max": 360, "maxLines": 2},
-        "runs": [("home.ritualsTitle", "italic")],
-    },
     "home.featured": {
         "height": 42,
         "block": 2,

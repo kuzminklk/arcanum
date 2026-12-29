@@ -1,12 +1,5 @@
 #!/usr/bin/env python3
-"""Generate pixel-art 1200x630 Open Graph plates (ru, be, en) for Arcanum («Арканум»).
-
-NOCTRA Observatory x Digital Belarus aesthetic:
-  - Deep obsidian night grid (#0d0b12) with pixel double-hairline frame & mineral corner jewels
-  - Italic 1-bit pixel-serif masthead (`АРКАНУМ` / `ARCANUM`) painted directly from generated masks
-  - Pixel-art Wizard Aurelius portrait + 3 pixel-art Tarot plates (`00`, `17`, `19`)
-  - Crisp Handjet / JetBrains Mono telemetry & subtitle
-"""
+"""Generate unified Amethyst & Gold 1200x630 Open Graph plates (ru, be, en) for Arcanum v3."""
 
 from __future__ import annotations
 
@@ -23,34 +16,33 @@ CACHE_FONTS = ROOT / ".cache" / "fonts"
 OG_W = 1200
 OG_H = 630
 
-OBSIDIAN = (13, 11, 18)
-VELVET = (20, 17, 27)
-GOLD = (224, 179, 65)
-GOLD_BRIGHT = (242, 203, 91)
-GOLD_DIM = (118, 92, 38)
-VELLUM = (237, 227, 208)
-STONE = (159, 149, 135)
-AZURE = (108, 166, 212)
-CINNABAR = (212, 105, 82)
-SAGE = (99, 176, 140)
+OBSIDIAN = (18, 16, 23)
+SURFACE = (27, 23, 36)
+GOLD = (240, 196, 62)
+GOLD_BRIGHT = (255, 217, 102)
+AMETHYST_DEEP = (83, 51, 95)
+AMETHYST = (155, 99, 232)
+AMETHYST_BRIGHT = (188, 150, 245)
+PARCHMENT = (233, 226, 204)
+STONE = (158, 148, 166)
 
 LOCALES = {
     "ru": {
-        "eyebrow": "ARCANUM · PIXEL OBSERVATORY",
-        "sub1": "Звездочёт Аурелий и 78 карт Таро",
-        "sub2": "Живой диалог, расклады и Личный Гримуар",
+        "eyebrow": "ARCANUM · AMETHYST & GOLD",
+        "sub1": "Волшебник Аурелий и 78 карт Таро",
+        "sub2": "Два ритуала: Расклад и прямой вопрос",
         "footer": "RWS 1909 · PIXEL ARCANA · RU / BE / EN",
     },
     "be": {
-        "eyebrow": "ARCANUM · PIXEL OBSERVATORY",
-        "sub1": "Звездар Аўрэлій і 78 карт Таро",
-        "sub2": "Жывы дыялог, расклады і Асабісты Грымуар",
+        "eyebrow": "ARCANUM · AMETHYST & GOLD",
+        "sub1": "Чараўнік Аўрэлій і 78 карт Таро",
+        "sub2": "Два рытуалы: Расклад і прамое пытанне",
         "footer": "RWS 1909 · PIXEL ARCANA · BE / RU / EN",
     },
     "en": {
-        "eyebrow": "ARCANUM · PIXEL OBSERVATORY",
+        "eyebrow": "ARCANUM · AMETHYST & GOLD",
         "sub1": "Stargazer Aurelius & 78 Tarot Plates",
-        "sub2": "Live oracle chat, spreads & local Grimoire",
+        "sub2": "Two rituals: Spread draw or direct ask",
         "footer": "RWS 1909 · PIXEL ARCANA · EN / RU / BE",
     },
 }
@@ -86,102 +78,76 @@ def build_base_canvas() -> Image.Image:
     img = Image.new("RGB", (OG_W, OG_H), OBSIDIAN)
     d = ImageDraw.Draw(img)
 
-    # Subtle 24px pixel observatory grid dots
     for y in range(48, OG_H - 40, 32):
         for x in range(48, OG_W - 40, 32):
-            d.point((x, y), fill=(46, 40, 58))
+            d.point((x, y), fill=(44, 34, 58))
 
-    # Scattered mineral pixel stars (kept clear of text bands)
-    for sx, sy, col, r in [
-        (560, 62, AZURE, 3), (1152, 68, GOLD_BRIGHT, 2), (1120, 488, SAGE, 3),
-        (556, 474, CINNABAR, 2), (558, 566, AZURE, 2), (1012, 560, GOLD_BRIGHT, 2),
-        (850, 568, VELLUM, 2), (1142, 412, AZURE, 2),
-    ]:
-        draw_pixel_diamond(d, sx, sy, r, col)
-
-    # Crisp 2px outer frame & inner 1px hairline + mineral corner jewels
     d.rectangle((16, 16, OG_W - 17, OG_H - 17), outline=GOLD, width=2)
-    d.rectangle((24, 24, OG_W - 25, OG_H - 25), outline=GOLD_DIM, width=1)
+    d.rectangle((24, 24, OG_W - 25, OG_H - 25), outline=AMETHYST_DEEP, width=1)
     for cx, cy, col in (
-        (16, 16, GOLD_BRIGHT), (OG_W - 23, 16, AZURE),
-        (16, OG_H - 23, CINNABAR), (OG_W - 23, OG_H - 23, SAGE),
+        (16, 16, GOLD_BRIGHT),
+        (OG_W - 25, 16, AMETHYST_BRIGHT),
+        (16, OG_H - 25, AMETHYST_BRIGHT),
+        (OG_W - 25, OG_H - 25, GOLD_BRIGHT),
     ):
-        d.rectangle((cx - 2, cy - 2, cx + 6, cy + 6), fill=col)
+        d.rectangle((cx, cy, cx + 9, cy + 9), fill=col)
 
-    # Vertical hairline separating masthead & showcase
-    d.line((598, 48, 598, OG_H - 48), fill=GOLD_DIM, width=1)
-    draw_pixel_diamond(d, 598, OG_H // 2, 5, GOLD_BRIGHT)
+    d.line((610, 48, 610, OG_H - 48), fill=AMETHYST_DEEP, width=1)
+    draw_pixel_diamond(d, 610, OG_H // 2, 5, GOLD_BRIGHT)
     return img
 
 
-def composite_showcase(img: Image.Image, font_mono: ImageFont.FreeTypeFont) -> None:
+def composite_showcase(img: Image.Image) -> None:
     d = ImageDraw.Draw(img)
 
-    # Top-right: Aurelius pixel wizard badge framed in gilded observatory box
-    wiz = Image.open(BRAND_DIR / "aurelius-idle.webp").convert("RGB").resize((196, 196), Image.Resampling.NEAREST)
-    wx, wy = 636, 74
-    d.rectangle((wx - 4, wy - 4, wx + 199, wy + 199), fill=VELVET, outline=GOLD_BRIGHT, width=2)
-    img.paste(wiz, (wx, wy))
-    d.rectangle((wx - 6, wy - 6, wx - 1, wy - 1), fill=AZURE)
-    d.rectangle((wx + 197, wy - 6, wx + 202, wy - 1), fill=SAGE)
+    # Hero Magician card on the right (uploaded Nano Banana 3 art)
+    mag = Image.open(BRAND_DIR / "magician-card.webp").convert("RGB").resize((330, 440), Image.Resampling.LANCZOS)
+    mx, my = 648, 95
+    d.rectangle((mx - 3, my - 3, mx + 332, my + 442), outline=GOLD_BRIGHT, width=2)
+    img.paste(mag, (mx, my))
 
-    # 3 staggered pixel Tarot plates alongside / below Aurelius
-    cards = [
-        ("00-the-fool.webp", "0 · FOOL", 864, 74, 138, GOLD_BRIGHT),
-        ("17-the-star.webp", "XVII · STAR", 1018, 128, 138, AZURE),
-        ("19-the-sun.webp", "XIX · SUN", 648, 306, 138, CINNABAR),
-        ("pentacles-01-ace.webp", "ACE · EARTH", 802, 306, 138, SAGE),
-    ]
-    for filename, label, x, y, w, accent in cards:
+    # Two supporting unified Amethyst & Gold 1909 plates flanking right edge
+    for filename, y, col in (("00-the-fool.webp", 95, AMETHYST), ("17-the-star.webp", 332, GOLD)):
         with Image.open(CARDS_DIR / filename) as cimg:
-            h = round(w * (620 / 360))
-            resized = cimg.convert("RGB").resize((w, h), Image.Resampling.NEAREST)
-        d.rectangle((x - 2, y - 2, x + w + 1, y + h + 1), fill=OBSIDIAN, outline=accent, width=2)
+            resized = cimg.convert("RGB").resize((120, 206), Image.Resampling.NEAREST)
+        x = 1006
+        d.rectangle((x - 2, y - 2, x + 121, y + 207), fill=OBSIDIAN, outline=col, width=2)
         img.paste(resized, (x, y))
-        d.text((x + 2, y + h + 8), label, font=font_mono, fill=VELLUM)
 
 
 def render_locale(locale: str, copy: dict[str, str], base: Image.Image) -> None:
     plate = base.copy()
     d = ImageDraw.Draw(plate)
     f_eyebrow = load_font(CACHE_FONTS / "JetBrainsMono-Variable.ttf", 14, weight=500)
-    f_sub = load_font(CACHE_FONTS / "CormorantGaramond-Variable.ttf", 26, weight=600)
+    f_sub = load_font(CACHE_FONTS / "CormorantGaramond-Variable.ttf", 28, weight=600)
     f_meta = load_font(CACHE_FONTS / "JetBrainsMono-Variable.ttf", 13, weight=500)
 
     lx = 64
+    d.rectangle((lx, 76, lx + 46, 122), fill=SURFACE, outline=GOLD_BRIGHT, width=2)
+    draw_pixel_diamond(d, lx + 23, 99, 11, GOLD_BRIGHT)
+    draw_pixel_diamond(d, lx + 23, 99, 6, OBSIDIAN)
+    draw_pixel_diamond(d, lx + 23, 99, 3, AMETHYST_BRIGHT)
+    d.line((lx + 62, 99, 570, 99), fill=AMETHYST_DEEP, width=1)
+    draw_pixel_diamond(d, 570, 99, 4, AMETHYST_BRIGHT)
 
-    # Small square brand badge
-    d.rectangle((lx, 74, lx + 48, 122), fill=VELVET, outline=GOLD_BRIGHT, width=2)
-    draw_pixel_diamond(d, lx + 24, 98, 12, GOLD_BRIGHT)
-    draw_pixel_diamond(d, lx + 24, 98, 6, OBSIDIAN)
-    draw_pixel_diamond(d, lx + 24, 98, 3, AZURE)
-    d.line((lx + 64, 98, 558, 98), fill=GOLD_DIM, width=1)
-    draw_pixel_diamond(d, 558, 98, 4, AZURE)
+    d.text((lx, 158), copy["eyebrow"], font=f_eyebrow, fill=AMETHYST_BRIGHT)
 
-    d.text((lx, 158), copy["eyebrow"], font=f_eyebrow, fill=GOLD_BRIGHT)
-
-    # Italic pixel-serif wordmark mask
     mask_img = Image.open(TYPE_DIR / locale / "hero-brand.png").convert("RGBA")
     mw, mh = mask_img.size
-    target_w = min(490, mw)
-    target_h = round(mh * (target_w / mw))
-    mask_resized = mask_img.resize((target_w, target_h), Image.Resampling.NEAREST)
-    alpha = mask_resized.getchannel("A")
-    fill_layer = Image.new("RGB", (target_w, target_h), VELLUM)
-    plate.paste(fill_layer, (lx, 198), alpha)
+    tw = min(500, mw)
+    th = round(mh * (tw / mw))
+    m_res = mask_img.resize((tw, th), Image.Resampling.NEAREST)
+    plate.paste(Image.new("RGB", (tw, th), PARCHMENT), (lx, 196), m_res.getchannel("A"))
 
-    # Color pigment bar (Gold · Azure · Cinnabar · Sage)
-    bar_y = 198 + target_h + 28
-    for idx, col in enumerate((GOLD_BRIGHT, AZURE, CINNABAR, SAGE)):
-        bx = lx + idx * 46
-        d.rectangle((bx, bar_y, bx + 38, bar_y + 6), fill=col)
+    by = 196 + th + 28
+    d.rectangle((lx, by, lx + 110, by + 6), fill=GOLD_BRIGHT)
+    d.rectangle((lx + 120, by, lx + 230, by + 6), fill=AMETHYST)
 
-    d.text((lx, bar_y + 28), copy["sub1"], font=f_sub, fill=VELLUM)
-    d.text((lx, bar_y + 70), copy["sub2"], font=f_sub, fill=STONE)
+    d.text((lx, by + 28), copy["sub1"], font=f_sub, fill=PARCHMENT)
+    d.text((lx, by + 72), copy["sub2"], font=f_sub, fill=STONE)
 
-    # Bottom footer telemetry
-    d.line((lx, 520, 558, 520), fill=GOLD_DIM, width=1)
-    d.text((lx, 536), copy["footer"], font=f_meta, fill=STONE)
+    d.line((lx, 518, 570, 518), fill=AMETHYST_DEEP, width=1)
+    d.text((lx, 536), copy["footer"], font=f_meta, fill=GOLD)
 
     out_path = OG_OUT_DIR / f"{locale}.png"
     plate.save(out_path, format="PNG", optimize=True)
@@ -190,9 +156,8 @@ def render_locale(locale: str, copy: dict[str, str], base: Image.Image) -> None:
 
 def main() -> None:
     OG_OUT_DIR.mkdir(parents=True, exist_ok=True)
-    f_mono = load_font(CACHE_FONTS / "JetBrainsMono-Variable.ttf", 12, weight=500)
     base = build_base_canvas()
-    composite_showcase(base, f_mono)
+    composite_showcase(base)
     for locale, copy in LOCALES.items():
         render_locale(locale, copy, base)
 
