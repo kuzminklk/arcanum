@@ -3,7 +3,7 @@ import type {Locale} from '@/i18n/routing';
 export const SITE = {
 	repoName: 'arcanum',
 	githubUrl: 'https://github.com/kuzminklk/arcanum',
-	studioUrl: 'https://digital-belarus.vercel.app',
+	studioUrl: 'https://digital-belarus.by',
 	telegramChannelUrl: 'https://t.me/arcanum_fate',
 	telegramChannelHandle: '@arcanum_fate',
 	telegramChannelTitle: {
