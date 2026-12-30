@@ -50,7 +50,7 @@
 		},
 		"page.deck": {
 			"src": "/type/ru/page-deck.png",
-			"w": 906,
+			"w": 956,
 			"h": 190,
 			"block": 2,
 			"mobile": {

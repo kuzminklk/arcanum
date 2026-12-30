@@ -1,43 +1,51 @@
 #!/usr/bin/env python3
-"""Generate unified Amethyst & Gold pixel-art brand assets, animated Aurelius Magician frames,
-bot icons, dedicated bot /start greeting banners, PWA icons, favicon, and mark.svg.
+"""Generate unified Amethyst & Gold pixel-art brand assets, pixel-grid-aligned Aurelius
+animation frames, bot icons, dedicated bot /start greeting banners, PWA icons, favicon, and mark.svg.
 
-Directly incorporates the uploaded Nano Banana 3 "The Magician" plate (`scripts/sources/magician-nb3.jpg`).
+Anchored directly to the Nano Banana 3 "The Magician" plate (`scripts/sources/magician-nb3.jpg`).
 """
 
 from __future__ import annotations
 
 import math
 from pathlib import Path
-from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFont
+from PIL import Image, ImageDraw, ImageEnhance, ImageFont
 
 ROOT = Path(__file__).resolve().parent.parent
 PUBLIC_DIR = ROOT / "public"
 BRAND_DIR = PUBLIC_DIR / "brand"
-CARDS_DIR = PUBLIC_DIR / "cards"
 TYPE_DIR = PUBLIC_DIR / "type"
 CACHE_FONTS = ROOT / ".cache" / "fonts"
 MAGICIAN_SRC = ROOT / "scripts" / "sources" / "magician-nb3.jpg"
 
-# Strictly TWO accents: Gold & Amethyst over Obsidian, Stone, and Parchment
-OBSIDIAN = (18, 16, 23)        # #121017
-SURFACE = (27, 23, 36)         # #1b1724
-STONE = (88, 82, 92)           # #58525c
-AMETHYST_DEEP = (83, 51, 95)   # #53335f
-AMETHYST = (155, 99, 232)      # #9b63e8
-AMETHYST_BRIGHT = (188, 150, 245)  # #bc96f5
-GOLD = (240, 196, 62)          # #f0c43e
-GOLD_BRIGHT = (255, 217, 102)  # #ffd966
-GOLD_DIM = (128, 98, 32)       # #806220
-PARCHMENT = (233, 226, 204)    # #e9e2cc
+# Unified Amethyst & Gold tokens
+OBSIDIAN = (18, 16, 23)           # #121017
+SURFACE = (27, 23, 36)            # #1b1724
+AMETHYST_DEEP = (83, 51, 95)      # #53335f
+AMETHYST = (155, 99, 232)         # #9b63e8
+AMETHYST_BRIGHT = (188, 150, 245) # #bc96f5
+GOLD = (240, 196, 62)             # #f0c43e
+GOLD_BRIGHT = (255, 217, 102)     # #ffd966
+GOLD_DIM = (128, 98, 32)          # #806220
+PARCHMENT = (233, 226, 204)       # #e9e2cc
+PARCHMENT_BRIGHT = (252, 247, 232)
 
 
 def draw_pixel_diamond(
-    d: ImageDraw.ImageDraw, cx: int, cy: int, r: int, fill: tuple[int, int, int]
+    d: ImageDraw.ImageDraw, cx: int, cy: int, r: int, fill: tuple[int, ...]
 ) -> None:
     for dy in range(-r, r + 1):
         span = r - abs(dy)
         d.line((cx - span, cy + dy, cx + span, cy + dy), fill=fill)
+
+
+def draw_pixel_plus(
+    d: ImageDraw.ImageDraw, cx: int, cy: int, arm: int, col: tuple[int, ...], core: tuple[int, ...]
+) -> None:
+    for k in range(-arm, arm + 1):
+        d.point((cx + k, cy), fill=col)
+        d.point((cx, cy + k), fill=col)
+    d.point((cx, cy), fill=core)
 
 
 def load_font(path: Path, size: int, weight: int | None = None) -> ImageFont.FreeTypeFont:
@@ -49,7 +57,11 @@ def load_font(path: Path, size: int, weight: int | None = None) -> ImageFont.Fre
                 vals = []
                 for ax in axes:
                     tag = ax.get("name", b"")
-                    tag_s = tag.decode("utf-8", errors="ignore").lower() if isinstance(tag, bytes) else str(tag).lower()
+                    tag_s = (
+                        tag.decode("utf-8", errors="ignore").lower()
+                        if isinstance(tag, bytes)
+                        else str(tag).lower()
+                    )
                     if "weight" in tag_s or tag_s == "wght":
                         vals.append(max(ax["minimum"], min(ax["maximum"], weight)))
                     else:
@@ -60,96 +72,93 @@ def load_font(path: Path, size: int, weight: int | None = None) -> ImageFont.Fre
     return font
 
 
-# Border-free crops of scripts/sources/magician-nb3.jpg (1500x2000):
-# Removes outer cream cardboard margin, starbursts, top "I" bar, and bottom text plaque!
-MAGICIAN_FULL_CROP = (172, 198, 1328, 1742)   # 1156x1544 (exact 3:4 archway + pillars + altar)
+# Border-free crops of scripts/sources/magician-nb3.jpg (1500x2000; native art pixel ~7.5px):
+# Removes outer cream cardboard margin, starbursts, top "I" bar, and bottom text plaque.
+MAGICIAN_FULL_CROP = (172, 198, 1328, 1742)      # 1156x1544 (3:4 archway + pillars + altar)
 MAGICIAN_PORTRAIT_CROP = (220, 270, 1280, 1330)  # 1060x1060 (tight arch, zero corner frame)
 
 
 def render_animated_magician_frames() -> None:
-    """Save border-free Magician artwork + pixel-aligned idle/casting animated frames."""
+    """Save border-free Magician archway scene + native pixel-grid-aligned idle/casting frames."""
     raw = Image.open(MAGICIAN_SRC).convert("RGB")
 
-    # Border-free Magician scene WebP (exact 3:4, zero Nano Banana decorative frame/text)
-    full = raw.crop(MAGICIAN_FULL_CROP).resize((480, 640), Image.Resampling.NEAREST)
-    full.save(BRAND_DIR / "magician-card.webp", format="WEBP", quality=92, method=6)
+    # 1. Border-free Magician archway scene WebP (160×213 native pixel grid ×3 = 480×640)
+    full_native = raw.crop(MAGICIAN_FULL_CROP).resize((160, 213), Image.Resampling.LANCZOS)
+    full_480 = full_native.resize((480, 640), Image.Resampling.NEAREST)
+    full_480.save(BRAND_DIR / "magician-card.webp", format="WEBP", lossless=True, method=6)
 
-    # Tight border-free square crop strictly inside the carved stone arch
-    base_240 = raw.crop(MAGICIAN_PORTRAIT_CROP).resize((240, 240), Image.Resampling.LANCZOS)
-    idle_480 = base_240.resize((480, 480), Image.Resampling.NEAREST)
+    # 2. Tight square arch portrait snapped to native 160×160 pixel grid (×3 NEAREST -> 480×480)
+    base_160 = raw.crop(MAGICIAN_PORTRAIT_CROP).resize((160, 160), Image.Resampling.LANCZOS)
+    idle_480 = base_160.resize((480, 480), Image.Resampling.NEAREST)
     idle_480.save(BRAND_DIR / "aurelius-idle.webp", format="WEBP", lossless=True, method=6)
 
-    # Pixel-aligned CASTING animation frame: coordinates measured directly on 240x240 crop
-    cast = base_240.copy()
-    glow = Image.new("RGBA", (240, 240), (0, 0, 0, 0))
+    # 3. Pixel-grid-aligned CASTING frame: every sparkle/flare lives on the exact 160×160 art grid
+    # (no thin anti-aliased ovals or jarring blocks over the infinity halo or eyes!)
+    cast_base = ImageEnhance.Brightness(base_160).enhance(1.04)
+    cast_base = ImageEnhance.Color(cast_base).enhance(1.08)
+    glow = Image.new("RGBA", (160, 160), (0, 0, 0, 0))
     gd = ImageDraw.Draw(glow)
 
-    # 1. Wand tip golden starburst at (83, 33)
-    wx, wy = 83, 33
-    for r in range(-18, 19):
-        if abs(r) <= 16:
-            gd.point((wx + r, wy), fill=(*GOLD_BRIGHT, 235))
-            gd.point((wx, wy + r), fill=(*GOLD_BRIGHT, 235))
-        if abs(r) <= 11:
-            gd.point((wx + r, wy + r), fill=(*GOLD, 210))
-            gd.point((wx + r, wy - r), fill=(*GOLD, 210))
-    draw_pixel_diamond(gd, wx, wy, 6, (*GOLD_BRIGHT, 215))  # type: ignore[arg-type]
-    draw_pixel_diamond(gd, wx, wy, 3, (255, 252, 232, 255))  # type: ignore[arg-type]
+    # (a) Wand tip golden starburst pulse at (55, 22) in 160×160 space
+    wx, wy = 55, 22
+    for r in range(-9, 10):
+        if abs(r) <= 8:
+            gd.point((wx + r, wy), fill=(*GOLD_BRIGHT, 215))
+            gd.point((wx, wy + r), fill=(*GOLD_BRIGHT, 215))
+        if abs(r) <= 5:
+            gd.point((wx + r, wy + r), fill=(*GOLD, 185))
+            gd.point((wx + r, wy - r), fill=(*GOLD, 185))
+    draw_pixel_diamond(gd, wx, wy, 3, (*GOLD_BRIGHT, 220))
+    draw_pixel_diamond(gd, wx, wy, 1, (*PARCHMENT_BRIGHT, 255))
 
-    # 2. Infinity halo violet-gold pulse around (119, 66)
-    for lx, ly in ((109, 66), (130, 66)):
-        gd.ellipse((lx - 13, ly - 9, lx + 13, ly + 9), outline=(*AMETHYST_BRIGHT, 220), width=1)
-    gd.point((99, 55), fill=(*GOLD_BRIGHT, 255))
-    gd.point((140, 55), fill=(*GOLD_BRIGHT, 255))
-    gd.point((119, 53), fill=(*AMETHYST_BRIGHT, 255))
+    # (b) Subtle pixel-snapped halo shimmer sparks flanking the existing infinity symbol (no raw ovals!)
+    for hx, hy, col in (
+        (64, 37, GOLD_BRIGHT),
+        (79, 35, AMETHYST_BRIGHT),
+        (95, 37, GOLD_BRIGHT),
+        (63, 49, AMETHYST_BRIGHT),
+        (96, 49, AMETHYST_BRIGHT),
+        (79, 51, GOLD_BRIGHT),
+    ):
+        draw_pixel_plus(gd, hx, hy, 1, (*col, 210), (*PARCHMENT_BRIGHT, 245))
 
-    # 3. Amethyst eye glints at (113, 100) and (126, 100)
-    for ex, ey in ((113, 100), (126, 100)):
-        gd.rectangle((ex - 1, ey - 1, ex + 1, ey + 1), fill=(*AMETHYST_BRIGHT, 255))
-        gd.point((ex, ey), fill=(255, 252, 240, 255))
+    # (c) Gentle single-pixel amethyst luminance twinkle on Aurelius's eyes (75, 67) & (84, 67)
+    for ex, ey in ((75, 67), (84, 67)):
+        gd.point((ex, ey), fill=(*PARCHMENT_BRIGHT, 230))
+        gd.point((ex - 1, ey), fill=(*AMETHYST_BRIGHT, 160))
+        gd.point((ex + 1, ey), fill=(*AMETHYST_BRIGHT, 160))
 
-    # 4. Rising chalice flame motes above (86, 195)
+    # (d) Rising amethyst & gold motes above the chalice flame around (57, 118..130)
     for fx, fy, col in (
-        (86, 180, AMETHYST_BRIGHT),
-        (91, 174, GOLD_BRIGHT),
-        (82, 187, AMETHYST),
-        (90, 184, AMETHYST_BRIGHT),
-        (87, 192, PARCHMENT),
-        (94, 191, GOLD),
+        (56, 114, AMETHYST_BRIGHT),
+        (60, 118, GOLD_BRIGHT),
+        (53, 121, AMETHYST),
+        (58, 124, PARCHMENT_BRIGHT),
+        (62, 126, AMETHYST_BRIGHT),
     ):
-        draw_pixel_diamond(gd, fx, fy, 1, (*col, 245))  # type: ignore[arg-type]
+        gd.point((fx, fy), fill=(*col, 235))
+        gd.point((fx, fy - 1), fill=(*col, 130))
 
-    # 5. Constellation sparkle pulses
+    # (e) Background constellation star twinkles on exact 160×160 grid
     for sx, sy, col in (
-        (181, 106, GOLD_BRIGHT),
-        (198, 114, AMETHYST_BRIGHT),
-        (213, 119, GOLD_BRIGHT),
-        (32, 148, GOLD_BRIGHT),
-        (150, 26, AMETHYST_BRIGHT),
-        (166, 78, GOLD_BRIGHT),
-        (78, 76, AMETHYST_BRIGHT),
+        (121, 71, GOLD_BRIGHT),
+        (132, 76, AMETHYST_BRIGHT),
+        (142, 79, GOLD_BRIGHT),
+        (21, 99, GOLD_BRIGHT),
+        (100, 17, AMETHYST_BRIGHT),
+        (111, 52, GOLD_BRIGHT),
+        (36, 56, AMETHYST_BRIGHT),
     ):
-        draw_pixel_diamond(gd, sx, sy, 2, (*col, 240))  # type: ignore[arg-type]
-        gd.point((sx, sy), fill=(255, 252, 238, 255))
+        draw_pixel_plus(gd, sx, sy, 1, (*col, 210), (*PARCHMENT_BRIGHT, 245))
 
-    # Slight contrast/luminance lift on the purple/gold highlights
-    cast_rgb = Image.alpha_composite(
-        ImageEnhance.Brightness(cast).enhance(1.06).convert("RGBA"),
-        glow,
-    ).convert("RGB")
+    cast_rgb = Image.alpha_composite(cast_base.convert("RGBA"), glow).convert("RGB")
     cast_480 = cast_rgb.resize((480, 480), Image.Resampling.NEAREST)
     cast_480.save(BRAND_DIR / "aurelius-casting.webp", format="WEBP", lossless=True, method=6)
 
-    # Framed portrait for editorial /about section
-    framed = base_240.copy()
-    fd = ImageDraw.Draw(framed)
-    fd.rectangle((0, 0, 239, 239), outline=GOLD, width=2)
-    fd.rectangle((3, 3, 236, 236), outline=AMETHYST, width=1)
-    for bx, by in ((1, 1), (236, 1), (1, 236), (236, 236)):
-        fd.rectangle((bx, by, bx + 2, by + 2), fill=PARCHMENT)
-    framed.resize((480, 480), Image.Resampling.NEAREST).save(
-        BRAND_DIR / "wizard-aurelius.webp", format="WEBP", lossless=True, method=6
-    )
+    # Clean up unreferenced legacy portrait if present
+    legacy = BRAND_DIR / "wizard-aurelius.webp"
+    if legacy.exists():
+        legacy.unlink()
 
 
 def draw_pixel_ring(d: ImageDraw.ImageDraw, cx: int, cy: int, r: int) -> None:
@@ -210,7 +219,6 @@ def render_arcanum_bot_icon() -> Image.Image:
     for bx, by in ((x0 + 2, y0 + 2), (x1 - 4, y0 + 2), (x0 + 2, y1 - 4), (x1 - 4, y1 - 4)):
         d.rectangle((bx, by, bx + 2, by + 2), fill=PARCHMENT)
 
-    # Central 8-point Gold & Amethyst star
     for r in range(-22, 23):
         d.point((cx + r, cy - 4), fill=GOLD_BRIGHT)
         d.point((cx, cy - 4 + r), fill=GOLD_BRIGHT)
@@ -268,14 +276,19 @@ def render_bot_greeting_banners() -> None:
                 d.point((x, y), fill=(44, 34, 58))
         d.rectangle((18, 18, 1181, 656), outline=GOLD, width=2)
         d.rectangle((26, 26, 1173, 648), outline=AMETHYST_DEEP, width=1)
-        for cx, cy, col in ((18, 18, GOLD_BRIGHT), (1171, 18, AMETHYST_BRIGHT), (18, 646, AMETHYST_BRIGHT), (1171, 646, GOLD_BRIGHT)):
+        for cx, cy, col in (
+            (18, 18, GOLD_BRIGHT),
+            (1171, 18, AMETHYST_BRIGHT),
+            (18, 646, AMETHYST_BRIGHT),
+            (1171, 646, GOLD_BRIGHT),
+        ):
             d.rectangle((cx, cy, cx + 10, cy + 10), fill=col)
         return img
 
-    # 1. @arcanum_fate_bot greeting banner featuring border-free Magician artwork!
+    # 1. @arcanum_fate_bot greeting banner
     g1 = base_banner()
     d1 = ImageDraw.Draw(g1)
-    mag = Image.open(MAGICIAN_SRC).convert("RGB").crop(MAGICIAN_FULL_CROP).resize((390, 520), Image.Resampling.NEAREST)
+    mag = Image.open(BRAND_DIR / "magician-card.webp").convert("RGB").resize((390, 520), Image.Resampling.NEAREST)
     g1.paste(mag, (736, 78))
     d1.rectangle((734, 76, 1127, 599), outline=GOLD_BRIGHT, width=2)
 
@@ -300,16 +313,19 @@ def render_bot_greeting_banners() -> None:
     d1.text((lx, 578), "@ARCANUM_FATE_BOT  ·  @ARCANUM_AURELIUM_BOT  ·  RU / BE / EN", font=f_meta, fill=GOLD)
     g1.save(BRAND_DIR / "arcanum-greeting.jpg", format="JPEG", quality=92, optimize=True)
 
-    # 2. @arcanum_aurelium_bot greeting banner featuring hooded Aurelius Magician
+    # 2. @arcanum_aurelium_bot greeting banner
     g2 = base_banner()
     d2 = ImageDraw.Draw(g2)
     aur = Image.open(BRAND_DIR / "aurelius-casting.webp").convert("RGB").resize((460, 460), Image.Resampling.NEAREST)
     g2.paste(aur, (68, 108))
     d2.rectangle((66, 106, 529, 569), outline=AMETHYST_BRIGHT, width=2)
-    d2.rectangle((62, 102, 70, 110), fill=GOLD_BRIGHT)
-    d2.rectangle((525, 102, 533, 110), fill=GOLD_BRIGHT)
-    d2.rectangle((62, 565, 70, 573), fill=AMETHYST_BRIGHT)
-    d2.rectangle((525, 565, 533, 573), fill=AMETHYST_BRIGHT)
+    for cx, cy, col in (
+        (62, 102, GOLD_BRIGHT),
+        (525, 102, GOLD_BRIGHT),
+        (62, 565, AMETHYST_BRIGHT),
+        (525, 565, AMETHYST_BRIGHT),
+    ):
+        d2.rectangle((cx, cy, cx + 8, cy + 8), fill=col)
 
     rx = 584
     d2.text((rx, 134), "STARGAZER AURELIUS · AI WIZARD", font=f_eyebrow, fill=GOLD_BRIGHT)
@@ -400,7 +416,7 @@ def main() -> None:
     )
 
     write_pixel_mark_svg()
-    print("✔ Generated Amethyst & Gold Magician frames, bot icons, greeting banners, favicons, and mark.svg.")
+    print("✔ Generated pixel-grid-aligned Magician frames, bot icons, greeting banners, favicons, and mark.svg.")
 
 
 if __name__ == "__main__":
