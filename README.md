@@ -2,9 +2,9 @@
 
 ### Description
 
-«Арканум» (_Arcanum_) is a trilingual (`ru`, `be`, `en`) pixel-observatory Tarot Telegram Mini App and AI Magician crafted by [Digital Belarus](https://digital-belarus.by). Seekers step before a nocturnal observatory altar inside Telegram (or any web browser), choose between two clear rituals (**Card Spread** `I / III / V / ±` or **Direct Question**), draw from all **78 public-domain 1909 Pamela Colman Smith Tarot plates**, reveal upright and reversed cards with tactile 3D flips and native Telegram haptics, inspect and navigate across drawn plate lore in-place without leaving their reading, consult **Magician Aurelius** (`Аурелий` / `Аўрэлій`) brought to life on an 8-frame pixel-grid sprite sheet with live elemental balance telemetry and multi-turn follow-up dialogue, export private `1080×1350` PNG reading cards on-device, browse the 78-card Codex with suit/element filters and interactive plate flip, and archive readings locally in a device-only Grimoire with JSON export/import. Contact: kuzminkdk@gmail.com · +375 29 850-79-80 · [Daniel Kuzmin](https://t.me/kuzminklk).
+«Арканум» (_Arcanum_) is a trilingual (`ru`, `be`, `en`) pixel-observatory Tarot Telegram Mini App and AI Magician crafted by [Digital Belarus](https://digital-belarus.by). Seekers step before a nocturnal observatory altar inside Telegram (or any web browser), choose between two clear rituals (**Card Spread** `I / III / V / ±` or **Direct Question**), draw from all **78 public-domain 1909 Pamela Colman Smith Tarot plates**, reveal upright and reversed cards with tactile 3D flips and native Telegram haptics, inspect and navigate across drawn plate lore in-place without leaving their reading, consult **Magician Aurelius** (`Аурелий` / `Аўрэлій`) brought to life across a 20-frame 5-pose pixel-grid sprite sheet and four live spell animations while listening to an optional persistent Lo-Fi observatory soundtrack, export private `1080×1350` PNG reading cards on-device, browse the 78-card Codex with suit/element filters and interactive plate flip, and archive readings locally in a device-only Grimoire with JSON export/import. Contact: kuzminkdk@gmail.com · +375 29 850-79-80 · [Daniel Kuzmin](https://t.me/kuzminklk).
 
-The visual language is **Nocturnal Pixel Arcana (v6 — Archival Observatory & Living Pixel Arcana)** — anchored by the border-free 4:5 Nano Banana 3 Magician altar scene and NOCTRA-inspired observatory restraint in **Obsidian Night** (`#121017` / `#e9e2cc`) and **Daylight Vellum** (`#f1e9d9` / `#121017`), with **strictly two accents**: **Alchemical Gold** (`#f0c43e` / `#745200`) and **Amethyst Purple** (`#9b63e8` / `#562b8f`). It pairs build-time **italic pixel-serif PNG alpha masks** (`PixelType`), self-hosted **Handjet** pixel UI typography, **Cormorant Garamond** oracle prose, **Golos Text** body/input legibility, a **custom integer-grid SVG pixel icon kit** (`PixelIcons.tsx`, zero OS emojis in UI chrome), an **8-frame `160×200` pixel-grid animated Magician Aurelius** (`aurelius-sheet.webp` + live pixel-grid VFX), and all 78 December 1909 _Rider–Waite–Smith_ plates rendered as unified, cache-busted (`?v=6`) **`360×620` Archival Stipple-Engraving WebP plates** preserving all 42 original 1909 English bottom titles cleanly inside precision-trimmed borders.
+The visual language is **Nocturnal Pixel Arcana (v7 — Archival Observatory, Living Multi-Pose Arcana & Lo-Fi Audio)** — anchored by five pixel-locked border-free Magician altar poses and NOCTRA-inspired observatory restraint in **Obsidian Night** (`#121017` / `#e9e2cc`) and **Daylight Vellum** (`#f1e9d9` / `#121017`), with **strictly two accents**: **Alchemical Gold** (`#f0c43e` / `#745200`) and **Amethyst Purple** (`#9b63e8` / `#562b8f`). It pairs build-time **italic pixel-serif PNG alpha masks** (`PixelType`), self-hosted **Handjet** pixel UI typography, **Cormorant Garamond** oracle prose, **Golos Text** body/input legibility, a **custom integer-grid SVG pixel icon kit** (`PixelIcons.tsx`, zero OS emojis in UI chrome), a **20-frame 5-pose `160×240` pixel-grid Magician Aurelius** (`aurelius-sheet.webp?v=7` + 4 live pixel-aligned animated WebP spells + SVG VFX), a persistent **Lo-Fi Observatory audio player** (`Mystic Draw` & `Golden Horizon`), canonical sticky top-bar preferences (Music + Language + Theme), and all 78 December 1909 _Rider–Waite–Smith_ plates rendered as unified, cache-busted (`?v=6`) **`360×620` Archival Stipple-Engraving WebP plates** preserving all 42 original 1909 English bottom titles cleanly inside precision-trimmed borders.
 
 ### Technologies
 
@@ -23,7 +23,7 @@ Version control: Git, GitHub
 
 - [AGENTS.md](AGENTS.md) — project guide for artificial-intelligence agents
 - [docs/specs](docs/specs) — feature specifications and acceptance criteria
-- [docs/decisions](docs/decisions) — architecture decision records (`ADR 0001`–`0008`)
+- [docs/decisions](docs/decisions) — architecture decision records (`ADR 0001`–`0009`)
 - [docs/design](docs/design) — visual language, typography and 1909 image credits
 - [docs/content](docs/content) — trilingual policy, Belarusian Tarot glossary and Telegram ecosystem notes
 - [docs/ops](docs/ops) — Vercel deployment and Telegram Mini App setup runbooks
@@ -39,7 +39,8 @@ Version control: Git, GitHub
 4. Launched production on Vercel (`arcanum`) — <https://arcanum-fate.vercel.app> ([docs/qa/2026-12-26-launch.md](docs/qa/2026-12-26-launch.md)).
 5. Transitioned to pixel-art observatory aesthetics (`ADR 0005` & `ADR 0006`): Amethyst & Gold palette anchored to the Nano Banana 3 Magician plate, two-ritual Altar, Handjet + `PixelType` display masks.
 6. **Consolidated v5 Pixel Observatory (`ADR 0007`):** Unified 3-voice typography, custom SVG pixel icon kit (`PixelIcons.tsx`), decomposed `RitualAltar` with 3-step stepper, `CardPeekModal`, visual elemental balance meter, mobile/Telegram top-bar controls, localized 78-card astrology, and upgraded `/deck`, `/deck/[slug]`, and `/grimoire`.
-7. **Archival Observatory & Living Aurelius (`ADR 0008`):** Replaced coarse `120×206` yellow/purple pixel cards with unified, cache-busted (`?v=6`) **360×620 supersampled Archival Stipple-Engraving WebP plates** and a matching 180°-symmetric astrolabe card back across all 78 cards (`0` crop anomalies, all `42` original 1909 bottom titles preserved cleanly); expanded Magician Aurelius into his complete 4:5 altar composition on an **8-frame `160×200` pixel-grid sprite sheet** (`aurelius-sheet.webp` with rock-steady stone arch, levitating `∞` halo, flickering chalice fire, natural blink, illuminated casting runes, and synchronized shooting-star/ember SVG VFX); applied NOCTRA-inspired observatory restraint (1px hairline-ruled ledgers, flanking hero coordinates, museum-grade `CardPlate` with `[↗]` cues, 3-column architectural footer); upgraded ritual UX with CSS 3D card-flip reveals, staggered cascade reveal, overlapping fanned deck + slot pips, spread geometry schematics, multi-card navigable `CardPeekModal` with inline flip preview, Codex `/` search + filter reset, and 100% browser-only `1080×1350` PNG reading-card export.
+7. **Archival Observatory & Living Aurelius (`ADR 0008`):** Replaced coarse `120×206` yellow/purple pixel cards with unified, cache-busted (`?v=6`) **360×620 supersampled Archival Stipple-Engraving WebP plates** and a matching 180°-symmetric astrolabe card back across all 78 cards (`0` crop anomalies, all `42` original 1909 bottom titles preserved cleanly); applied NOCTRA-inspired observatory restraint (1px hairline-ruled ledgers, flanking hero coordinates, museum-grade `CardPlate` with `[↗]` cues, 3-column architectural footer); upgraded ritual UX with CSS 3D card-flip reveals, staggered cascade reveal, overlapping fanned deck + slot pips, spread geometry schematics, multi-card navigable `CardPeekModal` with inline flip preview, Codex `/` search + filter reset, and 100% browser-only `1080×1350` PNG reading-card export.
+8. **Multi-Pose Animated Aurelius, Lo-Fi Audio & Canonical Controls (`ADR 0009`):** Upgraded Magician Aurelius to a pixel-locked **20-frame 5-pose `160×240` (`2:3`) sprite sheet** (`idle`, `picking`, `shuffling`, `casting`, `speaking`) plus **four silent pixel-aligned animated WebP spell clips** (`fire`, `galaxy`, `cosmos`, `orb`) choreographed across ritual phases and tap interactions; added a persistent cross-route **Lo-Fi Observatory Music Player** (`Mystic Draw` & `Golden Horizon`, paused by default, `localStorage` prefs only); consolidated Language, Theme, and Audio controls into one canonical sticky top bar (web `Header` / Telegram `.tgUtilityBar`) and removed the duplicate footer switcher.
 
 ### Pages
 
@@ -59,7 +60,6 @@ Version control: Git, GitHub
 ### To-dos
 
 - Expand seasonal spread rituals (Solstice & Equinox spreads)
-- Add optional subtle procedural Web Audio parchment-shuffle soundscape toggle (muted by default)
 
 ## Usage
 
@@ -98,7 +98,8 @@ pnpm format       # write Prettier formatting
 ```bash
 python3 scripts/generate-pixel-type.py      # 54 PixelType serif display masks (ru/be/en)
 python3 scripts/generate-tarot-art.py       # 78 360×620 archival stipple-engraving 1909 RWS plates + card back
-python3 scripts/generate-brand-assets.py    # 8-frame 160×200 Aurelius sprite sheet, 4:5 frames, icons, banners & mark.svg
+python3 scripts/generate-brand-assets.py         # 20-frame 5-pose 160×240 Aurelius sprite sheet, 3:4 & 2:3 frames, icons, banners & mark.svg
+python3 scripts/generate-magician-animations.py  # 4 silent pixel-aligned 160×240 animated WebP spell clips (requires GStreamer + source MP4s)
 python3 scripts/generate-og.py              # per-locale Open Graph plates (ru, be, en)
 python3 scripts/generate-telegram-assets.py # channel/group icons, post covers & 78 card JPEGs
 ```
@@ -120,8 +121,9 @@ git clone https://github.com/kuzminklk/arcanum
 ```text
 messages/               ru.json (source), be.json, en.json — trilingual UI strings
 public/
+  audio/                ambient lo-fi MP3 tracks (mystic-draw.mp3, golden-horizon.mp3)
   cards/                78 360×620 supersampled archival stipple-engraving 1909 RWS .webp plates + card-back.webp
-  brand/                mark.svg, magician-card.webp, aurelius-sheet.webp, aurelius-{idle,casting}.webp, bot icons & greetings
+  brand/                mark.svg, magician-card.webp, aurelius-sheet.webp, aurelius-anim-*.webp, aurelius-{idle,casting}.webp, bot icons & greetings
   cards-jpg/            78 static JPEG plates for Telegram Bot API sendPhoto
   fonts/                self-hosted Handjet variable woff2 subsets
   og/                   per-locale Open Graph images (ru.png, be.png, en.png)
@@ -136,6 +138,7 @@ src/app/
 src/components/
   altar/                modular RitualAltar, WizardStage, SpreadSetupPanel, DeckFanRibbon,
                         SpreadBoard, CardPeekModal, OracleReadingView, DirectAskPanel
+  audio/                persistent AudioPlayerProvider & compact pixel-observatory MusicPlayer
   brand/                PixelType, PixelIcons, Sigils (pixel mark, suit & spread glyphs)
   deck/                 DeckBrowser (suit/element filters + Random Arcana), CardDetailInteractive (plate flip)
   grimoire/             GrimoireJournal (thumbnails, search/filter, expandable Q&A, JSON export/import)
@@ -147,7 +150,7 @@ src/i18n/               routing, request config and navigation helpers
 src/lib/                Oracle engine, lunar astronomy, Grimoire storage, local PNG card export, Telegram SDK/HMAC helpers, SEO
 src/styles/             tokens.css, base.css, components.css, fonts.css
 tests/                  Vitest unit & contract tests (deck, astrology, oracle, lunar, Telegram auth/chat)
-docs/                   specs, decisions (ADR 0001–0008), design, content, ops, qa
+docs/                   specs, decisions (ADR 0001–0009), design, content, ops, qa
 ```
 
 ## Content & language policy

@@ -1,8 +1,8 @@
-# Visual language — Nocturnal Pixel Arcana (v6)
+# Visual language — Nocturnal Pixel Arcana (v7)
 
-Status: active (v6 — Archival Observatory & Living Pixel Arcana)  
+Status: active (v7 — Archival Observatory, Multi-Pose Animated Aurelius & Lo-Fi Audio)  
 Owner: designer  
-Related: [typography](typography.md) | [image credits](image-credits.md) | [tokens](../../src/styles/tokens.css) | [ADR 0006](../decisions/0006-amethyst-gold-system-and-two-rituals.md) | [ADR 0007](../decisions/0007-pixel-observatory-consolidation-and-design-system.md) | [ADR 0008](../decisions/0008-archival-stipple-plates-living-aurelius-and-noctra-polish.md)
+Related: [typography](typography.md) | [image credits](image-credits.md) | [tokens](../../src/styles/tokens.css) | [ADR 0006](../decisions/0006-amethyst-gold-system-and-two-rituals.md) | [ADR 0007](../decisions/0007-pixel-observatory-consolidation-and-design-system.md) | [ADR 0008](../decisions/0008-archival-stipple-plates-living-aurelius-and-noctra-polish.md) | [ADR 0009](../decisions/0009-multi-pose-animated-aurelius-lofi-player-and-canonical-controls.md)
 
 > A nocturnal 16-bit pixel-art observatory in two calibrated modes — Obsidian Night and Daylight Vellum — anchored by the Nano Banana 3 Magician plate and illuminated with strictly two accents: Alchemical Gold and Amethyst Purple.
 
@@ -12,7 +12,7 @@ Related: [typography](typography.md) | [image credits](image-credits.md) | [toke
 2. **True dark/light band alternation in both themes.** Alternating showcase sections use `.section-contrast`: in Night mode, `.section-contrast` flips to warm Archival Vellum (`#efe6d4`); in Daylight mode, it flips to Obsidian Night Sanctuary (`#15121c`) so contrast and rhythm remain dramatic in both modes.
 3. **Architectural observatory restraint + pixel craft.** Strictly `0px` sharp corners (`--radius: 0px`), NOCTRA-inspired 1px hairline-ruled ledgers (`.ledger-list`, `.ledger-row`) and `[↗]` diagonal pixel arrow cues (`PixelDiagonalArrowIcon`) on passive editorial surfaces, reserving `2px` pixel frames (`--border-pixel`), crisp pixel drop-offsets (`box-shadow: 4px 4px 0 0 var(--pixel-shadow)`), and corner crosshairs (`.plate-ticks`) for hero chambers, active cards, and hover/focus states. Pair build-time `PixelType` masks and custom integer-grid SVG pixel icons (`PixelIcons.tsx`) with nearest-neighbour `.pixelated` rendering strictly on Aurelius's pixel sprite and pixel masks.
 4. **Unified `360×620` Archival Stipple-Engraving 1909 Tarot pipeline.** All 78 December 1909 _Rider–Waite–Smith_ plates are precision-trimmed inside their printed ink borders (stripping flatbed scanner shadows while keeping all 42 original 1909 bottom title plaques unclipped), denoised against paper dust without softening ink linework, and supersampled (`464×810 → 348×608` + 6px observatory frame → `360×620`, WebP quality 84, versioned `?v=6`) in continuous Obsidian, Archival Vellum, Warm Stone, Twilight Amethyst, and Burnished Gold ramps with subtle 2px ordered micro-stipple texture and a matching 180°-symmetric astrolabe card back.
-5. **Telegram Mini App ergonomics first.** Respect `--safe-top`, `--safe-bottom`, and `--content-safe-top`, maintain `≥ 44px` tap targets, and surface compact Theme + Language switchers right at the top on mobile (`≤ 860px`) and inside Telegram Mini App (`[data-telegram='true']`) alongside the sticky bottom dock.
+5. **Telegram Mini App ergonomics & canonical controls first.** Respect `--safe-top`, `--safe-bottom`, and `--content-safe-top`, maintain comfortable tap targets, and place **Lo-Fi Audio + Language + Theme** once in the sticky top bar (`Header` on web, sticky `.tgUtilityBar` inside Telegram Mini App) alongside the sticky bottom dock — never duplicated in the footer.
 
 ## Palette & WCAG AA+ tokens
 
