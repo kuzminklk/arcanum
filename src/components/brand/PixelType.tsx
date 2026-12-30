@@ -25,8 +25,8 @@ interface PixelTypeProps {
 
 /**
  * Renders a build-time 1-bit pixel-serif alpha mask via CSS mask-image
- * so a single PNG adopts Night Ink, Daylight Vellum, or gold color seamlessly.
- * Real text remains mounted in `.sr-only` for SEO, selection, and screen readers.
+ * so a single PNG adopts Night Obsidian, Daylight Vellum, or gold color seamlessly.
+ * Real text remains mounted in `.sr-only` and `aria-label` for SEO, selection, and screen readers.
  */
 export function PixelType({
 	name,
@@ -59,6 +59,7 @@ export function PixelType({
 	return (
 		<Tag
 			id={id}
+			aria-label={text}
 			className={`${styles.root} ${stretch ? styles.stretch : ''} ${className}`}
 			style={cssVars}
 		>

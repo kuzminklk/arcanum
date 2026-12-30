@@ -1,6 +1,6 @@
 import type {Metadata, Viewport} from 'next';
 import Script from 'next/script';
-import {Cormorant_Garamond, Golos_Text, JetBrains_Mono, Prata} from 'next/font/google';
+import {Cormorant_Garamond, Golos_Text} from 'next/font/google';
 import {NextIntlClientProvider, hasLocale} from 'next-intl';
 import {getTranslations, setRequestLocale} from 'next-intl/server';
 import {notFound} from 'next/navigation';
@@ -11,13 +11,6 @@ import {TelegramProvider} from '@/components/telegram/TelegramProvider';
 import {getLunarTelemetry} from '@/lib/lunar';
 import {SITE, getSiteUrl} from '@/lib/site';
 import '../globals.css';
-
-const prata = Prata({
-	weight: '400',
-	subsets: ['latin', 'cyrillic'],
-	variable: '--font-prata',
-	display: 'swap',
-});
 
 const cormorant = Cormorant_Garamond({
 	weight: ['400', '500', '600'],
@@ -31,13 +24,6 @@ const golos = Golos_Text({
 	weight: ['400', '500', '600'],
 	subsets: ['latin', 'cyrillic'],
 	variable: '--font-golos',
-	display: 'swap',
-});
-
-const jetbrains = JetBrains_Mono({
-	weight: ['400', '500'],
-	subsets: ['latin', 'cyrillic'],
-	variable: '--font-jetbrains',
 	display: 'swap',
 });
 
@@ -56,7 +42,7 @@ export const viewport: Viewport = {
 	viewportFit: 'cover',
 	themeColor: [
 		{media: '(prefers-color-scheme: dark)', color: '#121017'},
-		{media: '(prefers-color-scheme: light)', color: '#f0e7d6'},
+		{media: '(prefers-color-scheme: light)', color: '#f1e9d9'},
 	],
 	colorScheme: 'dark light',
 };
@@ -105,7 +91,7 @@ export default async function LocaleLayout({children, params}: LocaleLayoutProps
 	const tNav = await getTranslations({locale, namespace: 'nav'});
 	const tMeta = await getTranslations({locale, namespace: 'meta'});
 	const lunar = getLunarTelemetry(new Date(), locale);
-	const lunarSummary = `${lunar.glyph} ${lunar.label} · ${lunar.illumination}%`;
+	const lunarSummary = `${lunar.label} · ${lunar.illumination}%`;
 	const baseUrl = getSiteUrl();
 
 	const jsonLd = {
@@ -129,9 +115,23 @@ export default async function LocaleLayout({children, params}: LocaleLayoutProps
 		<html
 			lang={locale}
 			suppressHydrationWarning
-			className={`${prata.variable} ${cormorant.variable} ${golos.variable} ${jetbrains.variable}`}
+			className={`${cormorant.variable} ${golos.variable}`}
 		>
 			<head>
+				<link
+					rel="preload"
+					href="/fonts/handjet-normal-cyrillic-100-900.woff2"
+					as="font"
+					type="font/woff2"
+					crossOrigin="anonymous"
+				/>
+				<link
+					rel="preload"
+					href="/fonts/handjet-normal-latin-100-900.woff2"
+					as="font"
+					type="font/woff2"
+					crossOrigin="anonymous"
+				/>
 				<script dangerouslySetInnerHTML={{__html: THEME_INIT_SCRIPT}} />
 				<Script
 					src="https://telegram.org/js/telegram-web-app.js"

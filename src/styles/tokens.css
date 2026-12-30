@@ -1,9 +1,13 @@
-/* Nocturnal Pixel Arcana — Unified Design Tokens (v3)
-   Palette distilled directly from the Magician plate: Obsidian Night & Daylight
-   Vellum base with strictly TWO accents — Alchemical Gold and Amethyst Purple. */
+/* Nocturnal Pixel Arcana — Consolidated Design Tokens (v5)
+   Two calibrated modes (Obsidian Night & Daylight Vellum) anchored to the
+   Nano Banana 3 Magician plate with strictly TWO accents:
+   Alchemical Gold and Amethyst Purple (WCAG AA+ across every token pair). */
 
 :root,
 [data-theme='dark'] {
+	color-scheme: dark;
+
+	/* Raw neutral primitives */
 	--ink-1000: #0a080e;
 	--ink-950: #121017;
 	--ink-900: #1b1724;
@@ -13,108 +17,122 @@
 	--vellum-100: #faf5e8;
 	--vellum-200: #e9e2cc;
 	--vellum-300: #d1c6b0;
-	--stone-400: #9e94a6;
+	--stone-400: #a59bad;
 
+	/* Raw accent primitives */
 	--gold-400: #ffd966;
 	--gold-500: #f0c43e;
 	--gold-800: #7a5700;
 
-	--purple-300: #bc96f5;
+	--purple-300: #c4a0f7;
 	--purple-400: #b284f2;
 	--purple-500: #9b63e8;
 	--purple-700: #5b2e96;
-	--purple-800: #53335f;
+	--purple-800: #4c2d5e;
 
+	/* Semantic surfaces */
 	--bg: var(--ink-950);
 	--bg-raised: var(--ink-900);
 	--bg-surface: var(--ink-850);
+	--bg-inset: var(--ink-1000);
 	--bg-alt: #f0e7d6;
 
+	/* Semantic ink */
 	--fg: var(--vellum-200);
 	--fg-strong: var(--vellum-100);
 	--fg-dim: var(--vellum-300);
 	--muted: var(--stone-400);
 
-	/* Accent 1 — Alchemical Gold (Yellow) */
+	/* Accent 1 — Alchemical Gold */
 	--accent: var(--gold-500);
 	--accent-bright: var(--gold-400);
 	--accent-ink: var(--ink-950);
-	--accent-text: #f2c94c;
-	--accent-soft: rgba(240, 196, 62, 0.13);
+	--accent-text: #f3cc54;
+	--accent-soft: rgba(240, 196, 62, 0.14);
 
-	/* Accent 2 — Amethyst (Purple) */
+	/* Accent 2 — Amethyst Purple */
 	--purple: var(--purple-500);
 	--purple-bright: var(--purple-400);
 	--purple-deep: var(--purple-800);
 	--purple-ink: var(--ink-950);
 	--purple-text: var(--purple-300);
-	--purple-soft: rgba(155, 99, 232, 0.14);
-	--purple-line: rgba(155, 99, 232, 0.46);
+	--purple-soft: rgba(155, 99, 232, 0.15);
+	--purple-line: rgba(178, 132, 242, 0.48);
 
+	/* Structural borders & pixel offset shadow */
 	--line: rgba(233, 226, 204, 0.16);
 	--line-strong: rgba(233, 226, 204, 0.34);
-	--line-gold: rgba(240, 196, 62, 0.5);
+	--line-gold: rgba(240, 196, 62, 0.52);
 	--pixel-shadow: #07050a;
-	--grain-opacity: 0.024;
+	--backdrop: rgba(10, 8, 14, 0.82);
+	--grain-opacity: 0.022;
 }
 
 [data-theme='light'] {
-	--bg: #f0e7d6;
-	--bg-raised: #e5dac4;
-	--bg-surface: #dad0b9;
-	--bg-alt: #dad0b9;
+	color-scheme: light;
+
+	--bg: #f1e9d9;
+	--bg-raised: #e6dbc5;
+	--bg-surface: #dbd0b8;
+	--bg-inset: #f7f1e4;
+	--bg-alt: #16131d;
 
 	--fg: #121017;
 	--fg-strong: #0a080e;
-	--fg-dim: #3b3245;
-	--muted: #5f5366;
+	--fg-dim: #382f42;
+	--muted: #5a4f63;
 
 	--accent: #e5b72f;
-	--accent-bright: #c99714;
+	--accent-bright: #c89412;
 	--accent-ink: #121017;
-	--accent-text: #7a5700;
+	--accent-text: #745200;
 	--accent-soft: rgba(229, 183, 47, 0.22);
 
 	--purple: #6f3db3;
 	--purple-bright: #5b2e96;
-	--purple-deep: #4c267e;
+	--purple-deep: #482378;
 	--purple-ink: #faf5e8;
-	--purple-text: #5b2e96;
+	--purple-text: #562b8f;
 	--purple-soft: rgba(91, 46, 150, 0.11);
-	--purple-line: rgba(91, 46, 150, 0.44);
+	--purple-line: rgba(91, 46, 150, 0.46);
 
 	--line: rgba(18, 16, 23, 0.17);
 	--line-strong: rgba(18, 16, 23, 0.34);
-	--line-gold: rgba(122, 87, 0, 0.46);
-	--pixel-shadow: rgba(18, 16, 23, 0.18);
-	--grain-opacity: 0.016;
+	--line-gold: rgba(116, 82, 0, 0.5);
+	--pixel-shadow: rgba(18, 16, 23, 0.2);
+	--backdrop: rgba(18, 16, 23, 0.72);
+	--grain-opacity: 0.015;
 }
 
 :root {
-	--font-pixel: 'Handjet', 'JetBrains Mono', ui-monospace, monospace;
-	--font-display: 'Handjet', var(--font-prata), Georgia, serif;
+	/* Hybrid Pixel-Observatory 3-Voice Typography:
+	   1) Display masks (PixelType) + Pixel UI/Headings/Telemetry (Handjet)
+	   2) Oracle & literary tarot voice (Cormorant Garamond)
+	   3) Readable UI descriptions & form inputs (Golos Text) */
+	--font-pixel: 'Handjet', ui-monospace, 'Courier New', monospace;
+	--font-display: var(--font-pixel);
+	--font-mono: var(--font-pixel);
 	--font-oracle: var(--font-cormorant), Georgia, serif;
 	--font-sans: var(--font-golos), -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-	--font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, Menlo, monospace;
 
 	--container: 1320px;
 	--container-narrow: 920px;
 	--gutter: clamp(1rem, 3.2vw, 2.75rem);
-	--section-y: clamp(2.75rem, 6vw, 5.5rem);
-	--header-h: 3.85rem;
+	--section-y: clamp(2.75rem, 6vw, 5.25rem);
+	--header-h: 3.9rem;
 
 	--safe-top: max(env(safe-area-inset-top, 0px), var(--tg-safe-top, 0px));
 	--safe-bottom: max(env(safe-area-inset-bottom, 0px), var(--tg-safe-bottom, 0px));
 	--content-safe-top: var(--tg-content-safe-top, 0px);
 
-	--text-xs: 0.75rem;
-	--text-sm: 0.875rem;
+	--text-xs: 0.78rem;
+	--text-sm: 0.89rem;
 	--text-base: 1rem;
 	--text-lg: 1.125rem;
 	--text-xl: 1.35rem;
-	--text-2xl: clamp(1.5rem, 2.7vw, 2.15rem);
-	--text-3xl: clamp(1.85rem, 4vw, 3rem);
-	--text-hero: clamp(2.1rem, 5vw, 3.9rem);
+	--text-2xl: clamp(1.48rem, 2.6vw, 2.1rem);
+	--text-3xl: clamp(1.85rem, 4vw, 2.95rem);
+	--text-hero: clamp(2.1rem, 5vw, 3.85rem);
 
 	--space-1: 0.25rem;
 	--space-2: 0.5rem;
@@ -128,9 +146,11 @@
 
 	/* Strictly 0px razor-sharp pixel-art geometry */
 	--radius: 0px;
+	--border-thin: 1px;
+	--border-pixel: 2px;
 	--dur-fast: 140ms;
-	--dur: 320ms;
-	--dur-slow: 600ms;
+	--dur: 300ms;
+	--dur-slow: 580ms;
 	--ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 	--ease-step: steps(4, end);
 }
