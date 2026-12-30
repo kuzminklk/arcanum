@@ -18,6 +18,159 @@ interface SpreadSetupPanelProps {
 	onBeginShuffle: () => void;
 }
 
+function SpreadBlueprintDiagram({spreadId}: {spreadId: SpreadId}) {
+	if (spreadId === 'daily') {
+		return (
+			<svg
+				width="38"
+				height="28"
+				viewBox="0 0 38 28"
+				fill="none"
+				shapeRendering="crispEdges"
+				aria-hidden="true"
+				className={styles.blueprintSvg}
+			>
+				<rect
+					x="13"
+					y="3"
+					width="12"
+					height="22"
+					fill="var(--accent-soft)"
+					stroke="var(--accent)"
+					strokeWidth="1"
+				/>
+				<rect x="18" y="13" width="2" height="2" fill="var(--accent-text)" />
+			</svg>
+		);
+	}
+	if (spreadId === 'triad') {
+		return (
+			<svg
+				width="48"
+				height="28"
+				viewBox="0 0 48 28"
+				fill="none"
+				shapeRendering="crispEdges"
+				aria-hidden="true"
+				className={styles.blueprintSvg}
+			>
+				{[3, 18, 33].map((x, idx) => (
+					<rect
+						key={x}
+						x={x}
+						y={idx === 1 ? 2 : 5}
+						width="11"
+						height="19"
+						fill={idx === 1 ? 'var(--accent-soft)' : 'var(--bg-raised)'}
+						stroke={idx === 1 ? 'var(--accent)' : 'var(--line-strong)'}
+						strokeWidth="1"
+					/>
+				))}
+			</svg>
+		);
+	}
+	if (spreadId === 'crossroads') {
+		return (
+			<svg
+				width="46"
+				height="34"
+				viewBox="0 0 46 34"
+				fill="none"
+				shapeRendering="crispEdges"
+				aria-hidden="true"
+				className={styles.blueprintSvg}
+			>
+				{/* 5-card observatory cross */}
+				<rect
+					x="19"
+					y="1"
+					width="8"
+					height="11"
+					fill="var(--bg-raised)"
+					stroke="var(--line-strong)"
+					strokeWidth="1"
+				/>
+				<rect
+					x="7"
+					y="11"
+					width="8"
+					height="11"
+					fill="var(--bg-raised)"
+					stroke="var(--line-strong)"
+					strokeWidth="1"
+				/>
+				<rect
+					x="19"
+					y="11"
+					width="8"
+					height="11"
+					fill="var(--accent-soft)"
+					stroke="var(--accent)"
+					strokeWidth="1"
+				/>
+				<rect
+					x="31"
+					y="11"
+					width="8"
+					height="11"
+					fill="var(--bg-raised)"
+					stroke="var(--line-strong)"
+					strokeWidth="1"
+				/>
+				<rect
+					x="19"
+					y="22"
+					width="8"
+					height="11"
+					fill="var(--purple-soft)"
+					stroke="var(--purple-line)"
+					strokeWidth="1"
+				/>
+			</svg>
+		);
+	}
+	// verdict (±): 3-card polarity balance (support / obstacle / verdict)
+	return (
+		<svg
+			width="48"
+			height="28"
+			viewBox="0 0 48 28"
+			fill="none"
+			shapeRendering="crispEdges"
+			aria-hidden="true"
+			className={styles.blueprintSvg}
+		>
+			<rect
+				x="3"
+				y="5"
+				width="11"
+				height="19"
+				fill="var(--accent-soft)"
+				stroke="var(--accent)"
+				strokeWidth="1"
+			/>
+			<rect
+				x="18"
+				y="5"
+				width="11"
+				height="19"
+				fill="var(--purple-soft)"
+				stroke="var(--purple-line)"
+				strokeWidth="1"
+			/>
+			<rect
+				x="33"
+				y="3"
+				width="11"
+				height="21"
+				fill="var(--bg-raised)"
+				stroke="var(--fg-strong)"
+				strokeWidth="1"
+			/>
+		</svg>
+	);
+}
+
 export function SpreadSetupPanel({
 	spreads,
 	activeSpread,
@@ -56,9 +209,12 @@ export function SpreadSetupPanel({
 				})}
 			</div>
 
-			{/* Active spread blueprint: clarifies slot structure before shuffling */}
+			{/* Active spread blueprint: visual pixel schematic + numbered slot hints */}
 			<div className={styles.spreadPreview}>
-				<p className={styles.spreadSubtitle}>{activeSpread.subtitle}</p>
+				<div className={styles.spreadPreviewTop}>
+					<SpreadBlueprintDiagram spreadId={activeSpread.id} />
+					<p className={styles.spreadSubtitle}>{activeSpread.subtitle}</p>
+				</div>
 				<div className={styles.spreadSlotHints}>
 					{activeSpread.positions.map((pos, idx) => (
 						<span key={pos.id} className={styles.slotHintPill}>

@@ -56,19 +56,17 @@ export default async function PrivacyPage({params}: PrivacyPageProps) {
 					intro={t('intro')}
 				/>
 
-				<div style={{display: 'flex', flexDirection: 'column', gap: '1.25rem'}}>
+				<ol className="ledger-list">
 					{sections.map((sec) => (
-						<article key={sec.number} className="panel">
-							<span className="mono" style={{color: 'var(--accent-text)'}}>
-								[{sec.number}]
-							</span>
-							<h2 style={{fontSize: '1.3rem', marginBlock: '0.3rem 0.55rem'}}>
-								{sec.title}
-							</h2>
-							<p style={{color: 'var(--fg-dim)'}}>{sec.body}</p>
-						</article>
+						<li key={sec.number} className="ledger-row">
+							<span className="ledger-index">[{sec.number}]</span>
+							<div className="ledger-body">
+								<h2 className="ledger-title">{sec.title}</h2>
+								<p className="ledger-copy">{sec.body}</p>
+							</div>
+						</li>
 					))}
-				</div>
+				</ol>
 
 				<div style={{marginTop: '2.5rem'}}>
 					<Link href="/" className="link-underline">

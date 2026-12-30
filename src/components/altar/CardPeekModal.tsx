@@ -1,6 +1,6 @@
 'use client';
 
-import {useEffect, useRef} from 'react';
+import {useEffect, useRef, useState} from 'react';
 import {useTranslations} from 'next-intl';
 import {Link} from '@/i18n/navigation';
 import type {Locale} from '@/i18n/routing';
@@ -8,35 +8,65 @@ import {ELEMENT_LABELS, SUIT_LABELS, formatAstrology, type TarotCard} from '@/co
 import {
 	PixelArrowIcon,
 	PixelCloseIcon,
+	PixelDiagonalArrowIcon,
 	PixelElementIcon,
 	PixelFlipIcon,
 	PixelSparkIcon,
 } from '@/components/brand/PixelIcons';
+import {triggerHaptic} from '@/lib/telegram';
 import styles from './CardPeekModal.module.css';
+
+export interface PeekCardItem {
+	card: TarotCard;
+	reversed: boolean;
+	positionLabel: string;
+}
 
 interface CardPeekModalProps {
 	locale: Locale;
-	card: TarotCard;
-	reversed: boolean;
-	positionLabel?: string;
+	items: PeekCardItem[];
+	activeIndex: number;
+	onSelectIndex: (nextIndex: number) => void;
 	onClose: () => void;
 }
 
 export function CardPeekModal({
 	locale,
-	card,
-	reversed,
-	positionLabel,
+	items,
+	activeIndex,
+	onSelectIndex,
 	onClose,
 }: CardPeekModalProps) {
 	const tAltar = useTranslations('altar');
 	const tCard = useTranslations('cardPage');
 	const closeBtnRef = useRef<HTMLButtonElement>(null);
 
+	const safeIdx = Math.max(0, Math.min(items.length - 1, activeIndex));
+	const activeItem = items[safeIdx];
+	const [flipOffset, setFlipOffset] = useState(false);
+
+	// Track active card slug so local flip preview resets cleanly on card navigation
+	const [prevCardKey, setPrevCardKey] = useState(`${activeItem?.card.slug ?? ''}-${safeIdx}`);
+	const currentCardKey = `${activeItem?.card.slug ?? ''}-${safeIdx}`;
+	if (currentCardKey !== prevCardKey) {
+		setPrevCardKey(currentCardKey);
+		setFlipOffset(false);
+	}
+
+	const canNavigate = items.length > 1;
+
 	useEffect(() => {
 		closeBtnRef.current?.focus();
 		const onKey = (e: KeyboardEvent) => {
-			if (e.key === 'Escape') onClose();
+			if (e.key === 'Escape') {
+				onClose();
+			} else if (canNavigate && e.key === 'ArrowLeft') {
+				e.preventDefault();
+				onSelectIndex((safeIdx - 1 + items.length) % items.length);
+			} else if (canNavigate && e.key === 'ArrowRight') {
+				e.preventDefault();
+				onSelectIndex((safeIdx + 1) % items.length);
+			}
 		};
 		const prevOverflow = document.body.style.overflow;
 		document.body.style.overflow = 'hidden';
@@ -45,7 +75,12 @@ export function CardPeekModal({
 			document.body.style.overflow = prevOverflow;
 			document.removeEventListener('keydown', onKey);
 		};
-	}, [onClose]);
+	}, [onClose, canNavigate, safeIdx, items.length, onSelectIndex]);
+
+	if (!activeItem) return null;
+
+	const {card, positionLabel} = activeItem;
+	const displayReversed = flipOffset ? !activeItem.reversed : activeItem.reversed;
 
 	return (
 		<div
@@ -61,23 +96,60 @@ export function CardPeekModal({
 				<div className={styles.topBar}>
 					<div className={styles.badges}>
 						{positionLabel ? <span className="tag">{positionLabel}</span> : null}
-						<span className={`tag ${reversed ? 'tag-purple' : 'tag-gold'}`}>
-							{reversed ? <PixelFlipIcon size={12} /> : <PixelSparkIcon size={12} />}
+						<span className={`tag ${displayReversed ? 'tag-purple' : 'tag-gold'}`}>
+							{displayReversed ? (
+								<PixelFlipIcon size={12} />
+							) : (
+								<PixelSparkIcon size={12} />
+							)}
 							<span>
 								{card.roman} ·{' '}
-								{reversed ? tAltar('reversedTag') : tAltar('uprightTag')}
+								{displayReversed ? tAltar('reversedTag') : tAltar('uprightTag')}
 							</span>
 						</span>
 					</div>
-					<button
-						ref={closeBtnRef}
-						type="button"
-						onClick={onClose}
-						aria-label={tAltar('closeInspectAria')}
-						className={styles.closeBtn}
-					>
-						<PixelCloseIcon size={16} />
-					</button>
+
+					<div className={styles.topActions}>
+						{canNavigate ? (
+							<div className={styles.navCluster}>
+								<button
+									type="button"
+									onClick={() => {
+										triggerHaptic({type: 'selection'});
+										onSelectIndex((safeIdx - 1 + items.length) % items.length);
+									}}
+									aria-label={tAltar('prevCardAria')}
+									className={styles.navBtn}
+								>
+									<PixelArrowIcon direction="left" size={13} />
+								</button>
+								<span className={styles.navCounter}>
+									{safeIdx + 1}/{items.length}
+								</span>
+								<button
+									type="button"
+									onClick={() => {
+										triggerHaptic({type: 'selection'});
+										onSelectIndex((safeIdx + 1) % items.length);
+									}}
+									aria-label={tAltar('nextCardAria')}
+									className={styles.navBtn}
+								>
+									<PixelArrowIcon direction="right" size={13} />
+								</button>
+							</div>
+						) : null}
+
+						<button
+							ref={closeBtnRef}
+							type="button"
+							onClick={onClose}
+							aria-label={tAltar('closeInspectAria')}
+							className={styles.closeBtn}
+						>
+							<PixelCloseIcon size={16} />
+						</button>
+					</div>
 				</div>
 
 				<div className={styles.body}>
@@ -86,12 +158,29 @@ export function CardPeekModal({
 							{/* eslint-disable-next-line @next/next/no-img-element */}
 							<img
 								src={card.image}
-								alt={`${card.copy.name} — ${reversed ? tAltar('reversedTag') : tAltar('uprightTag')}`}
+								alt={`${card.copy.name} — ${displayReversed ? tAltar('reversedTag') : tAltar('uprightTag')}`}
 								width={360}
 								height={620}
-								className={`${styles.plateImg} pixelated ${reversed ? styles.plateReversed : ''}`}
+								className={`${styles.plateImg} ${displayReversed ? styles.plateReversed : ''}`}
 							/>
 						</div>
+
+						<button
+							type="button"
+							onClick={() => {
+								setFlipOffset((prev) => !prev);
+								triggerHaptic({type: 'impact', style: 'light'});
+							}}
+							aria-pressed={flipOffset}
+							className={`btn btn--sm ${displayReversed ? 'btn-purple' : ''} ${styles.flipPreviewBtn}`}
+						>
+							<PixelFlipIcon size={13} />
+							<span>
+								{displayReversed
+									? tCard('flipUprightBtn')
+									: tCard('flipReversedBtn')}
+							</span>
+						</button>
 
 						<dl className={styles.metaList}>
 							<div className={styles.metaItem}>
@@ -132,12 +221,14 @@ export function CardPeekModal({
 							<h3
 								className="mono"
 								style={{
-									color: reversed ? 'var(--purple-text)' : 'var(--accent-text)',
+									color: displayReversed
+										? 'var(--purple-text)'
+										: 'var(--accent-text)',
 								}}
 							>
-								{reversed ? tCard('reversedTitle') : tCard('uprightTitle')}
+								{displayReversed ? tCard('reversedTitle') : tCard('uprightTitle')}
 							</h3>
-							<p>{reversed ? card.copy.reversed : card.copy.upright}</p>
+							<p>{displayReversed ? card.copy.reversed : card.copy.upright}</p>
 						</div>
 
 						<div className={styles.meaningBlock}>
@@ -160,7 +251,7 @@ export function CardPeekModal({
 						<div className={styles.footerRow}>
 							<Link href={`/deck/${card.slug}`} className="btn btn-gold btn--sm">
 								<span>{tAltar('openFullCodexBtn')}</span>
-								<PixelArrowIcon direction="right" size={13} />
+								<PixelDiagonalArrowIcon size={11} />
 							</Link>
 						</div>
 					</div>

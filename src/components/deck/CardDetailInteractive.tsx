@@ -47,7 +47,7 @@ export function CardDetailInteractive({locale, card}: CardDetailInteractiveProps
 						alt={card.copy.name}
 						width={360}
 						height={620}
-						className={`${styles.plateImg} pixelated ${isReversed ? styles.plateReversed : ''}`}
+						className={`${styles.plateImg} ${isReversed ? styles.plateReversed : ''}`}
 					/>
 					{isReversed ? (
 						<span className={`tag tag-purple ${styles.reversedOverlayTag}`}>

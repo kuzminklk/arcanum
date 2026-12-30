@@ -2,6 +2,7 @@ import {useTranslations} from 'next-intl';
 import {Link} from '@/i18n/navigation';
 import type {Locale} from '@/i18n/routing';
 import {AlchemicalMark} from '@/components/brand/Sigils';
+import {PixelDiagonalArrowIcon} from '@/components/brand/PixelIcons';
 import {PixelType} from '@/components/brand/PixelType';
 import {PreferencesControls} from '@/components/layout/PreferencesControls';
 import {SITE} from '@/lib/site';
@@ -18,6 +19,7 @@ export function Footer({locale}: {locale: Locale}) {
 					<PreferencesControls locale={locale} variant="footer" />
 				</div>
 
+				{/* NOCTRA-inspired 3-column architectural observatory footer */}
 				<div className={styles.grid}>
 					<div className={styles.brandCol}>
 						<div className={styles.brandRow}>
@@ -28,8 +30,8 @@ export function Footer({locale}: {locale: Locale}) {
 						<p className={styles.attribution}>{t('attribution')}</p>
 					</div>
 
-					<div className={styles.linksCol}>
-						<div className={styles.linksRow}>
+					<div className={styles.linksGroup}>
+						<div className={styles.linkList}>
 							<Link href="/credits" className="link-underline">
 								{t('creditsLink')}
 							</Link>
@@ -42,17 +44,22 @@ export function Footer({locale}: {locale: Locale}) {
 								rel="noopener noreferrer"
 								className="link-underline"
 							>
-								{t('studioLabel')}
+								<span>{t('studioLabel')}</span>
+								<PixelDiagonalArrowIcon size={10} />
 							</a>
 						</div>
-						<div className={styles.linksRow}>
+					</div>
+
+					<div className={styles.linksGroup}>
+						<div className={styles.linkList}>
 							<a
 								href={SITE.telegramBotUrl}
 								target="_blank"
 								rel="noopener noreferrer"
 								className="link-underline"
 							>
-								{SITE.telegramBotTitle[locale]}
+								<span>{SITE.telegramBotTitle[locale]}</span>
+								<PixelDiagonalArrowIcon size={10} />
 							</a>
 							<a
 								href={SITE.aureliumBotUrl}
@@ -60,7 +67,8 @@ export function Footer({locale}: {locale: Locale}) {
 								rel="noopener noreferrer"
 								className="link-underline"
 							>
-								{SITE.aureliumBotTitle[locale]}
+								<span>{SITE.aureliumBotTitle[locale]}</span>
+								<PixelDiagonalArrowIcon size={10} />
 							</a>
 							<a
 								href={SITE.telegramChannelUrl}
@@ -68,7 +76,10 @@ export function Footer({locale}: {locale: Locale}) {
 								rel="noopener noreferrer"
 								className="link-underline"
 							>
-								{t('channelLabel')}: {SITE.telegramChannelTitle[locale]}
+								<span>
+									{t('channelLabel')}: {SITE.telegramChannelTitle[locale]}
+								</span>
+								<PixelDiagonalArrowIcon size={10} />
 							</a>
 							<a
 								href={SITE.telegramGroupInviteUrl}
@@ -76,25 +87,23 @@ export function Footer({locale}: {locale: Locale}) {
 								rel="noopener noreferrer"
 								className="link-underline"
 							>
-								{t('groupLabel')}: {SITE.telegramGroupTitle[locale]}
-							</a>
-						</div>
-						<div className={styles.metaRow}>
-							<span>{t('locationLabel')}</span>
-							<span>·</span>
-							<span>{SITE.coordinates}</span>
-							<span>·</span>
-							<a href={`mailto:${SITE.email}`}>{SITE.email}</a>
-							<span>·</span>
-							<a
-								href={SITE.founderTelegramUrl}
-								target="_blank"
-								rel="noopener noreferrer"
-							>
-								{SITE.founderName[locale]}
+								<span>
+									{t('groupLabel')}: {SITE.telegramGroupTitle[locale]}
+								</span>
+								<PixelDiagonalArrowIcon size={10} />
 							</a>
 						</div>
 					</div>
+				</div>
+
+				{/* NOCTRA-inspired 1px-ruled telemetry strip */}
+				<div className={styles.telemetryStrip}>
+					<span>{t('locationLabel')}</span>
+					<span>{SITE.coordinates}</span>
+					<a href={`mailto:${SITE.email}`}>{SITE.email}</a>
+					<a href={SITE.founderTelegramUrl} target="_blank" rel="noopener noreferrer">
+						{SITE.founderName[locale]}
+					</a>
 				</div>
 
 				{/* NOCTRA-inspired monumental pixel-serif footer wordmark */}

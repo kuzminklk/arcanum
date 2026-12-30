@@ -2,9 +2,9 @@
 	"meta": {
 		"siteName": "Arcanum",
 		"homeTitle": "Arcanum — Tarot & AI Stargazer Aurelius",
-		"homeDescription": "Trilingual Tarot Telegram Mini App and pixel-art observatory: 78 16-bit 1909 plates in amethyst and gold, two clear rituals (card spread or direct dialogue), AI Magician Aurelius, and a local Grimoire.",
+		"homeDescription": "Trilingual Tarot Telegram Mini App and pixel observatory: 78 high-precision 1909 archival plates in amethyst and gold, two clear rituals (card spread or direct dialogue), animated AI Magician Aurelius, and a local Grimoire.",
 		"deckTitle": "Compendium of 78 Arcana",
-		"deckDescription": "Complete reference for all 78 pixel-art cards of Pamela Colman Smith’s 1909 Tarot: upright and reversed meanings, symbolism, astrology, and counsel.",
+		"deckDescription": "Complete reference for all 78 archival Tarot plates of Pamela Colman Smith’s 1909 deck: upright and reversed meanings, symbolism, astrology, and counsel.",
 		"grimoireTitle": "Personal Grimoire",
 		"grimoireDescription": "Your local browser-only journal of saved Tarot spreads and dialogues with Stargazer Aurelius.",
 		"creditsTitle": "Sources & Attribution",
@@ -30,7 +30,7 @@
 	"altar": {
 		"eyebrow": "Arcanum · Pixel Observatory",
 		"title": "Arcanum",
-		"subtitle": "Two rituals before Aurelius’s observatory: draw 16-bit 1909 Arcana or ask the Magician directly.",
+		"subtitle": "Two rituals before Aurelius’s observatory: draw archival 1909 Arcana plates or ask the Magician directly.",
 		"wizardGreeting": "Hail, traveller. I am Aurelius, keeper of the 78 Arcana. Choose a ritual below — draw from the deck or speak with me directly.",
 		"wizardGreetingNamed": "Welcome back, {name}. Choose a ritual below — draw pixel Arcana or ask me directly.",
 		"ritualModeLabel": "Choose a ritual",
@@ -85,6 +85,8 @@
 		"reversedTag": "Reversed",
 		"inspectCardBtn": "Inspect plate lore",
 		"closeInspectAria": "Close plate details",
+		"prevCardAria": "Previous drawn plate",
+		"nextCardAria": "Next drawn plate",
 		"openFullCodexBtn": "Open in 78 Codex",
 		"consultWizardBtn": "Consult Magician Aurelius",
 		"consultingStatus": "Aurelius weighs elemental dignities and plate correspondences…",
@@ -100,6 +102,8 @@
 		"saveGrimoireBtn": "Save to Grimoire",
 		"savedGrimoireTag": "Saved",
 		"shareTelegramBtn": "Share on Telegram",
+		"downloadImageBtn": "Save PNG",
+		"downloadingImage": "Rendering PNG…",
 		"copyReadingBtn": "Copy",
 		"copiedTag": "Copied",
 		"shareTextIntro": "✦ Arcanum · Reading by Magician Aurelius",
@@ -116,8 +120,8 @@
 	},
 	"home": {
 		"featuredNumber": "01",
-		"featuredTitle": "The Pixel 1909 Deck",
-		"featuredIntro": "All 78 plates of Pamela Colman Smith and Arthur Edward Waite’s London edition are margin-trimmed and rendered as crisp 16-bit pixel art (120×206) in obsidian, parchment, amethyst, and gold.",
+		"featuredTitle": "The 1909 Archival Deck",
+		"featuredIntro": "All 78 plates of Pamela Colman Smith and Arthur Edward Waite’s London edition are margin-trimmed and rendered as unified, razor-readable archival stipple engravings (360×620) in obsidian, vellum, amethyst, and burnished gold.",
 		"featuredStats": "22 Major · 56 Minor · 1909 Public Domain",
 		"featuredCta": "Explore All 78 Arcana",
 		"featuredSlugs": [
@@ -149,7 +153,7 @@
 		"disclaimer": "Readings are crafted for cultural entertainment, symbolic reflection, and personal contemplation, never as medical, legal, or financial advice."
 	},
 	"deckPage": {
-		"eyebrow": "Complete Compendium · 78 Pixel Plates",
+		"eyebrow": "Complete Compendium · 78 Archival Plates",
 		"title": "Codex of the Seventy-Eight Arcana",
 		"intro": "Study the iconography, astrological attributions, and upright and reversed facets of every Major and Minor Arcana plate.",
 		"searchPlaceholder": "Search name or keyword…",
@@ -162,6 +166,7 @@
 		"elementFilterLabel": "Filter by element",
 		"elementAll": "All elements",
 		"randomCardBtn": "Random Arcana",
+		"resetFiltersBtn": "Reset filters",
 		"countLabel": "Plates shown: {count}",
 		"noResults": "No plate matched your query. Try clearing the search or switching filters."
 	},
@@ -225,8 +230,8 @@
 			},
 			{
 				"number": "02",
-				"title": "16-bit Pixel Art (120×206) & Border-Free Magician Aurelius",
-				"body": "A reproducible Python + Pillow pipeline (scripts/generate-tarot-art.py) trims outer 1909 scan margins, separates chroma grain from pen inkwork, and renders all 78 plates as crisp 120×206 16-bit pixel art (×3 nearest-neighbour, 0.59 MiB total) in one 14-tone Amethyst & Gold palette (obsidian, stone, parchment, #9b63e8, #f0c43e). The signature Magician scene was created in Nano Banana 3, cropped border-free, and anchors Aurelius’s pixel-grid animation, icons, and Open Graph plates."
+				"title": "Archival Plates (360×620) & 8-Frame Animated Magician Aurelius",
+				"body": "A reproducible Python + NumPy + Pillow pipeline (scripts/generate-tarot-art.py) trims outer 1909 scan margins, suppresses paper grain without softening ink linework, and renders all 78 plates as unified high-precision 360×620 archival stipple engravings in obsidian, warm vellum, twilight amethyst, and burnished gold. The signature Magician scene was created in Nano Banana 3, framed border-free at 4:5, and brought to life on an 8-frame pixel-grid sprite sheet (160×200) with living chalice fire, levitating halo, natural blink, and starry night VFX."
 			},
 			{
 				"number": "03",

@@ -32,10 +32,22 @@ export function DeckFanRibbon({
 	return (
 		<div className={`grimoire-frame ${styles.fanChamber}`}>
 			<div className={styles.fanHeader}>
-				<span className="eyebrow">
-					<PixelSparkIcon size={14} />
-					<span>{t('deckReadyPrompt', {picked: pickedCount, total: totalCount})}</span>
-				</span>
+				<div className={styles.fanHeaderLeft}>
+					<span className="eyebrow">
+						<PixelSparkIcon size={14} />
+						<span>
+							{t('deckReadyPrompt', {picked: pickedCount, total: totalCount})}
+						</span>
+					</span>
+					<span className={styles.slotPips} aria-hidden="true">
+						{Array.from({length: totalCount}, (_, idx) => (
+							<span
+								key={idx}
+								className={`${styles.slotPip} ${idx < pickedCount ? styles.slotPipFilled : ''}`}
+							/>
+						))}
+					</span>
+				</div>
 
 				<div className={styles.fanControls}>
 					<button

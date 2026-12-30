@@ -2,7 +2,12 @@
 
 import {useTranslations} from 'next-intl';
 import type {DrawnCardState, SpreadDefinition, TarotCard} from '@/content/tarot';
-import {PixelEyeIcon, PixelFlipIcon, PixelSparkIcon} from '@/components/brand/PixelIcons';
+import {
+	PixelDiagonalArrowIcon,
+	PixelEyeIcon,
+	PixelFlipIcon,
+	PixelSparkIcon,
+} from '@/components/brand/PixelIcons';
 import styles from './RitualAltar.module.css';
 
 interface SpreadBoardProps {
@@ -10,7 +15,7 @@ interface SpreadBoardProps {
 	drawn: DrawnCardState[];
 	cardMap: Map<string, TarotCard>;
 	onRevealCard: (positionIndex: number) => void;
-	onInspectCard: (card: TarotCard, reversed: boolean, positionLabel: string) => void;
+	onInspectCard: (positionIndex: number) => void;
 }
 
 export function SpreadBoard({
@@ -27,6 +32,7 @@ export function SpreadBoard({
 			{spread.positions.map((pos, posIdx) => {
 				const item = drawn.find((d) => d.positionIndex === posIdx);
 				const card = item ? cardMap.get(item.slug) : undefined;
+				const isRevealed = Boolean(item?.revealed && card);
 
 				return (
 					<div key={pos.id} className={styles.slotColumn}>
@@ -43,38 +49,58 @@ export function SpreadBoard({
 									<PixelSparkIcon size={16} />
 									<span>{pos.prompt}</span>
 								</div>
-							) : item.revealed ? (
-								<button
-									type="button"
-									onClick={() => onInspectCard(card, item.reversed, pos.label)}
-									className={styles.revealedCardBtn}
-									aria-label={`${card.roman} ${card.copy.name} — ${t('inspectCardBtn')}`}
-								>
-									{/* eslint-disable-next-line @next/next/no-img-element */}
-									<img
-										src={card.image}
-										alt={`${card.copy.name} — ${item.reversed ? t('reversedTag') : t('uprightTag')}`}
-										width={360}
-										height={620}
-										className={`${styles.cardArt} pixelated ${item.reversed ? styles.cardArtReversed : ''}`}
-									/>
-								</button>
 							) : (
-								<button
-									type="button"
-									onClick={() => onRevealCard(posIdx)}
-									className={styles.unrevealedCardBtn}
-									aria-label={`${pos.label} — ${t('tapCardToReveal')}`}
-								>
-									<span className={styles.tapHint}>
-										<PixelEyeIcon size={13} />
-										<span>{t('tapCardToReveal')}</span>
-									</span>
-								</button>
+								<div className={styles.flipScene}>
+									<div
+										className={`${styles.flipCard} ${isRevealed ? styles.flipCardRevealed : ''}`}
+									>
+										{/* Back face (astrolabe card back) */}
+										<button
+											type="button"
+											onClick={() => onRevealCard(posIdx)}
+											disabled={isRevealed}
+											tabIndex={isRevealed ? -1 : 0}
+											aria-hidden={isRevealed}
+											className={`${styles.flipFace} ${styles.flipBackBtn}`}
+											aria-label={`${pos.label} — ${t('tapCardToReveal')}`}
+										>
+											<span className={styles.tapHint}>
+												<PixelEyeIcon size={13} />
+												<span>{t('tapCardToReveal')}</span>
+											</span>
+										</button>
+
+										{/* Front face (revealed 1909 archival Tarot plate) */}
+										<button
+											type="button"
+											onClick={() => onInspectCard(posIdx)}
+											disabled={!isRevealed}
+											tabIndex={isRevealed ? 0 : -1}
+											aria-hidden={!isRevealed}
+											className={`${styles.flipFace} ${styles.flipFrontBtn}`}
+											aria-label={`${card.roman} ${card.copy.name} — ${t('inspectCardBtn')}`}
+										>
+											{/* eslint-disable-next-line @next/next/no-img-element */}
+											<img
+												src={card.image}
+												alt={`${card.copy.name} — ${item.reversed ? t('reversedTag') : t('uprightTag')}`}
+												width={360}
+												height={620}
+												className={`${styles.cardArt} ${item.reversed ? styles.cardArtReversed : ''}`}
+											/>
+											<span
+												className={styles.inspectBadge}
+												aria-hidden="true"
+											>
+												<PixelDiagonalArrowIcon size={10} />
+											</span>
+										</button>
+									</div>
+								</div>
 							)}
 						</div>
 
-						{item?.revealed && card ? (
+						{isRevealed && card && item ? (
 							<div className={styles.cardCaption}>
 								<span
 									className={`tag ${item.reversed ? 'tag-purple' : 'tag-gold'}`}
@@ -87,7 +113,7 @@ export function SpreadBoard({
 								</span>
 								<button
 									type="button"
-									onClick={() => onInspectCard(card, item.reversed, pos.label)}
+									onClick={() => onInspectCard(posIdx)}
 									className={styles.cardNameLink}
 								>
 									{card.copy.name}

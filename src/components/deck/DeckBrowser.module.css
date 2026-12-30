@@ -18,7 +18,7 @@
 	align-items: center;
 	gap: 0.4rem;
 	padding: 0.45rem 0.85rem;
-	border: 2px solid var(--line-strong);
+	border: 1px solid var(--line-strong);
 	background-color: var(--bg-raised);
 	font-family: var(--font-pixel);
 	font-size: 0.94rem;
@@ -37,11 +37,17 @@
 	color: var(--fg-strong);
 }
 
-.filterBtnActive {
+.filterBtnActive,
+.filterBtnActive:hover {
 	border-color: var(--accent);
 	background-color: var(--accent);
 	color: var(--accent-ink);
 	font-weight: 600;
+}
+
+.filterBtnActive:hover {
+	border-color: var(--accent-bright);
+	background-color: var(--accent-bright);
 }
 
 .searchGroup {
@@ -65,7 +71,7 @@
 	justify-content: space-between;
 	gap: var(--space-3);
 	padding-block: var(--space-3);
-	margin-bottom: var(--space-5);
+	margin-bottom: var(--space-6);
 	border-top: 1px solid var(--line);
 	border-bottom: 1px solid var(--line);
 }
@@ -105,8 +111,39 @@
 	color: var(--purple-text);
 }
 
+.statusRight {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--space-4);
+}
+
+.resetFiltersBtn {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.35rem;
+	font-family: var(--font-pixel);
+	font-size: 0.84rem;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	color: var(--purple-text);
+	border-bottom: 1px solid var(--purple-line);
+	padding-bottom: 1px;
+}
+
+.resetFiltersBtn:hover {
+	color: var(--fg-strong);
+	border-color: var(--accent);
+}
+
 .countRow {
 	color: var(--muted);
+}
+
+.emptyState {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: var(--space-4);
 }
 
 .grid {

@@ -18,6 +18,7 @@ import {
 	PixelCardsIcon,
 	PixelCheckIcon,
 	PixelCopyIcon,
+	PixelDownloadIcon,
 	PixelEyeIcon,
 	PixelOrbIcon,
 	PixelResetIcon,
@@ -29,7 +30,7 @@ import {WizardStage, type WizardState} from '@/components/altar/WizardStage';
 import {SpreadSetupPanel} from '@/components/altar/SpreadSetupPanel';
 import {DeckFanRibbon} from '@/components/altar/DeckFanRibbon';
 import {SpreadBoard} from '@/components/altar/SpreadBoard';
-import {CardPeekModal} from '@/components/altar/CardPeekModal';
+import {CardPeekModal, type PeekCardItem} from '@/components/altar/CardPeekModal';
 import {OracleReadingView} from '@/components/altar/OracleReadingView';
 import {DirectAskPanel} from '@/components/altar/DirectAskPanel';
 import {useTypewriter} from '@/components/altar/useTypewriter';
@@ -40,7 +41,8 @@ import type {
 	OracleFollowUpResponse,
 	OracleReadingResponse,
 } from '@/lib/oracle-engine';
-import {getSiteUrl} from '@/lib/site';
+import {exportReadingCardPng} from '@/lib/reading-card-export';
+import {SITE, getSiteUrl} from '@/lib/site';
 import {openTelegramShare, triggerHaptic} from '@/lib/telegram';
 import styles from './RitualAltar.module.css';
 
@@ -49,12 +51,6 @@ type RitualMode = 'spread' | 'ask';
 interface ShuffledDeckItem {
 	slug: string;
 	reversed: boolean;
-}
-
-interface PeekTarget {
-	card: TarotCard;
-	reversed: boolean;
-	positionLabel: string;
 }
 
 function cryptoRandomInt(maxExclusive: number): number {
@@ -132,7 +128,8 @@ export function RitualAltar({locale, initialSpread, initialCardSlug}: RitualAlta
 	const [readingId, setReadingId] = useState<string | null>(null);
 	const [savedToGrimoire, setSavedToGrimoire] = useState(false);
 	const [copied, setCopied] = useState(false);
-	const [peekTarget, setPeekTarget] = useState<PeekTarget | null>(null);
+	const [exportingImage, setExportingImage] = useState(false);
+	const [peekPositionIndex, setPeekPositionIndex] = useState<number | null>(null);
 
 	// Direct dialogue ritual state
 	const [askInput, setAskInput] = useState('');
@@ -511,10 +508,44 @@ export function RitualAltar({locale, initialSpread, initialCardSlug}: RitualAlta
 
 	const handleRevealAll = () => {
 		triggerHaptic({type: 'impact', style: 'heavy'});
-		const nextDrawn = drawn.map((item) => ({...item, revealed: true}));
-		setDrawn(nextDrawn);
-		if (nextDrawn.length === activeSpread.cardCount && !reading) {
-			void requestOracleReading(nextDrawn);
+		const unrevealed = drawn.filter((d) => !d.revealed);
+		const reducedMotion =
+			typeof window !== 'undefined' &&
+			window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+		if (reducedMotion || unrevealed.length <= 1) {
+			const nextDrawn = drawn.map((item) => ({...item, revealed: true}));
+			setDrawn(nextDrawn);
+			if (nextDrawn.length === activeSpread.cardCount && !reading) {
+				void requestOracleReading(nextDrawn);
+			}
+			return;
+		}
+
+		// Crisp staggered cascade flip (130ms per plate)
+		const completed = drawn.map((item) => ({...item, revealed: true}));
+		unrevealed.forEach((target, stepIdx) => {
+			window.setTimeout(() => {
+				setDrawn((prev) =>
+					prev.map((item) =>
+						item.positionIndex === target.positionIndex
+							? {...item, revealed: true}
+							: item,
+					),
+				);
+				if (stepIdx > 0) {
+					triggerHaptic({type: 'selection'});
+				}
+			}, stepIdx * 130);
+		});
+
+		if (completed.length === activeSpread.cardCount && !reading) {
+			window.setTimeout(
+				() => {
+					void requestOracleReading(completed);
+				},
+				unrevealed.length * 130 + 180,
+			);
 		}
 	};
 
@@ -589,6 +620,41 @@ export function RitualAltar({locale, initialSpread, initialCardSlug}: RitualAlta
 			window.setTimeout(() => setCopied(false), 2400);
 		} catch {
 			// Ignore clipboard failures
+		}
+	};
+
+	const handleExportReadingImage = async () => {
+		if (!reading || exportingImage) return;
+		setExportingImage(true);
+		triggerHaptic({type: 'selection'});
+		try {
+			const cards = drawn.map((item) => {
+				const card = cardMap.get(item.slug) ?? deck[0];
+				const pos = activeSpread.positions[item.positionIndex] ?? activeSpread.positions[0];
+				return {
+					imageUrl: card.image,
+					roman: card.roman,
+					name: card.copy.name,
+					positionLabel: pos.label,
+					reversed: item.reversed,
+				};
+			});
+			const ok = await exportReadingCardPng({
+				brandTitle: SITE.brand[locale],
+				spreadTitle: activeSpread.title,
+				lunarLabel: reading.lunarLabel,
+				question,
+				excerpt: reading.unifiedMessage || reading.counsel || reading.synthesis,
+				reversedTag: t('reversedTag'),
+				uprightTag: t('uprightTag'),
+				footerNote: `${SITE.coordinates} · RWS 1909`,
+				cards,
+			});
+			if (ok) {
+				triggerHaptic({type: 'notification', status: 'success'});
+			}
+		} finally {
+			setExportingImage(false);
 		}
 	};
 
@@ -688,6 +754,28 @@ export function RitualAltar({locale, initialSpread, initialCardSlug}: RitualAlta
 		[activeSpread],
 	);
 
+	const revealedPeekItems = useMemo<Array<PeekCardItem & {positionIndex: number}>>(() => {
+		return drawn
+			.filter((d) => d.revealed)
+			.sort((a, b) => a.positionIndex - b.positionIndex)
+			.map((item) => {
+				const card = cardMap.get(item.slug);
+				if (!card) return null;
+				return {
+					positionIndex: item.positionIndex,
+					card,
+					reversed: item.reversed,
+					positionLabel: positionLabels[item.positionIndex] ?? '',
+				};
+			})
+			.filter((x): x is PeekCardItem & {positionIndex: number} => x !== null);
+	}, [drawn, cardMap, positionLabels]);
+
+	const activePeekIdx =
+		peekPositionIndex === null
+			? -1
+			: revealedPeekItems.findIndex((item) => item.positionIndex === peekPositionIndex);
+
 	const greetingText = user?.first_name
 		? t('wizardGreetingNamed', {name: user.first_name})
 		: t('wizardGreeting');
@@ -697,15 +785,27 @@ export function RitualAltar({locale, initialSpread, initialCardSlug}: RitualAlta
 	return (
 		<section className={styles.altarSection} aria-labelledby="altar-heading">
 			<div className="container">
+				{/* NOCTRA-inspired Observatory Hero Masthead with flanking telemetry */}
 				<div className={styles.masthead}>
-					<PixelType
-						name="hero.brand"
-						locale={locale}
-						text={t('title')}
-						as="h1"
-						id="altar-heading"
-						className={styles.pixelBrand}
-					/>
+					<div className={styles.mastheadRow}>
+						<span className={styles.mastheadSide} aria-hidden="true">
+							{SITE.coordinates}
+						</span>
+						<PixelType
+							name="hero.brand"
+							locale={locale}
+							text={t('title')}
+							as="h1"
+							id="altar-heading"
+							className={styles.pixelBrand}
+						/>
+						<span
+							className={`${styles.mastheadSide} ${styles.mastheadSideRight}`}
+							aria-hidden="true"
+						>
+							78 · RWS 1909
+						</span>
+					</div>
 					<p className={styles.heroSub}>{t('subtitle')}</p>
 				</div>
 
@@ -881,9 +981,8 @@ export function RitualAltar({locale, initialSpread, initialCardSlug}: RitualAlta
 									onSkipTyping={readingTyped.skip}
 									drawn={drawn}
 									cardMap={cardMap}
-									positionLabels={positionLabels}
-									onInspectCard={(card, reversed, positionLabel) =>
-										setPeekTarget({card, reversed, positionLabel})
+									onInspectCard={(positionIndex) =>
+										setPeekPositionIndex(positionIndex)
 									}
 								/>
 							) : phase === 'picking' ? (
@@ -970,6 +1069,19 @@ export function RitualAltar({locale, initialSpread, initialCardSlug}: RitualAlta
 											</button>
 											<button
 												type="button"
+												onClick={() => void handleExportReadingImage()}
+												disabled={exportingImage}
+												className="btn"
+											>
+												<PixelDownloadIcon size={14} />
+												<span>
+													{exportingImage
+														? t('downloadingImage')
+														: t('downloadImageBtn')}
+												</span>
+											</button>
+											<button
+												type="button"
 												onClick={handleCopyReading}
 												className="btn"
 											>
@@ -1020,16 +1132,14 @@ export function RitualAltar({locale, initialSpread, initialCardSlug}: RitualAlta
 					/>
 				) : null}
 
-				{/* Drawn Pixel Tarot Plates Grid */}
+				{/* Drawn Archival Tarot Plates Grid */}
 				{ritualMode === 'spread' && (phase === 'picking' || phase === 'reading') ? (
 					<SpreadBoard
 						spread={activeSpread}
 						drawn={drawn}
 						cardMap={cardMap}
 						onRevealCard={handleRevealCard}
-						onInspectCard={(card, reversed, positionLabel) =>
-							setPeekTarget({card, reversed, positionLabel})
-						}
+						onInspectCard={(positionIndex) => setPeekPositionIndex(positionIndex)}
 					/>
 				) : null}
 
@@ -1150,14 +1260,17 @@ export function RitualAltar({locale, initialSpread, initialCardSlug}: RitualAlta
 				) : null}
 			</div>
 
-			{/* In-place Card Inspection Sheet (preserves active spread reading) */}
-			{peekTarget ? (
+			{/* In-place Multi-Card Inspection Sheet (preserves active spread reading) */}
+			{activePeekIdx >= 0 ? (
 				<CardPeekModal
 					locale={locale}
-					card={peekTarget.card}
-					reversed={peekTarget.reversed}
-					positionLabel={peekTarget.positionLabel}
-					onClose={() => setPeekTarget(null)}
+					items={revealedPeekItems}
+					activeIndex={activePeekIdx}
+					onSelectIndex={(nextIdx) => {
+						const target = revealedPeekItems[nextIdx];
+						if (target) setPeekPositionIndex(target.positionIndex);
+					}}
+					onClose={() => setPeekPositionIndex(null)}
 				/>
 			) : null}
 		</section>

@@ -36,6 +36,49 @@
 	gap: var(--space-2);
 }
 
+.topActions {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--space-2);
+	flex-shrink: 0;
+}
+
+.navCluster {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	padding-right: var(--space-2);
+	border-right: 1px solid var(--line);
+}
+
+.navBtn {
+	width: 2.15rem;
+	height: 2.15rem;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	border: 1px solid var(--line-strong);
+	background-color: var(--bg);
+	color: var(--fg-strong);
+	transition:
+		border-color var(--dur-fast) var(--ease-out),
+		color var(--dur-fast) var(--ease-out);
+}
+
+.navBtn:hover {
+	border-color: var(--accent);
+	color: var(--accent-text);
+}
+
+.navCounter {
+	min-width: 2.4rem;
+	text-align: center;
+	font-family: var(--font-pixel);
+	font-size: 0.86rem;
+	font-variant-numeric: tabular-nums;
+	color: var(--muted);
+}
+
 .closeBtn {
 	width: 2.35rem;
 	height: 2.35rem;
@@ -89,10 +132,16 @@
 	height: auto;
 	aspect-ratio: 360 / 620;
 	object-fit: cover;
+	transition: transform var(--dur) var(--ease-out);
 }
 
 .plateReversed {
 	transform: rotate(180deg);
+}
+
+.flipPreviewBtn {
+	width: 100%;
+	max-width: 206px;
 }
 
 .metaList {

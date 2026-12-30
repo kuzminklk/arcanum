@@ -1,6 +1,6 @@
 'use client';
 
-import {useMemo, useState} from 'react';
+import {useEffect, useMemo, useRef, useState} from 'react';
 import {useTranslations} from 'next-intl';
 import {useRouter} from '@/i18n/navigation';
 import type {Locale} from '@/i18n/routing';
@@ -12,7 +12,7 @@ import {
 	type TarotSuit,
 } from '@/content/tarot';
 import {SuitGlyph} from '@/components/brand/Sigils';
-import {PixelElementIcon, PixelShuffleIcon} from '@/components/brand/PixelIcons';
+import {PixelElementIcon, PixelResetIcon, PixelShuffleIcon} from '@/components/brand/PixelIcons';
 import {CardPlate} from '@/components/ui/CardPlate';
 import {triggerHaptic} from '@/lib/telegram';
 import styles from './DeckBrowser.module.css';
@@ -25,9 +25,29 @@ const ELEMENTS: TarotElement[] = ['fire', 'water', 'air', 'earth'];
 export function DeckBrowser({cards, locale}: {cards: TarotCard[]; locale: Locale}) {
 	const t = useTranslations('deckPage');
 	const router = useRouter();
+	const searchInputRef = useRef<HTMLInputElement>(null);
 	const [suitFilter, setSuitFilter] = useState<SuitFilter>('all');
 	const [elementFilter, setElementFilter] = useState<ElementFilter>('all');
 	const [query, setQuery] = useState('');
+
+	// Desktop `/` shortcut focuses the Codex search bar smoothly
+	useEffect(() => {
+		const onKey = (e: KeyboardEvent) => {
+			if (
+				e.key === '/' &&
+				document.activeElement?.tagName !== 'INPUT' &&
+				document.activeElement?.tagName !== 'TEXTAREA'
+			) {
+				e.preventDefault();
+				searchInputRef.current?.focus();
+			}
+		};
+		document.addEventListener('keydown', onKey);
+		return () => document.removeEventListener('keydown', onKey);
+	}, []);
+
+	const hasActiveFilters =
+		suitFilter !== 'all' || elementFilter !== 'all' || query.trim().length > 0;
 
 	const filtered = useMemo(() => {
 		const q = query.trim().toLowerCase();
@@ -52,6 +72,13 @@ export function DeckBrowser({cards, locale}: {cards: TarotCard[]; locale: Locale
 		{id: 'swords', label: t('filterSwords'), suit: 'swords'},
 		{id: 'pentacles', label: t('filterPentacles'), suit: 'pentacles'},
 	];
+
+	const handleResetFilters = () => {
+		setSuitFilter('all');
+		setElementFilter('all');
+		setQuery('');
+		triggerHaptic({type: 'selection'});
+	};
 
 	const handleOpenRandom = () => {
 		const pool = filtered.length > 0 ? filtered : cards;
@@ -90,9 +117,15 @@ export function DeckBrowser({cards, locale}: {cards: TarotCard[]; locale: Locale
 				<div className={styles.searchGroup}>
 					<div className={styles.searchWrap}>
 						<input
+							ref={searchInputRef}
 							type="search"
 							value={query}
 							onChange={(e) => setQuery(e.target.value)}
+							onKeyDown={(e) => {
+								if (e.key === 'Escape' && query) {
+									setQuery('');
+								}
+							}}
 							placeholder={t('searchPlaceholder')}
 							aria-label={t('searchPlaceholder')}
 							className="field"
@@ -144,14 +177,34 @@ export function DeckBrowser({cards, locale}: {cards: TarotCard[]; locale: Locale
 					})}
 				</div>
 
-				<p className={`mono ${styles.countRow}`} aria-live="polite">
-					{t('countLabel', {count: filtered.length})}
-				</p>
+				<div className={styles.statusRight}>
+					{hasActiveFilters ? (
+						<button
+							type="button"
+							onClick={handleResetFilters}
+							className={styles.resetFiltersBtn}
+						>
+							<PixelResetIcon size={12} />
+							<span>{t('resetFiltersBtn')}</span>
+						</button>
+					) : null}
+					<p className={`mono ${styles.countRow}`} aria-live="polite">
+						{t('countLabel', {count: filtered.length})}
+					</p>
+				</div>
 			</div>
 
 			{filtered.length === 0 ? (
-				<div className="panel">
+				<div className={`panel ${styles.emptyState}`}>
 					<p>{t('noResults')}</p>
+					<button
+						type="button"
+						onClick={handleResetFilters}
+						className="btn btn-gold btn--sm"
+					>
+						<PixelResetIcon size={13} />
+						<span>{t('resetFiltersBtn')}</span>
+					</button>
 				</div>
 			) : (
 				<div className={styles.grid}>

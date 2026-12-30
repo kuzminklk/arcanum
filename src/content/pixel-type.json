@@ -26,13 +26,13 @@
 		},
 		"home.featured": {
 			"src": "/type/ru/home-featured.png",
-			"w": 746,
+			"w": 690,
 			"h": 70,
 			"block": 2,
 			"mobile": {
 				"src": "/type/ru/home-featured-mobile.png",
-				"w": 348,
-				"h": 110,
+				"w": 362,
+				"h": 118,
 				"block": 2
 			}
 		},
@@ -136,13 +136,13 @@
 		},
 		"home.featured": {
 			"src": "/type/be/home-featured.png",
-			"w": 732,
+			"w": 680,
 			"h": 70,
 			"block": 2,
 			"mobile": {
 				"src": "/type/be/home-featured-mobile.png",
-				"w": 350,
-				"h": 110,
+				"w": 354,
+				"h": 118,
 				"block": 2
 			}
 		},
@@ -246,12 +246,12 @@
 		},
 		"home.featured": {
 			"src": "/type/en/home-featured.png",
-			"w": 486,
+			"w": 576,
 			"h": 70,
 			"block": 2,
 			"mobile": {
 				"src": "/type/en/home-featured-mobile.png",
-				"w": 292,
+				"w": 288,
 				"h": 102,
 				"block": 2
 			}

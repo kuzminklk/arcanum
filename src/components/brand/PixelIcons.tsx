@@ -576,6 +576,27 @@ export function PixelArrowIcon({
 	);
 }
 
+export function PixelDiagonalArrowIcon({size = 13, className}: IconProps) {
+	return (
+		<PixelGrid
+			size={size}
+			className={className}
+			palette={{a: 'currentColor'}}
+			rows={[
+				'..aaaaaaa',
+				'.......aa',
+				'......a.a',
+				'.....a..a',
+				'....a...a',
+				'...a....a',
+				'..a......',
+				'.a.......',
+				'.........',
+			]}
+		/>
+	);
+}
+
 export function PixelElementIcon({
 	element,
 	size = 15,

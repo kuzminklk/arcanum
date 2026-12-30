@@ -4,7 +4,7 @@ import {useMemo, useRef, useState, useSyncExternalStore, type ChangeEvent} from 
 import {useTranslations} from 'next-intl';
 import {Link} from '@/i18n/navigation';
 import type {Locale} from '@/i18n/routing';
-import {getSpreads, type SpreadId} from '@/content/tarot';
+import {getCardImageUrl, getSpreads, type SpreadId} from '@/content/tarot';
 import {
 	PixelCheckIcon,
 	PixelCopyIcon,
@@ -24,7 +24,8 @@ import {
 	subscribeGrimoire,
 	type SavedGrimoireEntry,
 } from '@/lib/grimoire-storage';
-import {getSiteUrl} from '@/lib/site';
+import {exportReadingCardPng} from '@/lib/reading-card-export';
+import {SITE, getSiteUrl} from '@/lib/site';
 import {openTelegramShare, triggerHaptic} from '@/lib/telegram';
 import styles from './GrimoireJournal.module.css';
 
@@ -44,6 +45,7 @@ export function GrimoireJournal({locale}: {locale: Locale}) {
 	const [query, setQuery] = useState('');
 	const [confirmingClear, setConfirmingClear] = useState(false);
 	const [copiedId, setCopiedId] = useState<string | null>(null);
+	const [exportingId, setExportingId] = useState<string | null>(null);
 	const [importStatus, setImportStatus] = useState<{ok: boolean; message: string} | null>(null);
 
 	const filtered = useMemo(() => {
@@ -127,6 +129,36 @@ export function GrimoireJournal({locale}: {locale: Locale}) {
 	const handleShareEntry = (entry: SavedGrimoireEntry) => {
 		triggerHaptic({type: 'selection'});
 		openTelegramShare(`${getSiteUrl()}/${locale}`, formatEntryText(entry));
+	};
+
+	const handleExportEntryPng = async (entry: SavedGrimoireEntry) => {
+		if (exportingId) return;
+		setExportingId(entry.id);
+		triggerHaptic({type: 'selection'});
+		try {
+			const ok = await exportReadingCardPng({
+				brandTitle: SITE.brand[locale],
+				spreadTitle: entry.spreadTitle,
+				lunarLabel: entry.lunarLabel,
+				question: entry.question,
+				excerpt: entry.unifiedMessage || entry.counsel || entry.synthesis,
+				reversedTag: tAltar('reversedTag'),
+				uprightTag: tAltar('uprightTag'),
+				footerNote: `${SITE.coordinates} · RWS 1909`,
+				cards: entry.cards.map((c) => ({
+					imageUrl: getCardImageUrl(c.slug),
+					roman: c.roman,
+					name: c.name,
+					positionLabel: c.positionLabel,
+					reversed: c.reversed,
+				})),
+			});
+			if (ok) {
+				triggerHaptic({type: 'notification', status: 'success'});
+			}
+		} finally {
+			setExportingId(null);
+		}
 	};
 
 	const hiddenFileInput = (
@@ -303,12 +335,12 @@ export function GrimoireJournal({locale}: {locale: Locale}) {
 								>
 									{/* eslint-disable-next-line @next/next/no-img-element */}
 									<img
-										src={`/cards/${c.slug}.webp`}
+										src={getCardImageUrl(c.slug)}
 										alt=""
 										width={44}
 										height={76}
 										loading="lazy"
-										className={`${styles.miniThumb} pixelated ${c.reversed ? styles.miniThumbReversed : ''}`}
+										className={`${styles.miniThumb} ${c.reversed ? styles.miniThumbReversed : ''}`}
 									/>
 									<span className={styles.miniMeta}>
 										<span className={styles.miniPos}>{c.positionLabel}</span>
@@ -367,6 +399,19 @@ export function GrimoireJournal({locale}: {locale: Locale}) {
 									<PixelCopyIcon size={13} />
 								)}
 								<span>{copiedId === entry.id ? t('copiedTag') : t('copyBtn')}</span>
+							</button>
+							<button
+								type="button"
+								onClick={() => void handleExportEntryPng(entry)}
+								disabled={exportingId === entry.id}
+								className="btn btn--sm"
+							>
+								<PixelDownloadIcon size={13} />
+								<span>
+									{exportingId === entry.id
+										? tAltar('downloadingImage')
+										: tAltar('downloadImageBtn')}
+								</span>
 							</button>
 							<button
 								type="button"

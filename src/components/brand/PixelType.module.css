@@ -1,6 +1,6 @@
 .root {
 	display: block;
-	width: 100%;
+	width: min(100%, var(--pt-w));
 	max-width: var(--pt-w);
 	line-height: 1;
 }

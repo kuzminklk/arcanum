@@ -6,7 +6,7 @@ import {routing, type Locale} from '@/i18n/routing';
 import {SUIT_LABELS, getCardBySlug} from '@/content/tarot';
 import {RitualAltar} from '@/components/altar/RitualAltar';
 import {PixelType} from '@/components/brand/PixelType';
-import {PixelArrowIcon, PixelCodexIcon} from '@/components/brand/PixelIcons';
+import {PixelCodexIcon, PixelDiagonalArrowIcon} from '@/components/brand/PixelIcons';
 import {CardPlate} from '@/components/ui/CardPlate';
 import {pageMetadata} from '@/lib/seo';
 import styles from './home.module.css';
@@ -80,7 +80,7 @@ export default async function HomePage({params, searchParams}: HomePageProps) {
 						</div>
 						<Link href="/deck" className="btn btn-gold">
 							<span>{tHome('featuredCta')}</span>
-							<PixelArrowIcon direction="right" size={14} />
+							<PixelDiagonalArrowIcon size={12} />
 						</Link>
 					</div>
 
@@ -102,48 +102,52 @@ export default async function HomePage({params, searchParams}: HomePageProps) {
 
 			<section className="section" aria-labelledby="oracle-about-heading">
 				<div className="container">
+					{/* NOCTRA-inspired Observatory Manifesto statement */}
+					<div className={styles.manifestoBand}>
+						<div className={styles.manifestoMeta}>
+							<span className={styles.indexNum}>[{tHome('oracleNumber')}]</span>
+							<PixelType
+								name="home.oracle"
+								locale={locale}
+								text={tHome('oracleTitle')}
+								as="h2"
+								id="oracle-about-heading"
+								className={styles.sectionTitle}
+							/>
+						</div>
+						<p className={styles.manifestoLead}>{tHome('oracleLead')}</p>
+					</div>
+
 					<div className={styles.oracleGrid}>
 						<div className={`${styles.oraclePlateWrap} plate-ticks`}>
 							{/* eslint-disable-next-line @next/next/no-img-element */}
 							<img
-								src="/brand/magician-card.webp"
+								src="/brand/magician-card.webp?v=6"
 								alt=""
 								width={480}
-								height={640}
+								height={600}
 								loading="lazy"
 								className={`${styles.oraclePlate} pixelated`}
 							/>
 						</div>
 
 						<div className={styles.oracleCopy}>
-							<span className={styles.indexNum}>[{tHome('oracleNumber')}]</span>
-							<div className={styles.oracleTitleWrap}>
-								<PixelType
-									name="home.oracle"
-									locale={locale}
-									text={tHome('oracleTitle')}
-									as="h2"
-									id="oracle-about-heading"
-									className={styles.sectionTitle}
-								/>
-							</div>
-							<p className="oracle-voice">{tHome('oracleLead')}</p>
 							<p className={styles.oracleBody}>{tHome('oracleBody')}</p>
 
-							<ol className={styles.pillarsList}>
+							<ol className="ledger-list">
 								{pillars.map((pillar, idx) => (
-									<li key={pillar.title} className={`panel ${styles.pillarRow}`}>
+									<li key={pillar.title} className="ledger-row">
 										<span
-											className={styles.pillarIndex}
+											className="ledger-index"
 											style={{
 												color: pillarAccents[idx % pillarAccents.length],
 											}}
 										>
 											[0{idx + 1}]
 										</span>
-										<div className={styles.pillarText}>
-											<h3 className={styles.pillarTitle}>{pillar.title}</h3>
-											<p className={styles.pillarBody}>{pillar.body}</p>
+										<div className="ledger-body">
+											<h3 className="ledger-title">{pillar.title}</h3>
+											<p className="ledger-copy">{pillar.body}</p>
 										</div>
 									</li>
 								))}

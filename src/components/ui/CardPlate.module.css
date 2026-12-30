@@ -1,19 +1,48 @@
+/* Museum-grade NOCTRA-inspired specimen plate:
+   calm 1px hairline at rest so the 1909 archival artwork breathes,
+   activating crisp gold frame + corner crosshairs + [↗] cue on hover/focus. */
 .card {
+	position: relative;
 	display: flex;
 	flex-direction: column;
 	background-color: var(--bg-raised);
-	border: 2px solid var(--line-strong);
-	box-shadow: 3px 3px 0 0 var(--pixel-shadow);
+	border: 1px solid var(--line-strong);
 	transition:
 		border-color var(--dur-fast) var(--ease-out),
 		transform var(--dur-fast) var(--ease-out),
-		box-shadow var(--dur-fast) var(--ease-out);
+		box-shadow var(--dur-fast) var(--ease-out),
+		background-color var(--dur-fast) var(--ease-out);
 }
 
-.card:hover {
-	border-color: var(--accent);
-	transform: translate(-2px, -2px);
-	box-shadow: 5px 5px 0 0 var(--pixel-shadow);
+.card::after {
+	content: '';
+	position: absolute;
+	inset: -2px;
+	pointer-events: none;
+	opacity: 0;
+	transition: opacity var(--dur-fast) var(--ease-out);
+	background:
+		linear-gradient(to right, var(--accent) 8px, transparent 8px) 0 0 / 100% 2px no-repeat,
+		linear-gradient(to bottom, var(--accent) 8px, transparent 8px) 0 0 / 2px 100% no-repeat,
+		linear-gradient(to left, var(--accent) 8px, transparent 8px) 100% 0 / 100% 2px no-repeat,
+		linear-gradient(to bottom, var(--accent) 8px, transparent 8px) 100% 0 / 2px 100% no-repeat,
+		linear-gradient(to right, var(--accent) 8px, transparent 8px) 0 100% / 100% 2px no-repeat,
+		linear-gradient(to top, var(--accent) 8px, transparent 8px) 0 100% / 2px 100% no-repeat,
+		linear-gradient(to left, var(--accent) 8px, transparent 8px) 100% 100% / 100% 2px no-repeat,
+		linear-gradient(to top, var(--accent) 8px, transparent 8px) 100% 100% / 2px 100% no-repeat;
+}
+
+.card:hover,
+.card:focus-visible {
+	border-color: var(--line-gold);
+	background-color: var(--bg-surface);
+	transform: translateY(-3px);
+	box-shadow: 4px 4px 0 0 var(--pixel-shadow);
+}
+
+.card:hover::after,
+.card:focus-visible::after {
+	opacity: 1;
 }
 
 .plateWrap {
@@ -27,6 +56,11 @@
 	width: 100%;
 	height: 100%;
 	object-fit: cover;
+	transition: transform var(--dur) var(--ease-out);
+}
+
+.card:hover .plateImg {
+	transform: scale(1.018);
 }
 
 .body {
@@ -46,8 +80,11 @@
 	align-items: center;
 	justify-content: space-between;
 	gap: var(--space-2);
+	padding-bottom: 4px;
+	margin-bottom: 2px;
+	border-bottom: 1px solid var(--line);
 	font-family: var(--font-pixel);
-	font-size: 0.85rem;
+	font-size: 0.82rem;
 	letter-spacing: 0.08em;
 	text-transform: uppercase;
 	font-variant-numeric: tabular-nums;
@@ -62,6 +99,13 @@
 	color: var(--purple-text);
 }
 
+.titleRow {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: var(--space-2);
+}
+
 .title {
 	font-family: var(--font-pixel);
 	font-weight: 600;
@@ -72,6 +116,29 @@
 
 .compact .title {
 	font-size: 1.02rem;
+}
+
+.cornerCue {
+	display: inline-flex;
+	align-items: center;
+	gap: 1px;
+	flex-shrink: 0;
+	font-family: var(--font-pixel);
+	font-size: 0.78rem;
+	line-height: 1;
+	color: var(--muted);
+	opacity: 0.55;
+	transition:
+		color var(--dur-fast) var(--ease-out),
+		opacity var(--dur-fast) var(--ease-out),
+		transform var(--dur-fast) var(--ease-out);
+}
+
+.card:hover .cornerCue,
+.card:focus-visible .cornerCue {
+	color: var(--accent-text);
+	opacity: 1;
+	transform: translate(1px, -1px);
 }
 
 .epithet {

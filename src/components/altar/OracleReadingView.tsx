@@ -27,8 +27,7 @@ interface OracleReadingViewProps {
 	onSkipTyping: () => void;
 	drawn: DrawnCardState[];
 	cardMap: Map<string, TarotCard>;
-	positionLabels: string[];
-	onInspectCard: (card: TarotCard, reversed: boolean, positionLabel: string) => void;
+	onInspectCard: (positionIndex: number) => void;
 }
 
 const ELEMENT_ORDER: TarotElement[] = ['fire', 'water', 'air', 'earth', 'spirit'];
@@ -41,7 +40,6 @@ export function OracleReadingView({
 	onSkipTyping,
 	drawn,
 	cardMap,
-	positionLabels,
 	onInspectCard,
 }: OracleReadingViewProps) {
 	const t = useTranslations('altar');
@@ -137,12 +135,11 @@ export function OracleReadingView({
 				{drawn.map((item) => {
 					const card = cardMap.get(item.slug);
 					if (!card) return null;
-					const posLabel = positionLabels[item.positionIndex] ?? '';
 					return (
 						<button
 							key={card.slug}
 							type="button"
-							onClick={() => onInspectCard(card, item.reversed, posLabel)}
+							onClick={() => onInspectCard(item.positionIndex)}
 							className={`tag ${item.reversed ? 'tag-purple' : 'tag-gold'} ${styles.refBtn}`}
 						>
 							<span>

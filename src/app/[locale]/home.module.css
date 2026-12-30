@@ -5,6 +5,8 @@
 	justify-content: space-between;
 	gap: var(--space-4);
 	margin-bottom: var(--space-8);
+	padding-bottom: var(--space-6);
+	border-bottom: 1px solid var(--line);
 }
 
 .headingBlock {
@@ -25,7 +27,7 @@
 	font-family: var(--font-pixel);
 	font-weight: 600;
 	font-size: 0.96rem;
-	letter-spacing: 0.04em;
+	letter-spacing: 0.05em;
 	font-variant-numeric: tabular-nums;
 	color: var(--accent-text);
 }
@@ -55,25 +57,67 @@
 @media (max-width: 580px) {
 	.featuredGrid {
 		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: var(--space-3);
+	}
+}
+
+/* NOCTRA-inspired editorial manifesto header above the two-column observatory plate & ledger */
+.manifestoBand {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+	gap: var(--space-8);
+	align-items: end;
+	padding-bottom: var(--space-8);
+	margin-bottom: var(--space-8);
+	border-bottom: 1px solid var(--line);
+}
+
+@media (max-width: 860px) {
+	.manifestoBand {
+		grid-template-columns: 1fr;
+		gap: var(--space-4);
+		padding-bottom: var(--space-6);
+		margin-bottom: var(--space-6);
+	}
+}
+
+.manifestoMeta {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-3);
+}
+
+.manifestoLead {
+	font-family: var(--font-oracle);
+	font-size: clamp(1.32rem, 2.25vw, 1.72rem);
+	line-height: 1.44;
+	color: var(--fg-strong);
+	text-indent: clamp(0rem, 4vw, 3.2rem);
+}
+
+@media (max-width: 860px) {
+	.manifestoLead {
+		text-indent: 0;
 	}
 }
 
 .oracleGrid {
 	display: grid;
-	grid-template-columns: minmax(240px, 320px) minmax(0, 1fr);
-	gap: var(--space-8);
+	grid-template-columns: minmax(240px, 310px) minmax(0, 1fr);
+	gap: var(--space-10);
 	align-items: start;
 }
 
 @media (max-width: 860px) {
 	.oracleGrid {
 		grid-template-columns: 1fr;
+		gap: var(--space-6);
 	}
 }
 
 .oraclePlateWrap {
 	width: 100%;
-	max-width: 320px;
+	max-width: 310px;
 	border: 2px solid var(--line-gold);
 	background-color: var(--ink-950);
 	box-shadow: 4px 4px 0 0 var(--pixel-shadow);
@@ -82,73 +126,27 @@
 .oraclePlate {
 	width: 100%;
 	height: auto;
-	aspect-ratio: 3 / 4;
+	aspect-ratio: 4 / 5;
 	object-fit: cover;
 }
 
 .oracleCopy {
 	display: flex;
 	flex-direction: column;
-	gap: var(--space-4);
+	gap: var(--space-6);
 	min-width: 0;
-}
-
-.oracleTitleWrap {
-	margin-top: calc(var(--space-1) * -1);
 }
 
 .oracleBody {
 	color: var(--fg-dim);
-	max-width: 68ch;
-}
-
-/* Spacious architectural ledger rows — no cramped narrow 3-column wrapping */
-.pillarsList {
-	display: flex;
-	flex-direction: column;
-	gap: var(--space-3);
-	margin-top: var(--space-2);
-}
-
-.pillarRow {
-	display: grid;
-	grid-template-columns: 44px minmax(0, 1fr);
-	gap: var(--space-4);
-	align-items: start;
-	padding: var(--space-4) var(--space-5);
-}
-
-.pillarIndex {
-	font-family: var(--font-pixel);
-	font-weight: 600;
-	font-size: 0.96rem;
-	letter-spacing: 0.04em;
-	font-variant-numeric: tabular-nums;
-	padding-top: 2px;
-}
-
-.pillarText {
-	display: flex;
-	flex-direction: column;
-	gap: var(--space-1);
-	min-width: 0;
-}
-
-.pillarTitle {
-	font-size: 1.15rem;
-	color: var(--fg-strong);
-}
-
-.pillarBody {
-	font-size: var(--text-sm);
-	color: var(--fg-dim);
-	line-height: 1.55;
+	font-size: var(--text-base);
+	line-height: 1.66;
+	max-width: 66ch;
 }
 
 .disclaimer {
-	margin-top: var(--space-2);
-	padding-top: var(--space-4);
-	border-top: 1px solid var(--line);
+	padding-top: var(--space-2);
 	font-size: var(--text-sm);
 	color: var(--muted);
+	line-height: 1.55;
 }
