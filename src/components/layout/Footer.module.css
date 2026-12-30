@@ -21,22 +21,6 @@
 	gap: var(--space-6);
 }
 
-.preferencesRow {
-	display: none;
-	padding-bottom: var(--space-5);
-	border-bottom: 1px solid var(--line);
-}
-
-:global(html[data-telegram='true']) .preferencesRow {
-	display: flex;
-}
-
-@media (max-width: 860px) {
-	.preferencesRow {
-		display: flex;
-	}
-}
-
 .grid {
 	display: grid;
 	grid-template-columns: minmax(0, 1.6fr) minmax(0, 0.85fr) minmax(0, 1.1fr);

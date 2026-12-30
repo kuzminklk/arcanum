@@ -17,7 +17,7 @@ import styles from './PreferencesControls.module.css';
 
 interface PreferencesControlsProps {
 	locale: Locale;
-	variant?: 'header' | 'compact' | 'footer';
+	variant?: 'header' | 'compact';
 }
 
 export function PreferencesControls({locale, variant = 'header'}: PreferencesControlsProps) {
@@ -60,13 +60,7 @@ export function PreferencesControls({locale, variant = 'header'}: PreferencesCon
 
 	return (
 		<div
-			className={`${styles.controls} ${
-				variant === 'footer'
-					? styles.controlsFooter
-					: isCompact
-						? styles.controlsCompact
-						: styles.controlsHeader
-			}`}
+			className={`${styles.controls} ${isCompact ? styles.controlsCompact : styles.controlsHeader}`}
 		>
 			<div ref={containerRef} className={styles.localeDropdown}>
 				<button
@@ -98,7 +92,7 @@ export function PreferencesControls({locale, variant = 'header'}: PreferencesCon
 				{menuOpen && (
 					<ul
 						id={menuId}
-						className={`${styles.localeMenu} ${variant === 'footer' ? styles.localeMenuUp : styles.localeMenuDown}`}
+						className={`${styles.localeMenu} ${styles.localeMenuDown}`}
 						aria-label={t('languageLabel')}
 					>
 						{locales.map((candidate) => {

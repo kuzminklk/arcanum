@@ -4,21 +4,15 @@ import type {Locale} from '@/i18n/routing';
 import {AlchemicalMark} from '@/components/brand/Sigils';
 import {PixelDiagonalArrowIcon} from '@/components/brand/PixelIcons';
 import {PixelType} from '@/components/brand/PixelType';
-import {PreferencesControls} from '@/components/layout/PreferencesControls';
 import {SITE} from '@/lib/site';
 import styles from './Footer.module.css';
 
 export function Footer({locale}: {locale: Locale}) {
 	const t = useTranslations('footer');
-	const tNav = useTranslations('nav');
 
 	return (
 		<footer className={styles.footer}>
 			<div className={`container ${styles.stack}`}>
-				<div className={styles.preferencesRow} aria-label={tNav('preferencesLabel')}>
-					<PreferencesControls locale={locale} variant="footer" />
-				</div>
-
 				{/* NOCTRA-inspired 3-column architectural observatory footer */}
 				<div className={styles.grid}>
 					<div className={styles.brandCol}>

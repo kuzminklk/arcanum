@@ -82,15 +82,20 @@
 .controlsDesktop {
 	display: flex;
 	align-items: center;
+	gap: var(--space-3);
 }
 
 .controlsMobile {
 	display: none;
 	align-items: center;
+	gap: var(--space-2);
 }
 
 .tgUtilityBar {
 	display: none;
+	position: sticky;
+	top: 0;
+	z-index: 80;
 	border-bottom: 1px solid var(--line);
 	background-color: var(--bg);
 }
@@ -99,7 +104,7 @@
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
-	gap: var(--space-3);
+	gap: var(--space-2);
 	padding-block: var(--space-2);
 }
 
@@ -107,12 +112,26 @@
 	display: inline-flex;
 	align-items: center;
 	gap: 0.35rem;
+	min-width: 0;
 	font-family: var(--font-pixel);
 	font-size: 0.84rem;
 	letter-spacing: 0.04em;
 	text-transform: uppercase;
 	font-variant-numeric: tabular-nums;
 	color: var(--purple-text);
+}
+
+.tgLunarText {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.tgControls {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--space-2);
+	flex-shrink: 0;
 }
 
 .mobileDock {
@@ -174,6 +193,16 @@
 	background-color: var(--bg);
 	border-top: 2px solid var(--line-strong);
 	padding-bottom: var(--safe-bottom);
+}
+
+@media (max-width: 1080px) {
+	.navDesktop {
+		gap: var(--space-3);
+	}
+
+	.controlsDesktop {
+		gap: var(--space-2);
+	}
 }
 
 @media (max-width: 860px) {

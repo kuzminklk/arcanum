@@ -7,6 +7,7 @@ import {notFound} from 'next/navigation';
 import {routing, type Locale} from '@/i18n/routing';
 import {Header} from '@/components/layout/Header';
 import {Footer} from '@/components/layout/Footer';
+import {AudioPlayerProvider} from '@/components/audio/AudioPlayerProvider';
 import {TelegramProvider} from '@/components/telegram/TelegramProvider';
 import {getLunarTelemetry} from '@/lib/lunar';
 import {SITE, getSiteUrl} from '@/lib/site';
@@ -147,13 +148,15 @@ export default async function LocaleLayout({children, params}: LocaleLayoutProps
 				/>
 				<NextIntlClientProvider>
 					<TelegramProvider>
-						<div className="grain-overlay" aria-hidden="true" />
-						<a className="skip-link" href="#main">
-							{tNav('skipToContent')}
-						</a>
-						<Header locale={locale} lunarSummary={lunarSummary} />
-						<main id="main">{children}</main>
-						<Footer locale={locale} />
+						<AudioPlayerProvider>
+							<div className="grain-overlay" aria-hidden="true" />
+							<a className="skip-link" href="#main">
+								{tNav('skipToContent')}
+							</a>
+							<Header locale={locale} lunarSummary={lunarSummary} />
+							<main id="main">{children}</main>
+							<Footer locale={locale} />
+						</AudioPlayerProvider>
 					</TelegramProvider>
 				</NextIntlClientProvider>
 			</body>

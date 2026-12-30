@@ -10,6 +10,7 @@ import {
 	getSpreads,
 } from '@/content/tarot';
 import {locales} from '@/i18n/routing';
+import {AUDIO_TRACKS, formatAudioTime} from '@/lib/audio-tracks';
 
 describe('78-card Tarot compendium & engraved assets contract', () => {
 	it('contains exactly 78 unique canonical slugs (22 Major + 56 Minor)', () => {
@@ -75,5 +76,37 @@ describe('78-card Tarot compendium & engraved assets contract', () => {
 				/\b(Aries|Aquarius|Mars|Venus|Radix)\b/,
 			);
 		}
+	});
+
+	it('ships all multi-pose Magician Aurelius sprites, spell animations, and lo-fi audio tracks', () => {
+		const root = process.cwd();
+		const requiredBrandAssets = [
+			'aurelius-sheet.webp',
+			'aurelius-idle.webp',
+			'aurelius-casting.webp',
+			'magician-card.webp',
+			'aurelius-anim-fire.webp',
+			'aurelius-anim-galaxy.webp',
+			'aurelius-anim-cosmos.webp',
+			'aurelius-anim-orb.webp',
+		];
+		for (const asset of requiredBrandAssets) {
+			expect(
+				existsSync(join(root, 'public', 'brand', asset)),
+				`Missing brand asset: ${asset}`,
+			).toBe(true);
+		}
+		expect(AUDIO_TRACKS).toHaveLength(2);
+		for (const track of AUDIO_TRACKS) {
+			expect(track.src).toMatch(/\?v=\d+$/);
+			const cleanPath = track.src.split('?')[0];
+			expect(
+				existsSync(join(root, 'public', cleanPath)),
+				`Missing audio track: ${track.src}`,
+			).toBe(true);
+		}
+		expect(formatAudioTime(0)).toBe('0:00');
+		expect(formatAudioTime(128)).toBe('2:08');
+		expect(formatAudioTime(171)).toBe('2:51');
 	});
 });

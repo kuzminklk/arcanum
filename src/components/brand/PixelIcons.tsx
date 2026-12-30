@@ -699,6 +699,155 @@ export type WizardMood =
 	| 'earth'
 	| 'spirit';
 
+export function PixelMusicIcon({size = 15, className}: IconProps) {
+	return (
+		<PixelGrid
+			size={size}
+			className={className}
+			palette={{a: 'currentColor', b: 'var(--accent-text)'}}
+			rows={[
+				'....aaaaaaa',
+				'....a.....a',
+				'....abbbbba',
+				'....a.....a',
+				'....a.....a',
+				'....a.....a',
+				'..aaa...aaa',
+				'.a..a..a..a',
+				'.aaaa..aaaa',
+				'..aa....aa.',
+				'...........',
+			]}
+		/>
+	);
+}
+
+export function PixelPlayIcon({size = 14, className}: IconProps) {
+	return (
+		<PixelGrid
+			size={size}
+			className={className}
+			palette={{a: 'currentColor'}}
+			rows={[
+				'..aa.......',
+				'..aaaa.....',
+				'..aaaaaa...',
+				'..aaaaaaaa.',
+				'..aaaaaaaaa',
+				'..aaaaaaaa.',
+				'..aaaaaa...',
+				'..aaaa.....',
+				'..aa.......',
+			]}
+		/>
+	);
+}
+
+export function PixelPauseIcon({size = 14, className}: IconProps) {
+	return (
+		<PixelGrid
+			size={size}
+			className={className}
+			palette={{a: 'currentColor'}}
+			rows={[
+				'.aaa...aaa.',
+				'.aaa...aaa.',
+				'.aaa...aaa.',
+				'.aaa...aaa.',
+				'.aaa...aaa.',
+				'.aaa...aaa.',
+				'.aaa...aaa.',
+				'.aaa...aaa.',
+				'.aaa...aaa.',
+			]}
+		/>
+	);
+}
+
+export function PixelPrevTrackIcon({size = 14, className}: IconProps) {
+	return (
+		<PixelGrid
+			size={size}
+			className={className}
+			palette={{a: 'currentColor'}}
+			rows={[
+				'.aa......a.',
+				'.aa....aaa.',
+				'.aa..aaaaa.',
+				'.aa.aaaaaa.',
+				'.aaaaaaaaa.',
+				'.aa.aaaaaa.',
+				'.aa..aaaaa.',
+				'.aa....aaa.',
+				'.aa......a.',
+			]}
+		/>
+	);
+}
+
+export function PixelNextTrackIcon({size = 14, className}: IconProps) {
+	return (
+		<PixelGrid
+			size={size}
+			className={className}
+			palette={{a: 'currentColor'}}
+			rows={[
+				'.a......aa.',
+				'.aaa....aa.',
+				'.aaaaa..aa.',
+				'.aaaaaa.aa.',
+				'.aaaaaaaaa.',
+				'.aaaaaa.aa.',
+				'.aaaaa..aa.',
+				'.aaa....aa.',
+				'.a......aa.',
+			]}
+		/>
+	);
+}
+
+export function PixelVolumeIcon({size = 14, className}: IconProps) {
+	return (
+		<PixelGrid
+			size={size}
+			className={className}
+			palette={{a: 'currentColor', b: 'var(--accent-text)'}}
+			rows={[
+				'.....a.....',
+				'....aa...b.',
+				'...aaa....b',
+				'.aaaaa.b..b',
+				'.aaaaa..b.b',
+				'.aaaaa.b..b',
+				'...aaa....b',
+				'....aa...b.',
+				'.....a.....',
+			]}
+		/>
+	);
+}
+
+export function PixelMuteIcon({size = 14, className}: IconProps) {
+	return (
+		<PixelGrid
+			size={size}
+			className={className}
+			palette={{a: 'currentColor', b: 'var(--purple-text)'}}
+			rows={[
+				'.....a.....',
+				'....aa.....',
+				'...aaa.b..b',
+				'.aaaaa..bb.',
+				'.aaaaa..bb.',
+				'.aaaaa..bb.',
+				'...aaa.b..b',
+				'....aa.....',
+				'.....a.....',
+			]}
+		/>
+	);
+}
+
 export function PixelMoodIcon({mood, size = 18}: {mood: WizardMood; size?: number}) {
 	switch (mood) {
 		case 'cards':

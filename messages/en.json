@@ -27,6 +27,21 @@
 		"languageLabel": "Language",
 		"preferencesLabel": "Language and theme"
 	},
+	"audio": {
+		"playerLabel": "Lo-Fi Observatory Audio",
+		"shortLabel": "Lo-Fi",
+		"deckTitle": "Observatory · Lo-Fi",
+		"trackListLabel": "Track list",
+		"playLabel": "Play music",
+		"pauseLabel": "Pause music",
+		"pausedState": "paused",
+		"prevTrackLabel": "Previous track",
+		"nextTrackLabel": "Next track",
+		"seekLabel": "Seek track position",
+		"volumeLabel": "Volume",
+		"muteLabel": "Mute audio",
+		"unmuteLabel": "Unmute audio"
+	},
 	"altar": {
 		"eyebrow": "Arcanum · Pixel Observatory",
 		"title": "Arcanum",
@@ -230,8 +245,8 @@
 			},
 			{
 				"number": "02",
-				"title": "Archival Plates (360×620) & 8-Frame Animated Magician Aurelius",
-				"body": "A reproducible Python + NumPy + Pillow pipeline (scripts/generate-tarot-art.py) trims outer 1909 scan margins, suppresses paper grain without softening ink linework, and renders all 78 plates as unified high-precision 360×620 archival stipple engravings in obsidian, warm vellum, twilight amethyst, and burnished gold. The signature Magician scene was created in Nano Banana 3, framed border-free at 4:5, and brought to life on an 8-frame pixel-grid sprite sheet (160×200) with living chalice fire, levitating halo, natural blink, and starry night VFX."
+				"title": "Archival Plates (360×620), Multi-Pose Animated Aurelius & Lo-Fi Soundtrack",
+				"body": "A reproducible Python + NumPy + Pillow pipeline (scripts/generate-tarot-art.py) trims outer 1909 scan margins and renders all 78 plates as unified high-precision 360×620 archival stipple engravings in obsidian, warm vellum, twilight amethyst, and burnished gold. Magician Aurelius comes alive across a 20-frame 5-pose pixel-grid sprite sheet (160×240, scripts/generate-brand-assets.py) and four seamless spell animations (scripts/generate-magician-animations.py), paired with two original ambient Lo-Fi tracks (“Mystic Draw” and “Golden Horizon”)."
 			},
 			{
 				"number": "03",
@@ -249,7 +264,7 @@
 	"privacyPage": {
 		"eyebrow": "Data Policy",
 		"title": "Privacy & AI Transparency",
-		"updated": "Updated 30 December 2026",
+		"updated": "Updated 31 December 2026",
 		"intro": "Arcanum is engineered around zero personal data collection: there is no user database, no advertising pixel, no analytics tracker, and no cookie.",
 		"sections": [
 			{
@@ -260,7 +275,7 @@
 			{
 				"number": "02",
 				"title": "Device-Only Browser Storage (localStorage)",
-				"body": "Your visual theme preference (arcanum-theme) and saved Grimoire readings (arcanum-grimoire-v1) reside strictly inside your browser or Telegram WebView localStorage and may be exported or cleared at any moment."
+				"body": "Your visual theme preference (arcanum-theme), Lo-Fi audio player settings (arcanum-audio-v1), and saved Grimoire readings (arcanum-grimoire-v1) reside strictly inside your browser or Telegram WebView localStorage and may be exported or cleared at any moment."
 			},
 			{
 				"number": "03",

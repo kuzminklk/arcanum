@@ -12,6 +12,7 @@ import {
 	PixelScrollIcon,
 	PixelSparkIcon,
 } from '@/components/brand/PixelIcons';
+import {MusicPlayer} from '@/components/audio/MusicPlayer';
 import {PreferencesControls} from '@/components/layout/PreferencesControls';
 import {SITE} from '@/lib/site';
 import {triggerHaptic} from '@/lib/telegram';
@@ -90,9 +91,11 @@ export function Header({locale, lunarSummary}: HeaderProps) {
 					</nav>
 
 					<div className={styles.controlsDesktop}>
+						<MusicPlayer variant="header" />
 						<PreferencesControls locale={locale} variant="header" />
 					</div>
 					<div className={styles.controlsMobile}>
+						<MusicPlayer variant="compact" />
 						<PreferencesControls locale={locale} variant="compact" />
 					</div>
 				</div>
@@ -103,9 +106,12 @@ export function Header({locale, lunarSummary}: HeaderProps) {
 				<div className={`container ${styles.tgUtilityInner}`}>
 					<span className={styles.tgLunar}>
 						<PixelMoonIcon size={12} />
-						<span>{lunarSummary}</span>
+						<span className={styles.tgLunarText}>{lunarSummary}</span>
 					</span>
-					<PreferencesControls locale={locale} variant="compact" />
+					<div className={styles.tgControls}>
+						<MusicPlayer variant="compact" />
+						<PreferencesControls locale={locale} variant="compact" />
+					</div>
 				</div>
 			</div>
 
