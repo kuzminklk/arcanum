@@ -26,7 +26,21 @@ const nextConfig: NextConfig = {
 			},
 			{
 				source: '/cards/(.*)',
-				headers: [{key: 'Cache-Control', value: 'public, max-age=31536000, immutable'}],
+				headers: [
+					{
+						key: 'Cache-Control',
+						value: 'public, max-age=31536000, immutable',
+					},
+				],
+			},
+			{
+				source: '/brand/(.*)',
+				headers: [
+					{
+						key: 'Cache-Control',
+						value: 'public, max-age=604800, stale-while-revalidate=86400',
+					},
+				],
 			},
 			{
 				source: '/og/(.*)',

@@ -7,7 +7,13 @@ import type {CardLocaleContent, TarotCard, TarotElement, TarotSuit} from './type
 
 export * from './types';
 export {formatAstrology} from './astrology';
-export {CARD_SLUGS, TAROT_MANIFEST} from './manifest';
+export {
+	CARD_ASSET_VERSION,
+	CARD_BACK_IMAGE,
+	CARD_SLUGS,
+	TAROT_MANIFEST,
+	getCardImageUrl,
+} from './manifest';
 export {
 	SAMPLE_QUESTIONS,
 	getSpread,

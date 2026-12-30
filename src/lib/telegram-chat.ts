@@ -286,7 +286,7 @@ export function drawQuickChatCard(locale: Locale): QuickCardDrawResult {
 	return {
 		card,
 		reversed,
-		photoUrl: `${siteUrl}/cards-jpg/${card.slug}.jpg`,
+		photoUrl: `${siteUrl}/cards-jpg/${card.slug}.jpg?v=6`,
 		captionHtml,
 	};
 }

@@ -49,11 +49,13 @@ describe('78-card Tarot compendium & engraved assets contract', () => {
 		}
 	});
 
-	it('ships every generated pixel .webp plate and card back in public/cards', () => {
+	it('ships every generated archival .webp plate and card back in public/cards with cache-busting version', () => {
 		const root = process.cwd();
 		expect(existsSync(join(root, 'public', 'cards', 'card-back.webp'))).toBe(true);
 		for (const entry of TAROT_MANIFEST) {
-			const diskPath = join(root, 'public', entry.image);
+			expect(entry.image).toMatch(/\?v=\d+$/);
+			const cleanPath = entry.image.split('?')[0];
+			const diskPath = join(root, 'public', cleanPath);
 			expect(existsSync(diskPath), `Missing plate: ${entry.image}`).toBe(true);
 		}
 	});

@@ -100,18 +100,18 @@ def build_base_canvas() -> Image.Image:
 def composite_showcase(img: Image.Image) -> None:
     d = ImageDraw.Draw(img)
 
-    # Border-free Magician scene on the right (cropped from Nano Banana 3 art)
-    mag = Image.open(BRAND_DIR / "magician-card.webp").convert("RGB").resize((330, 440), Image.Resampling.NEAREST)
-    mx, my = 648, 95
-    d.rectangle((mx - 3, my - 3, mx + 332, my + 442), outline=GOLD_BRIGHT, width=2)
+    # Border-free Magician 4:5 scene on the right (cropped from Nano Banana 3 art)
+    mag = Image.open(BRAND_DIR / "magician-card.webp").convert("RGB").resize((336, 420), Image.Resampling.NEAREST)
+    mx, my = 644, 105
+    d.rectangle((mx - 3, my - 3, mx + 338, my + 422), outline=GOLD_BRIGHT, width=2)
     img.paste(mag, (mx, my))
 
-    # Two supporting unified Amethyst & Gold 1909 plates flanking right edge
-    for filename, y, col in (("00-the-fool.webp", 95, AMETHYST), ("17-the-star.webp", 332, GOLD)):
+    # Two supporting unified Amethyst & Gold 1909 archival plates flanking right edge
+    for filename, y, col in (("00-the-fool.webp", 105, AMETHYST), ("17-the-star.webp", 322, GOLD)):
         with Image.open(CARDS_DIR / filename) as cimg:
-            resized = cimg.convert("RGB").resize((120, 206), Image.Resampling.NEAREST)
+            resized = cimg.convert("RGB").resize((118, 203), Image.Resampling.LANCZOS)
         x = 1006
-        d.rectangle((x - 2, y - 2, x + 121, y + 207), fill=OBSIDIAN, outline=col, width=2)
+        d.rectangle((x - 2, y - 2, x + 119, y + 204), fill=OBSIDIAN, outline=col, width=2)
         img.paste(resized, (x, y))
 
 

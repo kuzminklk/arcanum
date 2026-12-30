@@ -157,7 +157,7 @@ def generate_group_icon() -> None:
 def paste_card(canvas: Image.Image, slug: str, x: int, y: int, target_w: int, border_col: tuple[int, int, int]) -> int:
     with Image.open(CARDS_DIR / f"{slug}.webp") as c:
         target_h = round(target_w * (620 / 360))
-        resized = c.convert("RGB").resize((target_w, target_h), Image.Resampling.NEAREST)
+        resized = c.convert("RGB").resize((target_w, target_h), Image.Resampling.LANCZOS)
     d = ImageDraw.Draw(canvas)
     d.rectangle((x - 2, y - 2, x + target_w + 1, y + target_h + 1), fill=OBSIDIAN, outline=border_col, width=2)
     canvas.paste(resized, (x, y))
@@ -213,22 +213,22 @@ def generate_editorial_plates() -> None:
     d2.text((76, 102), "Маг и Звездочёт Аурелий", fill=PARCHMENT, font=f_title)
     d2.text((76, 178), "Живая анимация, единый ответ и беседа о судьбе без лишнего шума", fill=STONE, font=f_sub)
 
-    idle = Image.open(BRAND_DIR / "aurelius-idle.webp").convert("RGB").resize((240, 240), Image.Resampling.NEAREST)
-    cast = Image.open(BRAND_DIR / "aurelius-casting.webp").convert("RGB").resize((240, 240), Image.Resampling.NEAREST)
-    img2.paste(idle, (76, 268))
-    d2.rectangle((74, 266, 317, 509), outline=GOLD_BRIGHT, width=2)
-    d2.text((76, 520), "IDLE · ПОКОЙ", fill=GOLD_BRIGHT, font=f_small)
+    idle = Image.open(BRAND_DIR / "aurelius-idle.webp").convert("RGB").resize((224, 280), Image.Resampling.NEAREST)
+    cast = Image.open(BRAND_DIR / "aurelius-casting.webp").convert("RGB").resize((224, 280), Image.Resampling.NEAREST)
+    img2.paste(idle, (76, 250))
+    d2.rectangle((74, 248, 301, 531), outline=GOLD_BRIGHT, width=2)
+    d2.text((76, 540), "IDLE · ПОКОЙ", fill=GOLD_BRIGHT, font=f_small)
 
-    img2.paste(cast, (336, 268))
-    d2.rectangle((334, 266, 577, 509), outline=AMETHYST_BRIGHT, width=2)
-    d2.text((336, 520), "CASTING · ЧТЕНИЕ АРКАНОВ", fill=AMETHYST_BRIGHT, font=f_small)
+    img2.paste(cast, (336, 250))
+    d2.rectangle((334, 248, 561, 531), outline=AMETHYST_BRIGHT, width=2)
+    d2.text((336, 540), "CASTING · ЧТЕНИЕ АРКАНОВ", fill=AMETHYST_BRIGHT, font=f_small)
 
-    d2.rectangle((76, 576, 576, 756), fill=SURFACE, outline=GOLD, width=2)
-    draw_pixel_diamond(d2, 106, 610, 6, AMETHYST_BRIGHT)
-    d2.text((124, 594), "«Как наверху, так и внизу — спроси о", fill=PARCHMENT, font=f_body)
-    d2.text((98, 632), "своём пути, и я соберу карты в один", fill=PARCHMENT, font=f_body)
-    d2.text((98, 670), "цельный и честный ответ.»", fill=PARCHMENT, font=f_body)
-    d2.text((98, 714), "@arcanum_aurelium_bot  ·  @arcanum_fate_bot", fill=GOLD_BRIGHT, font=f_small)
+    d2.rectangle((76, 588, 562, 768), fill=SURFACE, outline=GOLD, width=2)
+    draw_pixel_diamond(d2, 106, 622, 6, AMETHYST_BRIGHT)
+    d2.text((124, 606), "«Как наверху, так и внизу — спроси о", fill=PARCHMENT, font=f_body)
+    d2.text((98, 644), "своём пути, и я соберу карты в один", fill=PARCHMENT, font=f_body)
+    d2.text((98, 682), "цельный и честный ответ.»", fill=PARCHMENT, font=f_body)
+    d2.text((98, 726), "@arcanum_aurelium_bot  ·  @arcanum_fate_bot", fill=GOLD_BRIGHT, font=f_small)
 
     pillars = [
         ("01 · UNIFIED MONOLOGUE", "Цельный ответ Аурелия вместо четырёх разрозненных карточек", GOLD_BRIGHT),

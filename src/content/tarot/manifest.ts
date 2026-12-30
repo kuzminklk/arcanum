@@ -1,5 +1,12 @@
 import type {CardManifestEntry, TarotElement, TarotSuit, VerdictPolarity} from './types';
 
+export const CARD_ASSET_VERSION = '6';
+export const CARD_BACK_IMAGE = `/cards/card-back.webp?v=${CARD_ASSET_VERSION}`;
+
+export function getCardImageUrl(slug: string): string {
+	return `/cards/${slug}.webp?v=${CARD_ASSET_VERSION}`;
+}
+
 function major(
 	number: number,
 	slugTail: string,
@@ -22,7 +29,7 @@ function major(
 		astrology,
 		polarity,
 		commonsFile: `RWS1909 - ${pad} ${commonsTail}.jpeg`,
-		image: `/cards/${slug}.webp`,
+		image: getCardImageUrl(slug),
 	};
 }
 
@@ -173,7 +180,7 @@ function buildSuit(suit: Exclude<TarotSuit, 'major'>): CardManifestEntry[] {
 			astrology: meta.astrologyByRank[rank.number],
 			polarity: meta.polarityOverrides[rank.number] ?? rank.defaultPolarity,
 			commonsFile: `RWS1909 - ${meta.commonsSuit} ${pad}.jpeg`,
-			image: `/cards/${slug}.webp`,
+			image: getCardImageUrl(slug),
 		};
 	});
 }
