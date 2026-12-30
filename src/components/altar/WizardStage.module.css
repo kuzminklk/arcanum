@@ -11,13 +11,14 @@
 	flex-direction: column;
 	align-items: center;
 	gap: var(--space-3);
-	padding: var(--space-2);
+	width: 100%;
 }
 
+/* Complete 4:5 Observatory Altar portrait (exact 160×200 native pixel proportion) */
 .avatarBtn {
 	position: relative;
-	width: 204px;
-	height: 204px;
+	width: 208px;
+	height: 260px;
 	padding: 0;
 	border: 2px solid var(--line-gold);
 	background-color: var(--ink-950);
@@ -26,68 +27,107 @@
 	cursor: pointer;
 	transition:
 		border-color var(--dur-fast) var(--ease-out),
-		transform var(--dur-fast) var(--ease-out);
+		box-shadow var(--dur-fast) var(--ease-out);
 }
 
 .compact .avatarBtn {
-	width: 152px;
-	height: 152px;
+	width: 160px;
+	height: 200px;
 }
 
 @media (max-width: 780px) {
 	.avatarBtn {
-		width: 164px;
-		height: 164px;
+		width: 176px;
+		height: 220px;
 	}
 }
 
 .avatarBtn:hover {
 	border-color: var(--accent-bright);
+	box-shadow: 5px 5px 0 0 var(--pixel-shadow);
 }
 
-.portrait {
+/* 8-frame pixel-locked horizontal sprite viewport (rock-steady stone arch, living inner scene) */
+.spriteViewport {
 	display: block;
 	width: 100%;
 	height: 100%;
-	object-fit: cover;
-	animation: wizard-bob 2.8s steps(2, end) infinite;
+	background-image: url('/brand/aurelius-sheet.webp?v=6');
+	background-size: 800% 100%;
+	background-repeat: no-repeat;
+	background-position-x: calc(var(--frame-idx, 0) * (100% / 7));
+	background-position-y: 0;
+	image-rendering: pixelated;
+	image-rendering: crisp-edges;
 }
 
-.portraitOverlay {
+/* Pixel-grid synchronized VFX overlay */
+.vfxOverlay {
 	position: absolute;
 	inset: 0;
+	width: 100%;
+	height: 100%;
+	pointer-events: none;
+	overflow: hidden;
 }
 
-.portraitHidden {
+.shootingStar {
 	opacity: 0;
-	pointer-events: none;
+	animation: shoot-sky 9.5s steps(8, end) infinite;
+	animation-delay: 2.2s;
+}
+
+.emberA {
+	animation: ember-rise 1.6s steps(6, end) infinite;
+}
+
+.emberB {
+	animation: ember-rise 1.9s steps(6, end) infinite;
+	animation-delay: 0.45s;
+}
+
+.emberC {
+	animation: ember-rise 1.5s steps(6, end) infinite;
+	animation-delay: 0.9s;
+}
+
+.emberD {
+	animation: halo-spark 1.2s steps(4, end) infinite;
+}
+
+.shuffleMotes {
+	animation: card-motes 0.9s steps(4, end) infinite alternate;
+}
+
+.tapRipple {
+	animation: tap-flash 0.58s steps(4, end) forwards;
+}
+
+.tapPulse {
+	border-color: var(--accent-bright);
 }
 
 .stateCasting .avatarBtn {
 	border-color: var(--purple-bright);
-}
-
-.stateCasting .portrait {
-	animation: wizard-cast-bob 0.7s steps(2, end) infinite;
+	box-shadow:
+		4px 4px 0 0 var(--pixel-shadow),
+		0 0 0 1px var(--purple-line);
 }
 
 .stateShuffling .avatarBtn,
-.stateSpeaking .avatarBtn {
+.stateSpeaking .avatarBtn,
+.statePicking .avatarBtn {
 	border-color: var(--accent-bright);
-}
-
-.wiggle {
-	animation: wizard-tap 0.4s steps(4, end);
 }
 
 /* High-contrast pixel mood medallion in both Night Obsidian and Daylight Vellum */
 .moodBadge {
 	position: absolute;
-	top: -11px;
-	right: -11px;
+	top: -10px;
+	right: -10px;
 	z-index: 4;
-	width: 34px;
-	height: 34px;
+	width: 32px;
+	height: 32px;
 	display: flex;
 	align-items: center;
 	justify-content: center;
@@ -102,50 +142,15 @@
 	color: var(--purple-text);
 }
 
-.spark {
-	position: absolute;
-	z-index: 3;
-	pointer-events: none;
-	display: inline-flex;
-	color: var(--accent-text);
-	animation: star-twinkle 2.2s steps(2, end) infinite;
-}
-
-.sparkA {
-	top: 2px;
-	left: -4px;
-	color: var(--purple-text);
-	animation-delay: 0s;
-}
-
-.sparkB {
-	top: 52px;
-	right: -8px;
-	color: var(--accent-text);
-	animation-delay: 0.65s;
-}
-
-.sparkC {
-	bottom: 62px;
-	left: -6px;
-	color: var(--purple-text);
-	animation-delay: 1.15s;
-}
-
-.sparkCast {
-	top: -16px;
-	left: 50%;
-	transform: translateX(-50%);
-	color: var(--accent-text);
-	animation: cast-rise 0.8s steps(4, end) infinite;
-}
-
 .metaBar {
 	width: 100%;
+	max-width: 208px;
 	display: flex;
 	flex-direction: column;
 	align-items: center;
 	gap: 3px;
+	padding-top: var(--space-2);
+	border-top: 1px solid var(--line);
 }
 
 .nameRow {
@@ -157,7 +162,7 @@
 .wizardName {
 	font-family: var(--font-pixel);
 	font-weight: 600;
-	font-size: 1.1rem;
+	font-size: 1.08rem;
 	letter-spacing: 0.08em;
 	text-transform: uppercase;
 	color: var(--fg-strong);
@@ -165,9 +170,10 @@
 
 .statusText {
 	font-family: var(--font-pixel);
-	font-size: 0.82rem;
-	letter-spacing: 0.06em;
+	font-size: 0.8rem;
+	letter-spacing: 0.07em;
 	text-transform: uppercase;
+	font-variant-numeric: tabular-nums;
 	color: var(--muted);
 }
 
@@ -176,78 +182,92 @@
 }
 
 .stateSpeaking .statusText,
-.stateShuffling .statusText {
+.stateShuffling .statusText,
+.statePicking .statusText {
 	color: var(--accent-text);
 }
 
-@keyframes wizard-bob {
+@keyframes shoot-sky {
 	0%,
-	49% {
-		transform: translateY(0px);
+	82% {
+		opacity: 0;
+		transform: translate(12px, -8px);
 	}
-	50%,
+	85% {
+		opacity: 0.95;
+		transform: translate(0, 0);
+	}
+	93% {
+		opacity: 0.7;
+		transform: translate(-22px, 16px);
+	}
 	100% {
-		transform: translateY(-2px);
+		opacity: 0;
+		transform: translate(-30px, 22px);
 	}
 }
 
-@keyframes wizard-cast-bob {
-	0%,
-	49% {
-		transform: translateY(0px);
+@keyframes ember-rise {
+	0% {
+		opacity: 0;
+		transform: translateY(4px);
 	}
-	50%,
+	25% {
+		opacity: 0.95;
+	}
+	85% {
+		opacity: 0.65;
+	}
 	100% {
+		opacity: 0;
+		transform: translateY(-22px);
+	}
+}
+
+@keyframes halo-spark {
+	0%,
+	100% {
+		opacity: 0.3;
+		transform: translateY(0);
+	}
+	50% {
+		opacity: 1;
 		transform: translateY(-3px);
 	}
 }
 
-@keyframes wizard-tap {
-	0% {
-		transform: translateX(0);
+@keyframes card-motes {
+	from {
+		transform: translateY(-3px);
+		opacity: 0.75;
 	}
-	25% {
-		transform: translateX(-3px);
-	}
-	50% {
-		transform: translateX(3px);
-	}
-	75% {
-		transform: translateX(-2px);
-	}
-	100% {
-		transform: translateX(0);
+	to {
+		transform: translateY(3px);
+		opacity: 1;
 	}
 }
 
-@keyframes star-twinkle {
-	0%,
-	49% {
-		opacity: 1;
-		transform: scale(1);
-	}
-	50%,
-	100% {
-		opacity: 0.25;
-		transform: scale(0.82);
-	}
-}
-
-@keyframes cast-rise {
+@keyframes tap-flash {
 	0% {
 		opacity: 1;
-		transform: translate(-50%, 0);
+	}
+	65% {
+		opacity: 0.85;
 	}
 	100% {
-		opacity: 0.15;
-		transform: translate(-50%, -12px);
+		opacity: 0;
 	}
 }
 
 @media (prefers-reduced-motion: reduce) {
-	.portrait,
-	.spark,
-	.wiggle {
+	.shootingStar,
+	.emberA,
+	.emberB,
+	.emberC,
+	.emberD,
+	.shuffleMotes,
+	.tapRipple {
 		animation: none !important;
+		display: none;
 	}
 }
