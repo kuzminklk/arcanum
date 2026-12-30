@@ -122,10 +122,10 @@ export default async function HomePage({params, searchParams}: HomePageProps) {
 						<div className={`${styles.oraclePlateWrap} plate-ticks`}>
 							{/* eslint-disable-next-line @next/next/no-img-element */}
 							<img
-								src="/brand/magician-card.webp?v=6"
+								src="/brand/magician-card.webp?v=7"
 								alt=""
 								width={480}
-								height={600}
+								height={640}
 								loading="lazy"
 								className={`${styles.oraclePlate} pixelated`}
 							/>

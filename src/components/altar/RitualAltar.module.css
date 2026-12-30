@@ -67,10 +67,10 @@
 	line-height: 1.55;
 }
 
-/* Main Wizard Stage: Aurelius 4:5 Altar Left, Two-Ritual Chamber Right */
+/* Main Wizard Stage: Aurelius 2:3 Altar Left, Two-Ritual Chamber Right */
 .oracleStage {
 	display: grid;
-	grid-template-columns: 224px minmax(0, 1fr);
+	grid-template-columns: 208px minmax(0, 1fr);
 	gap: var(--space-6);
 	align-items: start;
 	padding: var(--space-6);

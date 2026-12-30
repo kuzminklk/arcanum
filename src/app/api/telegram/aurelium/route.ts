@@ -255,7 +255,7 @@ export async function POST(request: Request) {
 		const greetingCaption = copy.startGreeting(senderName);
 		const photoRes = await callBotJson(botToken, 'sendPhoto', {
 			chat_id: chatId,
-			photo: `${getSiteUrl()}/brand/aurelius-greeting.jpg?v=6`,
+			photo: `${getSiteUrl()}/brand/aurelius-greeting.jpg?v=7`,
 			caption: greetingCaption,
 			parse_mode: 'HTML',
 			...replyOpts,

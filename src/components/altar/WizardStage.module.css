@@ -14,11 +14,11 @@
 	width: 100%;
 }
 
-/* Complete 4:5 Observatory Altar portrait (exact 160×200 native pixel proportion) */
+/* Complete 2:3 Observatory Altar portal (exact 160×240 native pixel proportion) */
 .avatarBtn {
 	position: relative;
-	width: 208px;
-	height: 260px;
+	width: 192px;
+	height: 288px;
 	padding: 0;
 	border: 2px solid var(--line-gold);
 	background-color: var(--ink-950);
@@ -31,14 +31,14 @@
 }
 
 .compact .avatarBtn {
-	width: 160px;
-	height: 200px;
+	width: 148px;
+	height: 222px;
 }
 
 @media (max-width: 780px) {
 	.avatarBtn {
-		width: 176px;
-		height: 220px;
+		width: 164px;
+		height: 246px;
 	}
 }
 
@@ -47,24 +47,37 @@
 	box-shadow: 5px 5px 0 0 var(--pixel-shadow);
 }
 
-/* 8-frame pixel-locked horizontal sprite viewport (rock-steady stone arch, living inner scene) */
+/* 20-frame 5-pose pixel-locked horizontal sprite viewport (3200×240 -> 20 × 160×240) */
 .spriteViewport {
 	display: block;
 	width: 100%;
 	height: 100%;
-	background-image: url('/brand/aurelius-sheet.webp?v=6');
-	background-size: 800% 100%;
+	background-image: url('/brand/aurelius-sheet.webp?v=7');
+	background-size: 2000% 100%;
 	background-repeat: no-repeat;
-	background-position-x: calc(var(--frame-idx, 0) * (100% / 7));
+	background-position-x: calc(var(--frame-idx, 0) * (100% / 19));
 	background-position-y: 0;
 	image-rendering: pixelated;
 	image-rendering: crisp-edges;
 }
 
-/* Pixel-grid synchronized VFX overlay */
+/* Full-motion pixel-aligned WebP animation layer locked over the exact same archway */
+.animLayer {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	pointer-events: none;
+	image-rendering: pixelated;
+	image-rendering: crisp-edges;
+}
+
+/* Pixel-grid synchronized ambient VFX overlay */
 .vfxOverlay {
 	position: absolute;
 	inset: 0;
+	z-index: 2;
 	width: 100%;
 	height: 100%;
 	pointer-events: none;
@@ -107,6 +120,13 @@
 	border-color: var(--accent-bright);
 }
 
+.animActive {
+	border-color: var(--purple-bright);
+	box-shadow:
+		4px 4px 0 0 var(--pixel-shadow),
+		0 0 0 1px var(--purple-line);
+}
+
 .stateCasting .avatarBtn {
 	border-color: var(--purple-bright);
 	box-shadow:
@@ -137,14 +157,15 @@
 	box-shadow: 2px 2px 0 0 var(--pixel-shadow);
 }
 
-.stateCasting .moodBadge {
+.stateCasting .moodBadge,
+.animActive .moodBadge {
 	border-color: var(--purple-line);
 	color: var(--purple-text);
 }
 
 .metaBar {
 	width: 100%;
-	max-width: 208px;
+	max-width: 192px;
 	display: flex;
 	flex-direction: column;
 	align-items: center;

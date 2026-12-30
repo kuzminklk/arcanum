@@ -270,7 +270,7 @@ export async function POST(request: Request) {
 	if (command === 'start' || command === 'altar') {
 		const photoRes = await callBotJson(botToken, 'sendPhoto', {
 			chat_id: msg.chat.id,
-			photo: `${getSiteUrl()}/brand/arcanum-greeting.jpg?v=6`,
+			photo: `${getSiteUrl()}/brand/arcanum-greeting.jpg?v=7`,
 			caption: text,
 			parse_mode: 'HTML',
 			...replyOpts,

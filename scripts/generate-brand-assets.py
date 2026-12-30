@@ -1,10 +1,15 @@
 #!/usr/bin/env python3
-"""Generate unified Amethyst & Gold pixel-art brand assets, 8-frame pixel-grid-aligned
-Magician Aurelius sprite sheet (`aurelius-sheet.webp`), 4:5 altar portrait frames
-(`aurelius-idle.webp`, `aurelius-casting.webp`, `magician-card.webp`), bot icons,
-dedicated bot /start greeting banners, PWA icons, favicon, and mark.svg.
+"""Generate unified Amethyst & Gold pixel-art brand assets, 20-frame 5-pose pixel-grid-aligned
+Magician Aurelius sprite sheet (`aurelius-sheet.webp`), 2:3 altar portrait plates
+(`aurelius-idle.webp`, `aurelius-casting.webp`), full 3:4 border-free `magician-card.webp`,
+bot icons, dedicated bot /start greeting banners, PWA icons, favicon, and mark.svg.
 
-Anchored directly to the Nano Banana 3 "The Magician" plate (`scripts/sources/magician-nb3.jpg`).
+Anchored directly to the 5 pixel-locked border-free Magician poses in `scripts/sources/`:
+  - `magician-idle.jpg`       (frames  0..3  — classic "As above, so below" stance)
+  - `magician-picking.jpg`    (frames  4..7  — attentive lowered wand, beckoning starlight)
+  - `magician-shuffling.jpg`  (frames  8..11 — amethyst flame igniting in open palm)
+  - `magician-casting.jpg`    (frames 12..15 — swirling purple galaxy vortex above palm)
+  - `magician-speaking.jpg`   (frames 16..19 — cosmic galaxy orb & golden shooting stars)
 """
 
 from __future__ import annotations
@@ -17,13 +22,21 @@ ROOT = Path(__file__).resolve().parent.parent
 PUBLIC_DIR = ROOT / "public"
 BRAND_DIR = PUBLIC_DIR / "brand"
 TYPE_DIR = PUBLIC_DIR / "type"
+SOURCES_DIR = ROOT / "scripts" / "sources"
 CACHE_FONTS = ROOT / ".cache" / "fonts"
-MAGICIAN_SRC = ROOT / "scripts" / "sources" / "magician-nb3.jpg"
+
+POSE_FILES: tuple[tuple[str, str], ...] = (
+    ("idle", "magician-idle.jpg"),
+    ("picking", "magician-picking.jpg"),
+    ("shuffling", "magician-shuffling.jpg"),
+    ("casting", "magician-casting.jpg"),
+    ("speaking", "magician-speaking.jpg"),
+)
 
 # Unified Amethyst & Gold tokens
 OBSIDIAN = (18, 16, 23)           # #121017
 SURFACE = (27, 23, 36)            # #1b1724
-HOOD_SHADOW = (26, 17, 38)        # #1a1126 — natural blink lid tone inside hood
+HOOD_SHADOW = (24, 15, 36)        # #180f24 — natural blink lid tone inside hood
 AMETHYST_DEEP = (83, 51, 95)      # #53335f
 AMETHYST = (155, 99, 232)         # #9b63e8
 AMETHYST_BRIGHT = (198, 162, 248) # #c6a2f8
@@ -33,15 +46,23 @@ GOLD_DIM = (128, 98, 32)          # #806220
 PARCHMENT = (233, 226, 204)       # #e9e2cc
 PARCHMENT_BRIGHT = (252, 247, 232)
 
-# Border-free crops of scripts/sources/magician-nb3.jpg (1500x2000; native art pixel ~7.2px):
-# Full 4:5 observatory altar scene showcasing stone archway, carved rune pillars,
-# crystal globe, flaming chalice, dagger, wand, star-map scroll, and armillary sphere.
-MAGICIAN_ALTAR_CROP = (172, 224, 1328, 1664)     # 1156x1440 (exact 4:5 -> 160x200 native grid)
-MAGICIAN_AVATAR_CROP = (220, 270, 1280, 1330)    # 1060x1060 (square circular-safe bot avatar)
+# Exact 2:3 archway crop on 900×1200 pose masters — matches the 4 animated WebP clips (160×240)
+# pixel-for-pixel so pose frames and live animations share the identical locked temple archway!
+POSE_ALTAR_CROP = (98, 0, 802, 1056)    # 704×1056 (exact 2:3 -> 160×240 native grid)
+MAGICIAN_AVATAR_CROP = (120, 110, 780, 770)  # 660×660 circular-safe avatar around hood, halo & wand
 
 SPRITE_W = 160
-SPRITE_H = 200
-SPRITE_FRAMES = 8  # 0..3 ambient idle (+ blink on frame 3); 4..7 arcane casting/speaking surge
+SPRITE_H = 240
+FRAMES_PER_POSE = 4
+TOTAL_FRAMES = len(POSE_FILES) * FRAMES_PER_POSE  # 20 frames (3200×240)
+
+POSE_EYES: dict[str, tuple[tuple[int, int], tuple[int, int]]] = {
+    "idle": ((74, 93), (85, 93)),
+    "picking": ((76, 95), (83, 94)),
+    "shuffling": ((75, 95), (83, 93)),
+    "casting": ((75, 93), (83, 93)),
+    "speaking": ((74, 93), (84, 93)),
+}
 
 
 def draw_pixel_diamond(
@@ -91,204 +112,202 @@ def load_font(path: Path, size: int, weight: int | None = None) -> ImageFont.Fre
 
 
 def shift_infinity_halo(base: Image.Image, dy: int) -> Image.Image:
-    """Subtly levitate only the bright ∞ halo pixels (x=63..97, y=37..51) inside the dark night sky,
-    keeping the stone archway and hood 100% locked with zero boiling."""
+    """Subtly levitate only the bright ∞ halo pixels (x=62..97, y=62..78) inside the dark night sky,
+    keeping the stone archway, hood, and altar 100% locked with zero boiling."""
     if dy == 0:
         return base.copy()
     out = base.copy()
     src_px = base.load()
     dst_px = out.load()
-    sky_fill = (20, 17, 29)
+    sky_fill = (19, 16, 28)
 
     halo_pixels: list[tuple[int, int, tuple[int, int, int]]] = []
-    for y in range(37, 52):
-        for x in range(63, 98):
+    for y in range(62, 79):
+        for x in range(62, 98):
             r, g, b = src_px[x, y]
-            # Bright gold or purple pixels belonging to the lemniscate halo
-            if (r + g + b) > 130 or (b - g > 24 and b > 65):
+            if (r + g + b) > 140 or (b - g > 24 and b > 70):
                 halo_pixels.append((x, y, (r, g, b)))
                 dst_px[x, y] = sky_fill
     for x, y, col in halo_pixels:
         ny = y + dy
-        if 34 <= ny <= 53:
+        if 59 <= ny <= 80:
             dst_px[x, ny] = col
     return out
 
 
-def build_aurelius_frame(base_160: Image.Image, frame_idx: int) -> Image.Image:
-    """Construct one crisp 160×200 native pixel-grid animation frame for Magician Aurelius.
-      0..3: Ambient idle loop (gentle halo float, chalice fire flicker, star twinkles, natural blink on frame 3)
-      4..7: Arcane casting/speaking surge (expanding wand starburst, glowing eyes, rising embers, lit runes)
+def build_pose_frame(base_160: Image.Image, pose: str, phase: int) -> Image.Image:
+    """Construct one crisp 160×240 native pixel-grid living frame for a given Magician pose.
+    `phase` in 0..3:
+      - Gentle ∞ halo levitation (phases 1, 2)
+      - Natural blink on phase 3 for calm poses (`idle`, `picking`)
+      - Flickering amethyst chalice flame, celestial globe shimmer, twinkling night stars
+      - Pose-tuned energy highlights (wand starburst, palm fire, galaxy sparkle, carved pillar runes)
     """
-    is_casting = frame_idx >= 4
-    phase = frame_idx % 4
+    is_energized = pose in ("shuffling", "casting")
+    is_speaking = pose == "speaking"
 
-    # Levitate ∞ halo gently inside the locked stone archway
     halo_dy = -1 if phase in (1, 2) else 0
     frame = shift_infinity_halo(base_160, halo_dy)
 
-    if is_casting:
-        # Subtle warmth/chroma lift during active spellcasting
-        frame = ImageEnhance.Brightness(frame).enhance(1.03 if phase % 2 == 0 else 1.06)
-        frame = ImageEnhance.Color(frame).enhance(1.08)
+    if is_energized:
+        frame = ImageEnhance.Brightness(frame).enhance(1.02 if phase % 2 == 0 else 1.05)
+        frame = ImageEnhance.Color(frame).enhance(1.06)
 
     overlay = Image.new("RGBA", (SPRITE_W, SPRITE_H), (0, 0, 0, 0))
     od = ImageDraw.Draw(overlay)
 
-    # 1. WAND TIP GOLDEN STARBURST at (56, 25)
-    wx, wy = 56, 25
-    if not is_casting:
-        # Gentle living wand sparkle breathing across 4 idle frames
-        arm = 4 if phase in (1, 2) else 3
-        for r in range(-arm, arm + 1):
-            a = 175 if abs(r) <= 2 else 110
-            od.point((wx + r, wy), fill=(*GOLD_BRIGHT, a))
-            od.point((wx, wy + r), fill=(*GOLD_BRIGHT, a))
-        od.point((wx, wy), fill=(*PARCHMENT_BRIGHT, 230 if phase != 0 else 190))
-        wand_sparks = [
-            [(48, 19), (63, 21)],
-            [(50, 17), (64, 29)],
-            [(47, 23), (62, 18)],
-            [(52, 32), (65, 24)],
-        ][phase]
-        for sx, sy in wand_sparks:
-            od.point((sx, sy), fill=(*GOLD_BRIGHT, 195))
-    else:
-        # Dynamic 4-frame arcane starburst surge
-        cardinal = (7, 9, 8, 10)[phase]
-        diag = (4, 6, 5, 6)[phase]
-        for r in range(-cardinal, cardinal + 1):
-            fade = max(85, 235 - abs(r) * 18)
-            od.point((wx + r, wy), fill=(*GOLD_BRIGHT, fade))
-            od.point((wx, wy + r), fill=(*GOLD_BRIGHT, fade))
-        for r in range(-diag, diag + 1):
-            fade = max(75, 205 - abs(r) * 22)
-            od.point((wx + r, wy + r), fill=(*GOLD, fade))
-            od.point((wx + r, wy - r), fill=(*GOLD, fade))
-        draw_pixel_diamond(od, wx, wy, 3 if phase % 2 == 1 else 2, (*GOLD_BRIGHT, 225))
-        draw_pixel_diamond(od, wx, wy, 1, (*PARCHMENT_BRIGHT, 255))
-        # Orbiting golden spark motes flaring off the wand
-        for dx, dy in (
-            [(-10, -5), (9, -7), (-7, 8), (11, 4)],
-            [(-12, -2), (7, -10), (-9, 6), (8, 9)],
-            [(-8, -9), (11, -3), (-5, 10), (10, 6)],
-            [(-11, -7), (6, -9), (-10, 4), (12, 2)],
-        )[phase]:
-            od.point((wx + dx, wy + dy), fill=(*PARCHMENT_BRIGHT, 220))
-            od.point((wx + dx, wy + dy + 1), fill=(*GOLD, 145))
-
-    # 2. INFINITY LEMNISCATE ENERGY BEADS (travelling along ∞ at y=39..49 + halo_dy)
+    # 1. INFINITY LEMNISCATE ENERGY BEADS travelling along ∞ (x=66..94, y=67..73 + halo_dy)
     lemniscate_pts = [
-        (68, 41), (75, 42), (80, 44), (86, 46),
-        (92, 44), (87, 40), (80, 44), (73, 47),
+        (68, 68), (74, 69), (80, 70), (86, 72),
+        (92, 70), (86, 67), (80, 70), (74, 72),
     ]
     p1 = lemniscate_pts[(phase * 2) % len(lemniscate_pts)]
     p2 = lemniscate_pts[(phase * 2 + 4) % len(lemniscate_pts)]
-    od.point((p1[0], p1[1] + halo_dy), fill=(*PARCHMENT_BRIGHT, 235 if is_casting else 175))
-    od.point((p2[0], p2[1] + halo_dy), fill=(*AMETHYST_BRIGHT, 225 if is_casting else 155))
-    if is_casting:
-        # Flanking arcane halo crosses
+    od.point((p1[0], p1[1] + halo_dy), fill=(*PARCHMENT_BRIGHT, 235 if is_energized else 175))
+    od.point((p2[0], p2[1] + halo_dy), fill=(*AMETHYST_BRIGHT, 225 if is_energized else 155))
+    if is_energized:
         for hx, hy, col in (
-            (62, 44 + halo_dy, GOLD_BRIGHT),
-            (98, 44 + halo_dy, AMETHYST_BRIGHT),
-            (80, 35 + halo_dy, AMETHYST_BRIGHT if phase % 2 == 0 else GOLD_BRIGHT),
-            (80, 52 + halo_dy, GOLD_BRIGHT if phase % 2 == 0 else AMETHYST_BRIGHT),
+            (61, 70 + halo_dy, GOLD_BRIGHT),
+            (98, 70 + halo_dy, AMETHYST_BRIGHT),
+            (80, 61 + halo_dy, AMETHYST_BRIGHT if phase % 2 == 0 else GOLD_BRIGHT),
         ):
-            draw_pixel_plus(od, hx, hy, 1, (*col, 200), (*PARCHMENT_BRIGHT, 240))
+            draw_pixel_plus(od, hx, hy, 1, (*col, 195), (*PARCHMENT_BRIGHT, 235))
 
-    # 3. LIVING EYES at (75, 68) and (84, 68) — natural blink on Frame 3, arcane gleam when casting
-    eye_coords = ((75, 68), (84, 68))
-    if frame_idx == 3:
-        # Natural blink: softly dim glowing pupils into hood shadow for 1 beat
+    # 2. LIVING EYES — natural blink on phase 3 for calm states, arcane gleam during spells
+    eye_coords = POSE_EYES[pose]
+    if pose in ("idle", "picking") and phase == 3:
         for ex, ey in eye_coords:
             for ox in (-1, 0, 1):
                 od.point((ex + ox, ey), fill=(*HOOD_SHADOW, 225))
-                od.point((ex + ox, ey - 1), fill=(*HOOD_SHADOW, 130))
-    elif not is_casting:
-        if phase == 1:
-            for ex, ey in eye_coords:
-                od.point((ex, ey), fill=(*AMETHYST_BRIGHT, 165))
-    else:
+                od.point((ex + ox, ey - 1), fill=(*HOOD_SHADOW, 140))
+    elif is_energized:
         for ex, ey in eye_coords:
-            od.point((ex, ey), fill=(*PARCHMENT_BRIGHT, 245))
-            od.point((ex - 1, ey), fill=(*AMETHYST_BRIGHT, 190 if phase % 2 == 0 else 150))
-            od.point((ex + 1, ey), fill=(*AMETHYST_BRIGHT, 190 if phase % 2 == 0 else 150))
-            od.point((ex, ey - 1), fill=(*AMETHYST, 115))
+            od.point((ex, ey), fill=(*PARCHMENT_BRIGHT, 240))
+            od.point((ex - 1, ey), fill=(*AMETHYST_BRIGHT, 180 if phase % 2 == 0 else 135))
+            od.point((ex + 1, ey), fill=(*AMETHYST_BRIGHT, 180 if phase % 2 == 0 else 135))
+    elif is_speaking and phase % 2 == 1:
+        for ex, ey in eye_coords:
+            od.point((ex, ey), fill=(*PARCHMENT_BRIGHT, 210))
+    elif phase == 1:
+        for ex, ey in eye_coords:
+            od.point((ex, ey), fill=(*AMETHYST_BRIGHT, 150))
 
-    # 4. LIVING AMETHYST CHALICE FLAME (x=53..65, y=108..131)
-    # 4-frame curling pixel flame tongues + rising embers
+    # 3. POSE-SPECIFIC FOCAL ENERGY (wand tip / palm flame / galaxy orb)
+    if pose == "idle":
+        wx, wy = 57, 56
+        arm = 4 if phase in (1, 2) else 3
+        for r in range(-arm, arm + 1):
+            a = 175 if abs(r) <= 2 else 105
+            od.point((wx + r, wy), fill=(*GOLD_BRIGHT, a))
+            od.point((wx, wy + r), fill=(*GOLD_BRIGHT, a))
+        od.point((wx, wy), fill=(*PARCHMENT_BRIGHT, 235 if phase != 0 else 190))
+        for sx, sy in (
+            [(50, 50), (64, 52)],
+            [(52, 48), (65, 59)],
+            [(49, 54), (63, 49)],
+            [(53, 62), (66, 55)],
+        )[phase]:
+            od.point((sx, sy), fill=(*GOLD_BRIGHT, 190))
+    elif pose == "picking":
+        # Twinkling starlight wisps rising from his raised right/viewer-right beckoning hand
+        for sx, sy, col in (
+            [(122, 108, GOLD_BRIGHT), (132, 98, AMETHYST_BRIGHT)],
+            [(125, 104, PARCHMENT_BRIGHT), (135, 102, GOLD_BRIGHT)],
+            [(120, 102, AMETHYST_BRIGHT), (129, 94, PARCHMENT_BRIGHT)],
+            [(127, 106, GOLD_BRIGHT), (133, 96, AMETHYST_BRIGHT)],
+        )[phase]:
+            draw_pixel_plus(od, sx, sy, 1, (*col, 190), (*PARCHMENT_BRIGHT, 230))
+    elif pose == "shuffling":
+        # Rising amethyst fire sparks above his blazing open palm (~x=124, y=104..136)
+        palm_sparks = [
+            [(124, 128), (126, 118), (121, 108), (128, 100)],
+            [(125, 125), (122, 115), (127, 105), (123, 96)],
+            [(123, 127), (127, 117), (122, 107), (126, 98)],
+            [(126, 124), (123, 114), (128, 104), (122, 95)],
+        ][phase]
+        for i_sp, (fx, fy) in enumerate(palm_sparks):
+            col = PARCHMENT_BRIGHT if i_sp == 0 else (GOLD_BRIGHT if i_sp == 3 else AMETHYST_BRIGHT)
+            od.point((fx, fy), fill=(*col, 230))
+            od.point((fx + 1, fy - 1), fill=(*AMETHYST, 160))
+    elif pose in ("casting", "speaking"):
+        # Swirling pixel galaxy stars hovering above viewer-right palm (~x=124, y=96)
+        orbit = [
+            (116, 92), (124, 86), (134, 92), (126, 102),
+            (118, 100), (132, 88), (122, 95), (130, 99),
+        ]
+        for k in range(3):
+            gx, gy = orbit[(phase * 2 + k * 2) % len(orbit)]
+            col = GOLD_BRIGHT if (k == 0 and is_speaking) else AMETHYST_BRIGHT
+            draw_pixel_plus(od, gx, gy, 1, (*col, 200), (*PARCHMENT_BRIGHT, 240))
+        # Blazing wand pulse on viewer-left (~x=44, y=58)
+        draw_pixel_plus(
+            od,
+            45,
+            58,
+            3 if phase % 2 == 1 else 2,
+            (*GOLD_BRIGHT, 210),
+            (*PARCHMENT_BRIGHT, 250),
+        )
+
+    # 4. LIVING AMETHYST CHALICE FLAME (x=54..66, y=132..158)
     flame_cores = [
-        [(58, 126), (59, 123), (57, 119), (60, 115), (56, 111)],
-        [(59, 125), (57, 122), (60, 118), (58, 114), (61, 109)],
-        [(57, 126), (60, 123), (58, 119), (56, 115), (59, 110)],
-        [(59, 126), (58, 122), (56, 118), (59, 114), (57, 108)],
+        [(60, 152), (61, 148), (59, 143), (62, 138), (58, 133)],
+        [(61, 151), (59, 147), (62, 142), (60, 137), (63, 131)],
+        [(59, 152), (62, 148), (60, 143), (58, 138), (61, 132)],
+        [(61, 152), (60, 147), (58, 142), (61, 137), (59, 130)],
     ][phase]
     for idx_f, (fx, fy) in enumerate(flame_cores):
         if idx_f == 0:
             od.point((fx, fy), fill=(*PARCHMENT_BRIGHT, 235))
             od.point((fx + 1, fy), fill=(*AMETHYST_BRIGHT, 185))
         elif idx_f <= 2:
-            od.point((fx, fy), fill=(*AMETHYST_BRIGHT, 220 if is_casting else 165))
-            od.point((fx - 1, fy + 1), fill=(*AMETHYST, 145))
+            od.point((fx, fy), fill=(*AMETHYST_BRIGHT, 220 if is_energized else 165))
+            od.point((fx - 1, fy + 1), fill=(*AMETHYST, 140))
         else:
-            col = GOLD_BRIGHT if (is_casting and idx_f == 4) else AMETHYST_BRIGHT
-            od.point((fx, fy), fill=(*col, 210 if is_casting else 140))
-    if is_casting:
-        # Extra rising chalice embers climbing above the cup
-        for mx, my, col in (
-            (54, 113 - phase * 2, AMETHYST_BRIGHT),
-            (63, 116 - phase * 2, GOLD_BRIGHT),
-            (58, 106 - phase * 2, PARCHMENT_BRIGHT),
-            (61, 109 - phase * 2, AMETHYST),
-        ):
-            od.point((mx, my), fill=(*col, 225))
+            col = GOLD_BRIGHT if (is_energized and idx_f == 4) else AMETHYST_BRIGHT
+            od.point((fx, fy), fill=(*col, 205 if is_energized else 135))
 
-    # 5. CRYSTAL CELESTIAL GLOBE INTERNAL SHIMMER (center ~(32, 140))
-    globe_twinkles = [
-        (26, 134), (36, 132), (39, 146), (24, 144),
-    ]
+    # 5. CRYSTAL CELESTIAL GLOBE INTERNAL SHIMMER (~center (36, 166))
+    globe_twinkles = [(30, 160), (41, 158), (44, 172), (28, 170)]
     gx, gy = globe_twinkles[phase]
-    od.point((gx, gy), fill=(*PARCHMENT_BRIGHT, 210 if is_casting else 155))
+    od.point((gx, gy), fill=(*PARCHMENT_BRIGHT, 210 if is_energized else 155))
     gx2, gy2 = globe_twinkles[(phase + 2) % 4]
-    od.point((gx2, gy2), fill=(*GOLD_BRIGHT, 195 if is_casting else 130))
+    od.point((gx2, gy2), fill=(*GOLD_BRIGHT, 195 if is_energized else 130))
 
     # 6. ASYNCHRONOUS CONSTELLATION TWINKLES inside the observatory night sky
     constellation_stars = [
-        (114, 68, GOLD_BRIGHT),
-        (131, 72, PARCHMENT_BRIGHT),
-        (137, 82, GOLD_BRIGHT),
-        (128, 56, AMETHYST_BRIGHT),
-        (99, 25, AMETHYST_BRIGHT),
-        (27, 102, GOLD_BRIGHT),
-        (54, 52, AMETHYST_BRIGHT),
-        (18, 83, GOLD_BRIGHT),
+        (110, 82, GOLD_BRIGHT),
+        (124, 86, PARCHMENT_BRIGHT),
+        (98, 48, AMETHYST_BRIGHT),
+        (118, 60, GOLD_BRIGHT),
+        (30, 122, GOLD_BRIGHT),
+        (52, 74, AMETHYST_BRIGHT),
+        (24, 100, GOLD_BRIGHT),
+        (84, 44, PARCHMENT_BRIGHT),
     ]
     for idx_s, (sx, sy, col) in enumerate(constellation_stars):
-        active_star = (idx_s % 4) == phase or (is_casting and (idx_s % 2) == (phase % 2))
-        if active_star:
+        if (idx_s % 4) == phase or (is_energized and (idx_s % 2) == (phase % 2)):
             draw_pixel_plus(
                 od,
                 sx,
                 sy,
                 1,
-                (*col, 210 if is_casting else 150),
-                (*PARCHMENT_BRIGHT, 240 if is_casting else 195),
+                (*col, 205 if is_energized else 145),
+                (*PARCHMENT_BRIGHT, 235 if is_energized else 190),
             )
 
-    # 7. CARVED STONE PILLAR RUNES & ALTAR CRESCENT LUMINESCENCE during casting
-    if is_casting:
-        rune_alpha = 185 if phase % 2 == 0 else 125
-        # Altar crescent highlight at (76..79, 188..194)
-        for rx, ry in ((76, 188), (75, 190), (75, 192), (76, 194)):
+    # 7. CARVED STONE PILLAR RUNES & ALTAR CRESCENT LUMINESCENCE during casting/shuffling
+    if is_energized:
+        rune_alpha = 190 if phase % 2 == 0 else 125
+        for rx, ry in ((76, 218), (75, 221), (75, 224), (76, 227)):
             od.point((rx, ry), fill=(*GOLD_BRIGHT, rune_alpha))
-        # Left & right stone pillar carved glyphs glowing softly in amethyst & gold
         for px_r, py_r, col in (
-            (5, 76, AMETHYST_BRIGHT),
-            (6, 98, GOLD_BRIGHT),
-            (6, 120, AMETHYST_BRIGHT),
-            (154, 76, GOLD_BRIGHT),
-            (154, 98, AMETHYST_BRIGHT),
-            (154, 120, GOLD_BRIGHT),
+            (4, 102, AMETHYST_BRIGHT),
+            (5, 124, GOLD_BRIGHT),
+            (5, 146, AMETHYST_BRIGHT),
+            (155, 102, GOLD_BRIGHT),
+            (155, 124, AMETHYST_BRIGHT),
+            (155, 146, GOLD_BRIGHT),
         ):
             od.point((px_r, py_r), fill=(*col, rune_alpha))
             od.point((px_r, py_r + 1), fill=(*col, rune_alpha // 2))
@@ -297,37 +316,45 @@ def build_aurelius_frame(base_160: Image.Image, frame_idx: int) -> Image.Image:
 
 
 def render_animated_magician_frames() -> None:
-    """Save 4:5 Magician archway scene, 8-frame pixel-grid sprite sheet (`aurelius-sheet.webp`),
-    and crisp idle/casting hero plates."""
-    raw = Image.open(MAGICIAN_SRC).convert("RGB")
+    """Save complete border-free 3:4 `magician-card.webp`, 20-frame 5-pose pixel-grid sprite sheet
+    (`aurelius-sheet.webp`), and crisp 2:3 idle/casting plates."""
+    idle_src = Image.open(SOURCES_DIR / "magician-idle.jpg").convert("RGB")
 
-    # Exact 160×200 native pixel grid of the complete 4:5 altar archway scene
-    base_160 = raw.crop(MAGICIAN_ALTAR_CROP).resize((SPRITE_W, SPRITE_H), Image.Resampling.LANCZOS)
+    # 1. Complete border-free 3:4 Magician temple scene (`480×640`, 160×213 pixel grid ×3)
+    full_160 = idle_src.resize((160, 213), Image.Resampling.LANCZOS)
+    full_480 = full_160.resize((480, 640), Image.Resampling.NEAREST)
+    full_480.save(BRAND_DIR / "magician-card.webp", format="WEBP", quality=92, method=6)
 
-    # 1. Border-free Magician archway scene WebP (`480×600`, 4:5)
-    full_480 = base_160.resize((480, 600), Image.Resampling.NEAREST)
-    full_480.save(BRAND_DIR / "magician-card.webp", format="WEBP", lossless=True, method=6)
+    # 2. 20-frame horizontal sprite sheet (`3200×240` = 5 poses × 4 frames @ 160×240 exact 2:3)
+    sheet = Image.new("RGB", (SPRITE_W * TOTAL_FRAMES, SPRITE_H), OBSIDIAN)
+    idle_frame_0: Image.Image | None = None
+    casting_frame_1: Image.Image | None = None
 
-    # 2. 8-frame horizontal sprite sheet (`1280×200`, native 160×200 pixel grid, lossless WebP)
-    sheet = Image.new("RGB", (SPRITE_W * SPRITE_FRAMES, SPRITE_H), OBSIDIAN)
-    frames: list[Image.Image] = []
-    for idx in range(SPRITE_FRAMES):
-        fr = build_aurelius_frame(base_160, idx)
-        frames.append(fr)
-        sheet.paste(fr, (idx * SPRITE_W, 0))
-    sheet.save(BRAND_DIR / "aurelius-sheet.webp", format="WEBP", lossless=True, method=6)
+    frame_cursor = 0
+    for pose_name, filename in POSE_FILES:
+        raw_pose = Image.open(SOURCES_DIR / filename).convert("RGB")
+        base_160 = raw_pose.crop(POSE_ALTAR_CROP).resize(
+            (SPRITE_W, SPRITE_H), Image.Resampling.LANCZOS
+        )
+        for phase in range(FRAMES_PER_POSE):
+            fr = build_pose_frame(base_160, pose_name, phase)
+            sheet.paste(fr, (frame_cursor * SPRITE_W, 0))
+            if pose_name == "idle" and phase == 0:
+                idle_frame_0 = fr
+            if pose_name == "casting" and phase == 1:
+                casting_frame_1 = fr
+            frame_cursor += 1
 
-    # 3. Companion static 4:5 portraits (`320×400` ×2 NEAREST) for fallback & Telegram banners
-    frames[0].resize((320, 400), Image.Resampling.NEAREST).save(
-        BRAND_DIR / "aurelius-idle.webp", format="WEBP", lossless=True, method=6
+    sheet.save(BRAND_DIR / "aurelius-sheet.webp", format="WEBP", quality=92, method=6)
+
+    # 3. Companion static 2:3 portraits (`320×480` ×2 NEAREST) for fallback & Telegram banners
+    assert idle_frame_0 is not None and casting_frame_1 is not None
+    idle_frame_0.resize((320, 480), Image.Resampling.NEAREST).save(
+        BRAND_DIR / "aurelius-idle.webp", format="WEBP", quality=92, method=6
     )
-    frames[5].resize((320, 400), Image.Resampling.NEAREST).save(
-        BRAND_DIR / "aurelius-casting.webp", format="WEBP", lossless=True, method=6
+    casting_frame_1.resize((320, 480), Image.Resampling.NEAREST).save(
+        BRAND_DIR / "aurelius-casting.webp", format="WEBP", quality=92, method=6
     )
-
-    legacy = BRAND_DIR / "wizard-aurelius.webp"
-    if legacy.exists():
-        legacy.unlink()
 
 
 def draw_pixel_ring(d: ImageDraw.ImageDraw, cx: int, cy: int, r: int) -> None:
@@ -411,7 +438,7 @@ def render_arcanum_bot_icon() -> Image.Image:
 def render_aurelium_bot_icon() -> Image.Image:
     """256x256 circular-safe Magician Aurelius icon framed in Gold & Amethyst -> 1024x1024."""
     G = 256
-    raw = Image.open(MAGICIAN_SRC).convert("RGB")
+    raw = Image.open(SOURCES_DIR / "magician-idle.jpg").convert("RGB")
     portrait = raw.crop(MAGICIAN_AVATAR_CROP).resize((198, 198), Image.Resampling.LANCZOS)
 
     canvas = Image.new("RGB", (G, G), OBSIDIAN)
@@ -454,12 +481,12 @@ def render_bot_greeting_banners() -> None:
             d.rectangle((cx, cy, cx + 10, cy + 10), fill=col)
         return img
 
-    # 1. @arcanum_fate_bot greeting banner
+    # 1. @arcanum_fate_bot greeting banner (exact 3:4 Magician plate on right)
     g1 = base_banner()
     d1 = ImageDraw.Draw(g1)
-    mag = Image.open(BRAND_DIR / "magician-card.webp").convert("RGB").resize((416, 520), Image.Resampling.NEAREST)
-    g1.paste(mag, (716, 78))
-    d1.rectangle((714, 76, 1133, 599), outline=GOLD_BRIGHT, width=2)
+    mag = Image.open(BRAND_DIR / "magician-card.webp").convert("RGB").resize((390, 520), Image.Resampling.NEAREST)
+    g1.paste(mag, (738, 78))
+    d1.rectangle((736, 76, 1129, 599), outline=GOLD_BRIGHT, width=2)
 
     lx = 72
     d1.text((lx, 128), "ARCANUM · TELEGRAM MINI APP", font=f_eyebrow, fill=AMETHYST_BRIGHT)
@@ -478,25 +505,25 @@ def render_bot_greeting_banners() -> None:
     d1.text((lx, by + 76), "Два ритуала: Расклад и прямой вопрос", font=f_sub, fill=PARCHMENT)
     d1.text((lx, by + 120), "Личный Гримуар без куки и трекеров", font=f_sub, fill=(192, 182, 200))
 
-    d1.line((lx, 560, 668, 560), fill=AMETHYST_DEEP, width=1)
+    d1.line((lx, 560, 686, 560), fill=AMETHYST_DEEP, width=1)
     d1.text((lx, 578), "@ARCANUM_FATE_BOT  ·  @ARCANUM_AURELIUM_BOT  ·  RU / BE / EN", font=f_meta, fill=GOLD)
     g1.save(BRAND_DIR / "arcanum-greeting.jpg", format="JPEG", quality=92, optimize=True)
 
-    # 2. @arcanum_aurelium_bot greeting banner
+    # 2. @arcanum_aurelium_bot greeting banner (exact 2:3 casting galaxy pose on left)
     g2 = base_banner()
     d2 = ImageDraw.Draw(g2)
-    aur = Image.open(BRAND_DIR / "aurelius-casting.webp").convert("RGB").resize((400, 500), Image.Resampling.NEAREST)
-    g2.paste(aur, (78, 88))
-    d2.rectangle((76, 86, 479, 589), outline=AMETHYST_BRIGHT, width=2)
+    aur = Image.open(BRAND_DIR / "aurelius-casting.webp").convert("RGB").resize((336, 504), Image.Resampling.NEAREST)
+    g2.paste(aur, (92, 86))
+    d2.rectangle((90, 84, 429, 591), outline=AMETHYST_BRIGHT, width=2)
     for cx, cy, col in (
-        (72, 82, GOLD_BRIGHT),
-        (475, 82, GOLD_BRIGHT),
-        (72, 585, AMETHYST_BRIGHT),
-        (475, 585, AMETHYST_BRIGHT),
+        (86, 80, GOLD_BRIGHT),
+        (425, 80, GOLD_BRIGHT),
+        (86, 587, AMETHYST_BRIGHT),
+        (425, 587, AMETHYST_BRIGHT),
     ):
         d2.rectangle((cx, cy, cx + 8, cy + 8), fill=col)
 
-    rx = 548
+    rx = 500
     d2.text((rx, 134), "STARGAZER AURELIUS · AI WIZARD", font=f_eyebrow, fill=GOLD_BRIGHT)
     f_h = load_font(CACHE_FONTS / "CormorantGaramond-Italic-Variable.ttf", 76, weight=600)
     d2.text((rx, 172), "Аурелий", font=f_h, fill=PARCHMENT)
@@ -585,9 +612,10 @@ def main() -> None:
     )
 
     write_pixel_mark_svg()
+    sheet_kib = (BRAND_DIR / "aurelius-sheet.webp").stat().st_size // 1024
     print(
-        "✔ Generated 8-frame pixel-grid Aurelius sprite sheet (1280×200), 4:5 altar frames, "
-        "bot icons, greeting banners, favicons, and mark.svg."
+        f"✔ Generated 20-frame 5-pose pixel-grid Aurelius sprite sheet (3200×240, {sheet_kib} KiB), "
+        "3:4 magician-card, 2:3 altar plates, bot icons, greeting banners, favicons, and mark.svg."
     )
 
 

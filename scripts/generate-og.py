@@ -100,10 +100,10 @@ def build_base_canvas() -> Image.Image:
 def composite_showcase(img: Image.Image) -> None:
     d = ImageDraw.Draw(img)
 
-    # Border-free Magician 4:5 scene on the right (cropped from Nano Banana 3 art)
-    mag = Image.open(BRAND_DIR / "magician-card.webp").convert("RGB").resize((336, 420), Image.Resampling.NEAREST)
-    mx, my = 644, 105
-    d.rectangle((mx - 3, my - 3, mx + 338, my + 422), outline=GOLD_BRIGHT, width=2)
+    # Border-free Magician 3:4 scene on the right
+    mag = Image.open(BRAND_DIR / "magician-card.webp").convert("RGB").resize((315, 420), Image.Resampling.NEAREST)
+    mx, my = 656, 105
+    d.rectangle((mx - 3, my - 3, mx + 317, my + 422), outline=GOLD_BRIGHT, width=2)
     img.paste(mag, (mx, my))
 
     # Two supporting unified Amethyst & Gold 1909 archival plates flanking right edge

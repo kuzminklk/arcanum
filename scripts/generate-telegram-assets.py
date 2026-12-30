@@ -213,15 +213,15 @@ def generate_editorial_plates() -> None:
     d2.text((76, 102), "Маг и Звездочёт Аурелий", fill=PARCHMENT, font=f_title)
     d2.text((76, 178), "Живая анимация, единый ответ и беседа о судьбе без лишнего шума", fill=STONE, font=f_sub)
 
-    idle = Image.open(BRAND_DIR / "aurelius-idle.webp").convert("RGB").resize((224, 280), Image.Resampling.NEAREST)
-    cast = Image.open(BRAND_DIR / "aurelius-casting.webp").convert("RGB").resize((224, 280), Image.Resampling.NEAREST)
-    img2.paste(idle, (76, 250))
-    d2.rectangle((74, 248, 301, 531), outline=GOLD_BRIGHT, width=2)
-    d2.text((76, 540), "IDLE · ПОКОЙ", fill=GOLD_BRIGHT, font=f_small)
+    idle = Image.open(BRAND_DIR / "aurelius-idle.webp").convert("RGB").resize((200, 300), Image.Resampling.NEAREST)
+    cast = Image.open(BRAND_DIR / "aurelius-casting.webp").convert("RGB").resize((200, 300), Image.Resampling.NEAREST)
+    img2.paste(idle, (88, 240))
+    d2.rectangle((86, 238, 289, 541), outline=GOLD_BRIGHT, width=2)
+    d2.text((88, 548), "IDLE · ПОКОЙ", fill=GOLD_BRIGHT, font=f_small)
 
-    img2.paste(cast, (336, 250))
-    d2.rectangle((334, 248, 561, 531), outline=AMETHYST_BRIGHT, width=2)
-    d2.text((336, 540), "CASTING · ЧТЕНИЕ АРКАНОВ", fill=AMETHYST_BRIGHT, font=f_small)
+    img2.paste(cast, (348, 240))
+    d2.rectangle((346, 238, 549, 541), outline=AMETHYST_BRIGHT, width=2)
+    d2.text((348, 548), "CASTING · ЧТЕНИЕ АРКАНОВ", fill=AMETHYST_BRIGHT, font=f_small)
 
     d2.rectangle((76, 588, 562, 768), fill=SURFACE, outline=GOLD, width=2)
     draw_pixel_diamond(d2, 106, 622, 6, AMETHYST_BRIGHT)
