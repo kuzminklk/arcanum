@@ -39,7 +39,7 @@ const APP_BOT_COPY: Record<
 			[
 				`✦ <b>Арканум · Алтарь Таро</b>`,
 				'',
-				`Приветствую, ${escapeHtml(name)}. Этот бот открывает пиксельное Mini App <b>«Арканум»</b> в единой системе аметиста и золота: 78 пластин декабря 1909 года (4×4 Bayer), Кодекс Арканов и Личный Гримуар.`,
+				`Приветствую, ${escapeHtml(name)}. Этот бот открывает пиксельное Mini App <b>«Арканум»</b> в единой системе аметиста и золота: 78 пластин декабря 1909 года (16-bit пиксель-арт), Кодекс Арканов и Личный Гримуар.`,
 				'',
 				`• <b>Два ритуала на Алтаре:</b> расклад карт (I / III / V / ±) или прямой вопрос Магу Аурелию`,
 				`• Живая беседа о судьбе и разбор карт прямо в чате — ${aureliusLink('ru')}`,
@@ -73,7 +73,7 @@ const APP_BOT_COPY: Record<
 			[
 				`✦ <b>Арканум · Алтар Таро</b>`,
 				'',
-				`Вітаю, ${escapeHtml(name)}. Гэты бот адкрывае піксельнае Mini App <b>«Арканум»</b> у адзінай сістэме аметысту і золата: 78 пласцін снежня 1909 года (4×4 Bayer), Кодэкс Арканаў і Асабісты Грымуар.`,
+				`Вітаю, ${escapeHtml(name)}. Гэты бот адкрывае піксельнае Mini App <b>«Арканум»</b> у адзінай сістэме аметысту і золата: 78 пласцін снежня 1909 года (16-bit піксель-арт), Кодэкс Арканаў і Асабісты Грымуар.`,
 				'',
 				`• <b>Два рытуалы на Алтары:</b> расклад карт (I / III / V / ±) або прамое пытанне Магу Аўрэлію`,
 				`• Жывая гутарка пра лёс і разбор карт у чаце — ${aureliusLink('be')}`,
@@ -107,7 +107,7 @@ const APP_BOT_COPY: Record<
 			[
 				`✦ <b>Arcanum · Tarot Sanctuary App</b>`,
 				'',
-				`Welcome, ${escapeHtml(name)}. This bot launches the <b>Arcanum Mini App</b> in our unified Amethyst &amp; Gold pixel system: 78 December 1909 plates (4×4 Bayer), the Arcana Codex, and your device-only Grimoire.`,
+				`Welcome, ${escapeHtml(name)}. This bot launches the <b>Arcanum Mini App</b> in our unified Amethyst &amp; Gold pixel system: 78 December 1909 16-bit plates, the Arcana Codex, and your device-only Grimoire.`,
 				'',
 				`• <b>Two Altar rituals:</b> Card Spread (I / III / V / ±) or Direct Question to Magician Aurelius`,
 				`• Live dialogue and chat card draws — ${aureliusLink('en')}`,

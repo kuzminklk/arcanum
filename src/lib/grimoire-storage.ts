@@ -114,3 +114,38 @@ export function clearGrimoireEntries(): void {
 		// Ignore storage errors
 	}
 }
+
+function isValidEntry(candidate: unknown): candidate is SavedGrimoireEntry {
+	if (!candidate || typeof candidate !== 'object') return false;
+	const item = candidate as Record<string, unknown>;
+	return (
+		typeof item.id === 'string' &&
+		item.id.length > 0 &&
+		typeof item.createdAt === 'string' &&
+		typeof item.spreadId === 'string' &&
+		typeof item.spreadTitle === 'string' &&
+		Array.isArray(item.cards) &&
+		Array.isArray(item.followUps)
+	);
+}
+
+export function importGrimoireEntries(rawJson: string): {ok: boolean; added: number} {
+	if (typeof window === 'undefined') return {ok: false, added: 0};
+	try {
+		const parsed = JSON.parse(rawJson) as unknown;
+		if (!Array.isArray(parsed)) return {ok: false, added: 0};
+		const valid = parsed.filter(isValidEntry);
+		if (valid.length === 0) return {ok: false, added: 0};
+		const existing = loadGrimoireEntries();
+		const existingIds = new Set(existing.map((e) => e.id));
+		const additions = valid.filter((e) => !existingIds.has(e.id));
+		const merged = [...additions, ...existing]
+			.sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))
+			.slice(0, MAX_ENTRIES);
+		window.localStorage.setItem(GRIMOIRE_KEY, JSON.stringify(merged));
+		window.dispatchEvent(new Event(GRIMOIRE_EVENT));
+		return {ok: true, added: additions.length};
+	} catch {
+		return {ok: false, added: 0};
+	}
+}

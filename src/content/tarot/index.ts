@@ -6,6 +6,7 @@ import {MINOR_WANDS_CUPS_LOCALES} from './minor-wands-cups';
 import type {CardLocaleContent, TarotCard, TarotElement, TarotSuit} from './types';
 
 export * from './types';
+export {formatAstrology} from './astrology';
 export {CARD_SLUGS, TAROT_MANIFEST} from './manifest';
 export {
 	SAMPLE_QUESTIONS,
@@ -47,25 +48,25 @@ export const SUIT_LABELS: Record<Locale, Record<TarotSuit, string>> = {
 
 export const ELEMENT_LABELS: Record<Locale, Record<TarotElement, string>> = {
 	ru: {
-		spirit: '✨ Эфир · Дух',
-		fire: '🔥 Огонь',
-		water: '💧 Вода',
-		air: '💨 Воздух',
-		earth: '🌿 Земля',
+		spirit: 'Эфир · Дух',
+		fire: 'Огонь',
+		water: 'Вода',
+		air: 'Воздух',
+		earth: 'Земля',
 	},
 	be: {
-		spirit: '✨ Эфір · Дух',
-		fire: '🔥 Агонь',
-		water: '💧 Вада',
-		air: '💨 Паветра',
-		earth: '🌿 Зямля',
+		spirit: 'Эфір · Дух',
+		fire: 'Агонь',
+		water: 'Вада',
+		air: 'Паветра',
+		earth: 'Зямля',
 	},
 	en: {
-		spirit: '✨ Aether · Spirit',
-		fire: '🔥 Fire',
-		water: '💧 Water',
-		air: '💨 Air',
-		earth: '🌿 Earth',
+		spirit: 'Aether · Spirit',
+		fire: 'Fire',
+		water: 'Water',
+		air: 'Air',
+		earth: 'Earth',
 	},
 };
 

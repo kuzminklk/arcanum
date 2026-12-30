@@ -2,7 +2,7 @@
 	"name": "arcanum",
 	"version": "0.1.0",
 	"private": true,
-	"description": "Arcanum — trilingual Tarot Telegram Mini App and AI Stargazer built with Gilded Engraved Grimoire craft.",
+	"description": "Arcanum — trilingual pixel-art Tarot Telegram Mini App and AI Magician Aurelius built in Nocturnal Pixel Arcana.",
 	"scripts": {
 		"dev": "next dev",
 		"build": "next build",

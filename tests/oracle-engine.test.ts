@@ -60,6 +60,25 @@ describe('oracle-engine symbolic synthesis', () => {
 		expect(reading.positions).toHaveLength(1);
 		expect(reading.verdict).toBe('yes');
 		expect(reading.verdictExplanation).toBeTruthy();
+		expect(reading.unifiedMessage).not.toContain('((');
+		expect(reading.unifiedMessage).not.toContain('))');
+		expect(reading.unifiedMessage).not.toMatch(/[\u{1F300}-\u{1FAFF}]/u);
+	});
+
+	it('localizes astrology inside Russian follow-up card inspection', () => {
+		const res = synthesizeSymbolicFollowUp({
+			kind: 'followup',
+			locale: 'ru',
+			spreadId: 'daily',
+			spreadTitle: 'Карта Дня',
+			question: 'Путь',
+			cards: [SAMPLE_CARD],
+			priorSynthesis: 'Воздух и Дух.',
+			history: [],
+			followUpQuestion: 'Расскажи подробнее про карту Звезда',
+		});
+		expect(res.answer).toContain('Водолей');
+		expect(res.answer).not.toContain('Aquarius');
 	});
 
 	it('answers pre-spread direct wizard inquiries with mood emoji', () => {

@@ -127,7 +127,7 @@ export async function GET(request: Request) {
 			description: [
 				'✦ Алтарь «Арканум» · Пиксельное Таро (Mini App)',
 				'',
-				'Единая система аметиста и золота: 78 пластин Памелы Колман Смит (1909, 4×4 Bayer), анимированный Маг Аурелий и два цельных ритуала — расклад карт (I / III / V / ±) или прямой вопрос.',
+				'Единая система аметиста и золота: 78 пиксельных пластин Памелы Колман Смит (1909, 120×206), анимированный Маг Аурелий и два цельных ритуала — расклад карт (I / III / V / ±) или прямой вопрос.',
 				'',
 				'• Нажмите «✦ Алтарь» для запуска приложения',
 				'• Живая беседа и карты в чате: @arcanum_aurelium_bot',
@@ -139,7 +139,7 @@ export async function GET(request: Request) {
 			description: [
 				'✦ Алтар «Арканум» · Піксельнае Таро (Mini App)',
 				'',
-				'Адзіная сістэма аметысту і золата: 78 пласцін Памелы Колман Сміт (1909, 4×4 Bayer), анімаваны Маг Аўрэлій і два рытуалы — расклад карт (I / III / V / ±) або прамое пытанне.',
+				'Адзіная сістэма аметысту і золата: 78 піксельных пласцін Памелы Колман Сміт (1909, 120×206), анімаваны Маг Аўрэлій і два рытуалы — расклад карт (I / III / V / ±) або прамое пытанне.',
 				'',
 				'• Націсніце «✦ Алтар» для запуску праграмы',
 				'• Жывая гутарка са Звездаром Аўрэліем: @arcanum_aurelium_bot',
@@ -150,7 +150,7 @@ export async function GET(request: Request) {
 			description: [
 				'✦ Arcanum Altar · Pixel-Art Tarot Sanctuary (Mini App)',
 				'',
-				'Unified Amethyst & Gold design: 78 December 1909 plates (4×4 Bayer), animated Magician Aurelius, and two clean rituals — Card Spread (I / III / V / ±) or Direct Question.',
+				'Unified Amethyst & Gold design: 78 December 1909 16-bit plates (120×206), animated Magician Aurelius, and two clean rituals — Card Spread (I / III / V / ±) or Direct Question.',
 				'',
 				'• Open the Mini App Altar below',
 				'• Live chat with Magician Aurelius: @arcanum_aurelium_bot',
@@ -193,7 +193,7 @@ export async function GET(request: Request) {
 		results.channelDesc = await callBotJson(arcanumToken, 'setChatDescription', {
 			chat_id: SITE.telegramChannelId,
 			description:
-				'Пиксельное святилище Таро «Арканум» в аметисте и золоте: 78 карт 1909 года (4×4 Bayer) и два ритуала. Алтарь Mini App: @arcanum_fate_bot · ИИ-Маг Аурелий: @arcanum_aurelium_bot',
+				'Пиксельное святилище Таро «Арканум» в аметисте и золоте: 78 карт 1909 года (16-bit пиксель-арт) и два ритуала. Алтарь Mini App: @arcanum_fate_bot · ИИ-Маг Аурелий: @arcanum_aurelium_bot',
 		});
 
 		results.groupDesc = await callBotJson(arcanumToken, 'setChatDescription', {
@@ -306,7 +306,7 @@ export async function GET(request: Request) {
 						'',
 						'Мы собрали весь проект в единую пиксельную дизайн-систему вокруг нового образа <b>Мага Аурелия</b> — строго два акцента (золото и аметист), обсидиановая ночь и дневной пергамент.',
 						'',
-						'• 78 карт декабря 1909 года в 4×4 Bayer пиксель-арте (RU · BE · EN)',
+						'• 78 карт декабря 1909 года в 16-bit пиксель-арте 120×206 (RU · BE · EN)',
 						'• Два цельных ритуала на Алтаре: <b>расклад карт</b> или <b>прямой вопрос</b> Магу',
 						'• Без куки, трекеров и серверной базы — Гримуар хранится только у вас',
 					].join('\n'),
@@ -322,9 +322,9 @@ export async function GET(request: Request) {
 					captionHtml: [
 						'✦ <b>Единая пиксельная система · Аметист и золото</b>',
 						'',
-						'Отказ от шума и лишней пестроты: все 78 сканов Памелы Колман Смит (декабрь 1909, Public Domain) очищены от краёв и зерна и переведены в <b>16-bit пиксель-арт</b> (90×154 ×4) в единой палитре обсидиана, аметиста, золота и пергамента.',
+						'Отказ от шума и лишней пестроты: все 78 сканов Памелы Колман Смит (декабрь 1909, Public Domain) очищены от краёв и зерна и переведены в <b>16-bit пиксель-арт</b> (120×206 ×3) в единой палитре обсидиана, аметиста, золота и пергамента.',
 						'',
-						'Вес всей колоды — всего <b>0,27 МБ</b> без потерь. Каждая пластина чётко читается и в ночной, и в пергаментной теме.',
+						'Вес всей колоды — всего <b>0,59 МБ</b> без потерь. Каждая пластина чётко читается и в ночной, и в пергаментной теме.',
 					].join('\n'),
 					buttons: [
 						{text: '✦ Алтарь «Арканум»', url: `${SITE.telegramBotUrl}?start=altar`},

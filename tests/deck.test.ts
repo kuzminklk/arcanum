@@ -1,7 +1,14 @@
 import {existsSync} from 'node:fs';
 import {join} from 'node:path';
 import {describe, expect, it} from 'vitest';
-import {CARD_SLUGS, TAROT_MANIFEST, getCardBySlug, getDeck, getSpreads} from '@/content/tarot';
+import {
+	CARD_SLUGS,
+	TAROT_MANIFEST,
+	formatAstrology,
+	getCardBySlug,
+	getDeck,
+	getSpreads,
+} from '@/content/tarot';
 import {locales} from '@/i18n/routing';
 
 describe('78-card Tarot compendium & engraved assets contract', () => {
@@ -42,12 +49,29 @@ describe('78-card Tarot compendium & engraved assets contract', () => {
 		}
 	});
 
-	it('ships every generated gilded .webp plate and card back in public/cards', () => {
+	it('ships every generated pixel .webp plate and card back in public/cards', () => {
 		const root = process.cwd();
 		expect(existsSync(join(root, 'public', 'cards', 'card-back.webp'))).toBe(true);
 		for (const entry of TAROT_MANIFEST) {
 			const diskPath = join(root, 'public', entry.image);
 			expect(existsSync(diskPath), `Missing plate: ${entry.image}`).toBe(true);
+		}
+	});
+
+	it('localizes astrology attributions cleanly across ru, be, and en without raw English leftovers', () => {
+		expect(formatAstrology('Aquarius · ♒', 'ru')).toContain('Водолей');
+		expect(formatAstrology('Aquarius · ♒', 'be')).toContain('Вадалей');
+		expect(formatAstrology('Mars in Aries · ♂ ♈', 'ru')).toContain('Марс в Овне');
+		expect(formatAstrology('Mars in Aries · ♂ ♈', 'be')).toContain('Марс у Аўне');
+		expect(formatAstrology('Radix Ignis · 🜂', 'ru')).toContain('Корень Огня');
+		expect(formatAstrology('Air of Fire · 🜁 🜂', 'ru')).toContain('Воздух Огня');
+		for (const entry of TAROT_MANIFEST) {
+			expect(formatAstrology(entry.astrology, 'ru')).not.toMatch(
+				/\b(Aries|Aquarius|Mars|Venus|Radix)\b/,
+			);
+			expect(formatAstrology(entry.astrology, 'be')).not.toMatch(
+				/\b(Aries|Aquarius|Mars|Venus|Radix)\b/,
+			);
 		}
 	});
 });

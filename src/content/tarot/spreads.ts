@@ -100,7 +100,7 @@ const SPREADS_BY_LOCALE: Record<Locale, SpreadDefinition[]> = {
 		{
 			id: 'verdict',
 			cardCount: 1,
-			numeral: '⚖',
+			numeral: '±',
 			title: 'Вердикт Оракула · Да / Нет',
 			subtitle: 'Весы полярности и условие судьбы',
 			description:
@@ -196,7 +196,7 @@ const SPREADS_BY_LOCALE: Record<Locale, SpreadDefinition[]> = {
 		{
 			id: 'verdict',
 			cardCount: 1,
-			numeral: '⚖',
+			numeral: '±',
 			title: 'Вердыкт Аракула · Так / Не',
 			subtitle: 'Шалі палярнасці і ўмова лёсу',
 			description:
@@ -292,7 +292,7 @@ const SPREADS_BY_LOCALE: Record<Locale, SpreadDefinition[]> = {
 		{
 			id: 'verdict',
 			cardCount: 1,
-			numeral: '⚖',
+			numeral: '±',
 			title: 'Oracle’s Verdict · Yes / No',
 			subtitle: 'Scales of polarity and condition of fate',
 			description:

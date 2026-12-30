@@ -6,6 +6,7 @@ import type {
 	TarotSuit,
 	VerdictPolarity,
 } from '@/content/tarot/types';
+import {formatAstrology} from '@/content/tarot/astrology';
 import {getLunarTelemetry} from './lunar';
 import {SITE} from './site';
 
@@ -309,35 +310,23 @@ function buildUnifiedMonologue(opts: {
 	counsel: string;
 	verdict?: VerdictPolarity;
 	verdictExplanation?: string;
-	dominant: TarotElement;
 }): string {
-	const {
-		locale,
-		invocation,
-		positions,
-		cards,
-		synthesis,
-		counsel,
-		verdict,
-		verdictExplanation,
-		dominant,
-	} = opts;
+	const {locale, invocation, positions, cards, synthesis, counsel, verdict, verdictExplanation} =
+		opts;
 
-	const leadEmoji = ELEMENT_EMOJI[dominant];
 	const opening =
-		verdict && verdictExplanation
-			? `${verdict === 'yes' ? '✅' : verdict === 'no' ? '🌑' : '⚖️'} ${verdictExplanation} ${invocation}`
-			: `🌙 ${invocation}`;
+		verdict && verdictExplanation ? `${verdictExplanation} ${invocation}` : invocation;
 
 	let cardThread: string;
 	if (cards.length === 1) {
 		const p = positions[0];
-		cardThread = `${leadEmoji} ${p.cardTitle} — ${p.reading}`;
+		const mark = cards[0]?.reversed ? '↻' : '✦';
+		cardThread = `${mark} ${p.cardTitle} — ${p.reading}`;
 	} else {
 		const woven = positions.map((p, i) => {
 			const c = cards[i];
 			const mark = c?.reversed ? '↻' : '✦';
-			return `${mark} ${p.positionLabel} (${p.cardTitle}): ${p.reading}`;
+			return `${mark} ${p.positionLabel} · ${p.cardTitle}: ${p.reading}`;
 		});
 		cardThread = woven.join('\n');
 	}
@@ -345,7 +334,7 @@ function buildUnifiedMonologue(opts: {
 	const closingLabel =
 		locale === 'ru' ? 'Мой совет:' : locale === 'be' ? 'Мая парада:' : 'My counsel:';
 
-	return `${opening}\n\n${cardThread}\n\n${leadEmoji} ${synthesis}\n\n🕯️ ${closingLabel} ${counsel}`;
+	return `${opening}\n\n${cardThread}\n\n◈ ${synthesis}\n\n✦ ${closingLabel} ${counsel}`;
 }
 
 export function synthesizeSymbolicReading(
@@ -395,17 +384,18 @@ export function synthesizeSymbolicReading(
 
 		const coreMeaning = card.reversed ? card.reversedMeaning : card.upright;
 		const prevCard = idx > 0 ? cards[idx - 1] : null;
+		const promptText = card.positionPrompt.trim();
 		const bridge = prevCard
 			? locale === 'ru'
-				? ` В перекличке с картой «${prevCard.name}» этот Аркан раскрывает ${card.positionPrompt.toLowerCase()}.`
+				? ` В перекличке с картой «${prevCard.name}» этот Аркан подсвечивает позицию «${card.positionLabel}» — ${promptText.charAt(0).toLowerCase()}${promptText.slice(1)}.`
 				: locale === 'be'
-					? ` У пераклічцы з картай «${prevCard.name}» гэты Аркан раскрывае ${card.positionPrompt.toLowerCase()}.`
-					: ` Answering ${prevCard.name}, it clarifies ${card.positionPrompt.toLowerCase()}.`
+					? ` У пераклічцы з картай «${prevCard.name}» гэты Аркан падсвечвае пазіцыю «${card.positionLabel}» — ${promptText.charAt(0).toLowerCase()}${promptText.slice(1)}.`
+					: ` Answering ${prevCard.name}, this plate illuminates “${card.positionLabel}” — ${promptText.charAt(0).toLowerCase()}${promptText.slice(1)}.`
 			: ` ${card.symbolism}`;
 
 		return {
 			positionLabel: card.positionLabel,
-			cardTitle: `${card.roman} · ${card.name} (${orientLabel})`,
+			cardTitle: `${card.roman} · ${card.name} · ${orientLabel}`,
 			reading: `${coreMeaning}${bridge}`,
 		};
 	});
@@ -499,7 +489,6 @@ export function synthesizeSymbolicReading(
 		counsel,
 		verdict: includeVerdict ? verdict : undefined,
 		verdictExplanation,
-		dominant: elemental.dominant,
 	});
 
 	return {
@@ -554,29 +543,29 @@ export function synthesizeSymbolicFollowUp(req: OracleFollowUpRequest): OracleFo
 		moodEmoji = '⏳';
 		const suitPace: Record<TarotSuit, Record<Locale, string>> = {
 			wands: {
-				ru: '⏳ Масть Жезлов указывает на быстрый, огненный ритм — счёт идёт на дни или ближайшие пару недель.',
-				be: '⏳ Масць Жэзлаў паказвае на хуткі, вогненны рытм — лік ідзе на дні альбо бліжэйшыя пару тыдняў.',
-				en: '⏳ The fiery cadence of Wands points to swift motion — measured in days to a fortnight.',
+				ru: 'Масть Жезлов указывает на быстрый, огненный ритм — счёт идёт на дни или ближайшие пару недель.',
+				be: 'Масць Жэзлаў паказвае на хуткі, вогненны рытм — лік ідзе на дні альбо бліжэйшыя пару тыдняў.',
+				en: 'The fiery cadence of Wands points to swift motion — measured in days to a fortnight.',
 			},
 			swords: {
-				ru: '⏳ Воздушная природа Мечей связывает срок не с календарём, а с моментом честного разговора или решения.',
-				be: '⏳ Паветраная прырода Мячоў звязвае тэрмін не з календаром, а з момантам сумленнай размовы ці рашэння.',
-				en: '⏳ Airy Swords tie timing not to the calendar, but to the exact hour you speak or decide clearly.',
+				ru: 'Воздушная природа Мечей связывает срок не с календарём, а с моментом честного разговора или решения.',
+				be: 'Паветраная прырода Мячоў звязвае тэрмін не з календаром, а з момантам сумленнай размовы ці рашэння.',
+				en: 'Airy Swords tie timing not to the calendar, but to the exact hour you speak or decide clearly.',
 			},
 			cups: {
-				ru: '⏳ Водный ритм Кубков созревает плавно, в такт лунному циклу — дайте процессу около месяца.',
-				be: '⏳ Водны рытм Кубкаў выспявае плаўна, у такт месяцоваму цыклу — дайце працэсу каля месяца.',
-				en: '⏳ Watery Cups ripen along a lunar cycle — allow roughly one full moon for feelings to settle.',
+				ru: 'Водный ритм Кубков созревает плавно, в такт лунному циклу — дайте процессу около месяца.',
+				be: 'Водны рытм Кубкаў выспявае плаўна, у такт месяцоваму цыклу — дайце працэсу каля месяца.',
+				en: 'Watery Cups ripen along a lunar cycle — allow roughly one full moon for feelings to settle.',
 			},
 			pentacles: {
-				ru: '⏳ Земная поступь Пентаклей основательна: устойчивый плод проявится через сезон терпеливого труда.',
-				be: '⏳ Зямная хада Пентакляў грунтоўная: устойлівы плён праявіцца праз сезон цярплівай працы.',
-				en: '⏳ Earthy Pentacles build for endurance: expect tangible harvest across a steady season of craft.',
+				ru: 'Земная поступь Пентаклей основательна: устойчивый плод проявится через сезон терпеливого труда.',
+				be: 'Зямная хада Пентакляў грунтоўная: устойлівы плён праявіцца праз сезон цярплівай працы.',
+				en: 'Earthy Pentacles build for endurance: expect tangible harvest across a steady season of craft.',
 			},
 			major: {
-				ru: `⏳ Старший Аркан «${focus.name}» (${focus.astrology}) отмечает не дату, а зрелость урока: сдвиг наступит, как только вы воплотите совет карты.`,
-				be: `⏳ Старэйшы Аркан «${focus.name}» (${focus.astrology}) адзначае не дату, а сталасць урока: зрух надыдзе, як толькі вы ўвасобіце параду карты.`,
-				en: `⏳ Major Arcana ${focus.name} (${focus.astrology}) measures readiness rather than dates: the hinge turns once its lesson is embodied.`,
+				ru: `Старший Аркан «${focus.name}» (${formatAstrology(focus.astrology, 'ru')}) отмечает не дату, а зрелость урока: сдвиг наступит, как только вы воплотите совет карты.`,
+				be: `Старэйшы Аркан «${focus.name}» (${formatAstrology(focus.astrology, 'be')}) адзначае не дату, а сталасць урока: зрух надыдзе, як толькі вы ўвасобіце параду карты.`,
+				en: `Major Arcana ${focus.name} (${formatAstrology(focus.astrology, 'en')}) measures readiness rather than dates: the hinge turns once its lesson is embodied.`,
 			},
 		};
 		const reversalDelay = focus.reversed
@@ -586,32 +575,32 @@ export function synthesizeSymbolicFollowUp(req: OracleFollowUpRequest): OracleFo
 					? ' Перавернутая пазіцыя дадае невялікую паўзу на ўнутраную падрыхтоўку.'
 					: ' Its inverted stance adds a brief pause for inner preparation before outer movement.'
 			: '';
-		answer = `${suitPace[focus.suit][locale]}${reversalDelay} ${focus.counsel}`;
+		answer = `◈ ${suitPace[focus.suit][locale]}${reversalDelay} ${focus.counsel}`;
 	} else if (isWarning) {
 		moodEmoji = '⚠️';
 		const shadowCard = cards.find((c) => c.reversed) ?? focus;
 		answer =
 			locale === 'ru'
-				? `⚠️ Главная тень расклада проходит через Аркан «${shadowCard.name}» на позиции «${shadowCard.positionLabel}»: ${shadowCard.reversedMeaning} Опирайтесь на ${shadowCard.keywords[0].toLowerCase()} — ${shadowCard.counsel.charAt(0).toLowerCase()}${shadowCard.counsel.slice(1)}`
+				? `◈ Главная тень расклада проходит через Аркан «${shadowCard.name}» на позиции «${shadowCard.positionLabel}»: ${shadowCard.reversedMeaning} Опирайтесь на ${shadowCard.keywords[0].toLowerCase()} — ${shadowCard.counsel.charAt(0).toLowerCase()}${shadowCard.counsel.slice(1)}`
 				: locale === 'be'
-					? `⚠️ Галоўны цень раскладу праходзіць праз Аркан «${shadowCard.name}» на пазіцыі «${shadowCard.positionLabel}»: ${shadowCard.reversedMeaning} Абапірайцеся на ${shadowCard.keywords[0].toLowerCase()} — ${shadowCard.counsel.charAt(0).toLowerCase()}${shadowCard.counsel.slice(1)}`
-					: `⚠️ The chief shadow warns through ${shadowCard.name} in "${shadowCard.positionLabel}": ${shadowCard.reversedMeaning} Guard your footing through ${shadowCard.keywords[0].toLowerCase()} — ${shadowCard.counsel}`;
+					? `◈ Галоўны цень раскладу праходзіць праз Аркан «${shadowCard.name}» на пазіцыі «${shadowCard.positionLabel}»: ${shadowCard.reversedMeaning} Абапірайцеся на ${shadowCard.keywords[0].toLowerCase()} — ${shadowCard.counsel.charAt(0).toLowerCase()}${shadowCard.counsel.slice(1)}`
+					: `◈ The chief shadow warns through ${shadowCard.name} in "${shadowCard.positionLabel}": ${shadowCard.reversedMeaning} Guard your footing through ${shadowCard.keywords[0].toLowerCase()} — ${shadowCard.counsel}`;
 	} else if (matchedCard) {
 		moodEmoji = '🃏';
 		answer =
 			locale === 'ru'
-				? `🃏 Подношу фонарь ближе к карте «${matchedCard.name}» (${matchedCard.epithet}, ${matchedCard.astrology}). ${matchedCard.symbolism} ${matchedCard.reversed ? matchedCard.reversedMeaning : matchedCard.upright} Мой совет: ${matchedCard.counsel.charAt(0).toLowerCase()}${matchedCard.counsel.slice(1)}`
+				? `✦ Подношу фонарь ближе к карте «${matchedCard.name}» (${matchedCard.epithet}, ${formatAstrology(matchedCard.astrology, 'ru')}). ${matchedCard.symbolism} ${matchedCard.reversed ? matchedCard.reversedMeaning : matchedCard.upright} Мой совет: ${matchedCard.counsel.charAt(0).toLowerCase()}${matchedCard.counsel.slice(1)}`
 				: locale === 'be'
-					? `🃏 Падношу ліхтар бліжэй да карты «${matchedCard.name}» (${matchedCard.epithet}, ${matchedCard.astrology}). ${matchedCard.symbolism} ${matchedCard.reversed ? matchedCard.reversedMeaning : matchedCard.upright} Мая парада: ${matchedCard.counsel.charAt(0).toLowerCase()}${matchedCard.counsel.slice(1)}`
-					: `🃏 Holding the lantern closer to ${matchedCard.name} (${matchedCard.epithet}, ${matchedCard.astrology}): ${matchedCard.symbolism} ${matchedCard.reversed ? matchedCard.reversedMeaning : matchedCard.upright} ${matchedCard.counsel}`;
+					? `✦ Падношу ліхтар бліжэй да карты «${matchedCard.name}» (${matchedCard.epithet}, ${formatAstrology(matchedCard.astrology, 'be')}). ${matchedCard.symbolism} ${matchedCard.reversed ? matchedCard.reversedMeaning : matchedCard.upright} Мая парада: ${matchedCard.counsel.charAt(0).toLowerCase()}${matchedCard.counsel.slice(1)}`
+					: `✦ Holding the lantern closer to ${matchedCard.name} (${matchedCard.epithet}, ${formatAstrology(matchedCard.astrology, 'en')}): ${matchedCard.symbolism} ${matchedCard.reversed ? matchedCard.reversedMeaning : matchedCard.upright} ${matchedCard.counsel}`;
 	} else {
 		moodEmoji = '✨';
 		answer =
 			locale === 'ru'
-				? `✨ Если свести ваш вопрос к самому практичному шагу между «${anchor.name}» и «${focus.name}»: отделите то, чем вы управляете сегодня (${focus.keywords[0].toLowerCase()}, ${focus.keywords[1].toLowerCase()}), от чужих ожиданий. ${focus.counsel}`
+				? `✦ Если свести ваш вопрос к самому практичному шагу между «${anchor.name}» и «${focus.name}»: отделите то, чем вы управляете сегодня (${focus.keywords[0].toLowerCase()}, ${focus.keywords[1].toLowerCase()}), от чужих ожиданий. ${focus.counsel}`
 				: locale === 'be'
-					? `✨ Калі звесці ваша пытанне да самага практычнага кроку паміж «${anchor.name}» і «${focus.name}»: аддзяліце тое, чым вы кіруеце сёння (${focus.keywords[0].toLowerCase()}, ${focus.keywords[1].toLowerCase()}), ад чужых чаканняў. ${focus.counsel}`
-					: `✨ Distilling your inquiry between ${anchor.name} and ${focus.name}: separate what lies within your direct stewardship today (${focus.keywords[0].toLowerCase()}, ${focus.keywords[1].toLowerCase()}) from outside noise. ${focus.counsel}`;
+					? `✦ Калі звесці ваша пытанне да самага практычнага кроку паміж «${anchor.name}» і «${focus.name}»: аддзяліце тое, чым вы кіруеце сёння (${focus.keywords[0].toLowerCase()}, ${focus.keywords[1].toLowerCase()}), ад чужых чаканняў. ${focus.counsel}`
+					: `✦ Distilling your inquiry between ${anchor.name} and ${focus.name}: separate what lies within your direct stewardship today (${focus.keywords[0].toLowerCase()}, ${focus.keywords[1].toLowerCase()}) from outside noise. ${focus.counsel}`;
 	}
 
 	return {
@@ -633,10 +622,10 @@ export function synthesizeSymbolicAsk(
 
 	const answer =
 		req.locale === 'ru'
-			? `${emoji} Слышу вас${name ? `, ${name}` : ''}. Сейчас над обсерваторией ${lunar.label.toLowerCase()} (${lunar.illumination}% света). ${DOMAIN_LENS[domain].ru} Нажмите «Разложить карты по вопросу» — и я вытяну пиксельные Арканы 1909 года, чтобы дать точный и цельный ответ. 🌙`
+			? `✦ Слышу вас${name ? `, ${name}` : ''}. Сейчас над обсерваторией ${lunar.label.toLowerCase()} (${lunar.illumination}% света). ${DOMAIN_LENS[domain].ru} Нажмите «Разложить карты по вопросу» — и я вытяну пиксельные Арканы 1909 года, чтобы дать точный и цельный ответ.`
 			: req.locale === 'be'
-				? `${emoji} Чую вас${name ? `, ${name}` : ''}. Цяпер над абсерваторыяй ${lunar.label.toLowerCase()} (${lunar.illumination}% святла). ${DOMAIN_LENS[domain].be} Націсніце «Раскласці карты па пытанні» — і я выцягну піксельныя Арканы 1909 года, каб даць дакладны і цэльны адказ. 🌙`
-				: `${emoji} I hear you${name ? `, ${name}` : ''}. Tonight's sky holds the ${lunar.label} (${lunar.illumination}% lit). ${DOMAIN_LENS[domain].en} Tap "Draw cards for this question" and I will cast the pixel-etched 1909 plates to weave one clear reading for you. 🌙`;
+				? `✦ Чую вас${name ? `, ${name}` : ''}. Цяпер над абсерваторыяй ${lunar.label.toLowerCase()} (${lunar.illumination}% святла). ${DOMAIN_LENS[domain].be} Націсніце «Раскласці карты па пытанні» — і я выцягну піксельныя Арканы 1909 года, каб даць дакладны і цэльны адказ.`
+				: `✦ I hear you${name ? `, ${name}` : ''}. Tonight's sky holds the ${lunar.label} (${lunar.illumination}% lit). ${DOMAIN_LENS[domain].en} Tap "Draw cards for this question" and I will cast the pixel-etched 1909 plates to weave one clear reading for you.`;
 
 	return {
 		engineMode: 'symbolic',
@@ -772,7 +761,7 @@ export async function generateOracleReading(
 	try {
 		const systemPrompt = [
 			`You are ${SITE.wizard[req.locale]}, a warm, wise pixel-observatory Stargazer Wizard reading the 1909 Tarot plates directly to the seeker.`,
-			'IMPORTANT: Deliver ONE cohesive, unified, conversational monologue (`unifiedMessage`) — 2 to 3 crisp, flowing paragraphs separated by blank lines, weaving the moon phase, every drawn card in its upright/reversed orientation, their elemental interplay, and clear grounded counsel together in a single living voice. Use 2–4 tasteful emojis (e.g. 🌙, ✨, 🔥, 💧, 🌬️, 🌿, ⚖️, 🕯️, 🃏) naturally — never spam.',
+			'IMPORTANT: Deliver ONE cohesive, unified, conversational monologue (`unifiedMessage`) — 2 to 3 crisp, flowing paragraphs separated by blank lines, weaving the moon phase, every drawn card in its upright/reversed orientation, their elemental interplay, and clear grounded counsel together in a single living voice. Keep prose free of colour emojis; use refined literary punctuation and occasional monochrome typographic ornaments (✦, ◈) only.',
 			'Frame fate honestly as symbolic reflection — never medical, legal, or financial guarantees.',
 			LOCALE_INSTRUCTION[req.locale],
 			'Return ONLY a valid JSON object matching:',
@@ -844,7 +833,7 @@ export async function generateOracleFollowUp(
 	try {
 		const systemPrompt = [
 			`You are ${SITE.wizard[req.locale]}, the warm pixel-observatory Stargazer Wizard speaking directly to the seeker about their already drawn Tarot spread.`,
-			'Reply in ONE cohesive short paragraph (2–4 vivid sentences) with 1–2 tasteful emojis, referencing the drawn cards and their upright/reversed orientation.',
+			'Reply in ONE cohesive short paragraph (2–4 vivid sentences) in refined literary prose (no colour emojis), referencing the drawn cards and their upright/reversed orientation.',
 			LOCALE_INSTRUCTION[req.locale],
 		].join(' ');
 
@@ -893,7 +882,7 @@ export async function generateOracleAsk(req: OracleAskRequest): Promise<OracleFo
 		const lunar = getLunarTelemetry(new Date(), req.locale);
 		const systemPrompt = [
 			`You are ${SITE.wizard[req.locale]}, the warm, charismatic Stargazer Wizard of Arcanum speaking directly to a seeker who just approached your pixel observatory.`,
-			'Reply briefly (2–3 warm, insightful sentences) with 1–2 natural emojis, addressing their question thoughtfully and gently inviting them to draw Tarot cards together if they want a deeper symbolic reading.',
+			'Reply briefly (2–3 warm, insightful sentences) in refined literary prose (no colour emojis), addressing their question thoughtfully and gently inviting them to draw Tarot cards together if they want a deeper symbolic reading.',
 			`Tonight's moon: ${lunar.label} (${lunar.illumination}%).`,
 			'Never give medical, legal, or financial guarantees; frame fate as reflection.',
 			LOCALE_INSTRUCTION[req.locale],
