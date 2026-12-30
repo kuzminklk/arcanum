@@ -1,6 +1,10 @@
+.backRow {
+	margin-bottom: var(--space-6);
+}
+
 .layout {
 	display: grid;
-	grid-template-columns: minmax(240px, 340px) minmax(0, 1fr);
+	grid-template-columns: minmax(250px, 340px) minmax(0, 1fr);
 	gap: var(--space-8);
 	align-items: start;
 }
@@ -18,6 +22,7 @@
 }
 
 .plateBox {
+	position: relative;
 	border: 2px solid var(--line-gold);
 	background-color: var(--ink-950);
 	max-width: 340px;
@@ -29,27 +34,86 @@
 	height: auto;
 	aspect-ratio: 360 / 620;
 	object-fit: cover;
+	transition: transform var(--dur) var(--ease-out);
+}
+
+.plateReversed {
+	transform: rotate(180deg);
+}
+
+.reversedOverlayTag {
+	position: absolute;
+	top: var(--space-3);
+	right: var(--space-3);
+	z-index: 2;
+}
+
+.flipToggleBtn {
+	width: 100%;
+	max-width: 340px;
 }
 
 .specsList {
 	display: grid;
 	grid-template-columns: repeat(2, minmax(0, 1fr));
-	gap: var(--space-3);
+	gap: var(--space-4);
 	padding: var(--space-4);
-	border: 1px solid var(--line);
+	border: 2px solid var(--line-strong);
 	background-color: var(--bg-raised);
+	max-width: 340px;
 }
 
 .specItem {
 	display: flex;
 	flex-direction: column;
-	gap: 2px;
+	gap: 4px;
+	min-width: 0;
+}
+
+.specItem dt {
+	font-size: 0.8rem;
+	color: var(--muted);
+}
+
+.specItem dd {
+	font-size: var(--text-sm);
+	color: var(--fg-strong);
+	line-height: 1.35;
+}
+
+.specValueIcon {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.35rem;
 }
 
 .contentCol {
 	display: flex;
 	flex-direction: column;
 	gap: var(--space-6);
+	min-width: 0;
+}
+
+.cardHeader {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-2);
+}
+
+/* Dramatic observatory serif-italic heading aligned with PixelType aesthetic */
+.cardDisplayTitle {
+	font-family: var(--font-oracle);
+	font-style: italic;
+	font-weight: 600;
+	font-size: clamp(2.4rem, 5.2vw, 3.8rem);
+	line-height: 1.02;
+	letter-spacing: 0.01em;
+	color: var(--fg-strong);
+}
+
+.cardEpithet {
+	font-style: italic;
+	color: var(--fg-dim);
 }
 
 .keywords {
@@ -68,6 +132,30 @@
 	.meaningsGrid {
 		grid-template-columns: 1fr;
 	}
+}
+
+.meaningCard {
+	transition:
+		border-color var(--dur-fast) var(--ease-out),
+		box-shadow var(--dur-fast) var(--ease-out);
+}
+
+.meaningGoldActive {
+	border-color: var(--line-gold);
+	box-shadow: 3px 3px 0 0 var(--pixel-shadow);
+}
+
+.meaningPurpleActive {
+	border-color: var(--purple-line);
+	box-shadow: 3px 3px 0 0 var(--pixel-shadow);
+}
+
+.counselHeading {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.4rem;
+	margin-bottom: var(--space-2);
+	color: var(--accent-text);
 }
 
 .pager {

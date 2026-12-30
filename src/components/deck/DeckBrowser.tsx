@@ -2,24 +2,38 @@
 
 import {useMemo, useState} from 'react';
 import {useTranslations} from 'next-intl';
-import {Link} from '@/i18n/navigation';
+import {useRouter} from '@/i18n/navigation';
 import type {Locale} from '@/i18n/routing';
-import {SUIT_LABELS, type TarotCard, type TarotSuit} from '@/content/tarot';
+import {
+	ELEMENT_LABELS,
+	SUIT_LABELS,
+	type TarotCard,
+	type TarotElement,
+	type TarotSuit,
+} from '@/content/tarot';
 import {SuitGlyph} from '@/components/brand/Sigils';
+import {PixelElementIcon, PixelShuffleIcon} from '@/components/brand/PixelIcons';
+import {CardPlate} from '@/components/ui/CardPlate';
 import {triggerHaptic} from '@/lib/telegram';
 import styles from './DeckBrowser.module.css';
 
-type FilterKind = 'all' | TarotSuit;
+type SuitFilter = 'all' | TarotSuit;
+type ElementFilter = 'all' | TarotElement;
+
+const ELEMENTS: TarotElement[] = ['fire', 'water', 'air', 'earth'];
 
 export function DeckBrowser({cards, locale}: {cards: TarotCard[]; locale: Locale}) {
 	const t = useTranslations('deckPage');
-	const [filter, setFilter] = useState<FilterKind>('all');
+	const router = useRouter();
+	const [suitFilter, setSuitFilter] = useState<SuitFilter>('all');
+	const [elementFilter, setElementFilter] = useState<ElementFilter>('all');
 	const [query, setQuery] = useState('');
 
 	const filtered = useMemo(() => {
 		const q = query.trim().toLowerCase();
 		return cards.filter((card) => {
-			if (filter !== 'all' && card.suit !== filter) return false;
+			if (suitFilter !== 'all' && card.suit !== suitFilter) return false;
+			if (elementFilter !== 'all' && card.element !== elementFilter) return false;
 			if (!q) return true;
 			return (
 				card.copy.name.toLowerCase().includes(q) ||
@@ -28,9 +42,9 @@ export function DeckBrowser({cards, locale}: {cards: TarotCard[]; locale: Locale
 				card.copy.keywords.some((kw) => kw.toLowerCase().includes(q))
 			);
 		});
-	}, [cards, filter, query]);
+	}, [cards, suitFilter, elementFilter, query]);
 
-	const filterTabs: Array<{id: FilterKind; label: string; suit?: TarotSuit}> = [
+	const filterTabs: Array<{id: SuitFilter; label: string; suit?: TarotSuit}> = [
 		{id: 'all', label: t('filterAll')},
 		{id: 'major', label: t('filterMajor'), suit: 'major'},
 		{id: 'wands', label: t('filterWands'), suit: 'wands'},
@@ -39,12 +53,21 @@ export function DeckBrowser({cards, locale}: {cards: TarotCard[]; locale: Locale
 		{id: 'pentacles', label: t('filterPentacles'), suit: 'pentacles'},
 	];
 
+	const handleOpenRandom = () => {
+		const pool = filtered.length > 0 ? filtered : cards;
+		const buf = new Uint32Array(1);
+		crypto.getRandomValues(buf);
+		const picked = pool[buf[0] % pool.length];
+		triggerHaptic({type: 'impact', style: 'medium'});
+		router.push(`/deck/${picked.slug}`);
+	};
+
 	return (
 		<div>
 			<div className={styles.toolbar}>
 				<div className={styles.filters} role="tablist" aria-label={t('title')}>
 					{filterTabs.map((tab) => {
-						const active = filter === tab.id;
+						const active = suitFilter === tab.id;
 						return (
 							<button
 								key={tab.id}
@@ -52,7 +75,7 @@ export function DeckBrowser({cards, locale}: {cards: TarotCard[]; locale: Locale
 								role="tab"
 								aria-selected={active}
 								onClick={() => {
-									setFilter(tab.id);
+									setSuitFilter(tab.id);
 									triggerHaptic({type: 'selection'});
 								}}
 								className={`${styles.filterBtn} ${active ? styles.filterBtnActive : ''}`}
@@ -64,21 +87,67 @@ export function DeckBrowser({cards, locale}: {cards: TarotCard[]; locale: Locale
 					})}
 				</div>
 
-				<div className={styles.searchWrap}>
-					<input
-						type="search"
-						value={query}
-						onChange={(e) => setQuery(e.target.value)}
-						placeholder={t('searchPlaceholder')}
-						aria-label={t('searchPlaceholder')}
-						className="field"
-					/>
+				<div className={styles.searchGroup}>
+					<div className={styles.searchWrap}>
+						<input
+							type="search"
+							value={query}
+							onChange={(e) => setQuery(e.target.value)}
+							placeholder={t('searchPlaceholder')}
+							aria-label={t('searchPlaceholder')}
+							className="field"
+						/>
+					</div>
+					<button
+						type="button"
+						onClick={handleOpenRandom}
+						className="btn btn-purple btn--sm"
+					>
+						<PixelShuffleIcon size={14} />
+						<span>{t('randomCardBtn')}</span>
+					</button>
 				</div>
 			</div>
 
-			<p className={`mono ${styles.countRow}`} aria-live="polite">
-				{t('countLabel', {count: filtered.length})}
-			</p>
+			<div className={styles.subBar}>
+				<div
+					className={styles.elementFilters}
+					role="group"
+					aria-label={t('elementFilterLabel')}
+				>
+					<button
+						type="button"
+						onClick={() => {
+							setElementFilter('all');
+							triggerHaptic({type: 'selection'});
+						}}
+						className={`${styles.elBtn} ${elementFilter === 'all' ? styles.elBtnActive : ''}`}
+					>
+						{t('elementAll')}
+					</button>
+					{ELEMENTS.map((el) => {
+						const active = elementFilter === el;
+						return (
+							<button
+								key={el}
+								type="button"
+								onClick={() => {
+									setElementFilter(active ? 'all' : el);
+									triggerHaptic({type: 'selection'});
+								}}
+								className={`${styles.elBtn} ${active ? styles.elBtnActive : ''}`}
+							>
+								<PixelElementIcon element={el} size={13} />
+								<span>{ELEMENT_LABELS[locale][el]}</span>
+							</button>
+						);
+					})}
+				</div>
+
+				<p className={`mono ${styles.countRow}`} aria-live="polite">
+					{t('countLabel', {count: filtered.length})}
+				</p>
+			</div>
 
 			{filtered.length === 0 ? (
 				<div className="panel">
@@ -87,31 +156,16 @@ export function DeckBrowser({cards, locale}: {cards: TarotCard[]; locale: Locale
 			) : (
 				<div className={styles.grid}>
 					{filtered.map((card) => (
-						<Link
+						<CardPlate
 							key={card.slug}
 							href={`/deck/${card.slug}`}
-							className={`${styles.cardItem} plate-ticks`}
-						>
-							<div className={styles.plateWrap}>
-								{/* eslint-disable-next-line @next/next/no-img-element */}
-								<img
-									src={card.image}
-									alt=""
-									width={360}
-									height={620}
-									loading="lazy"
-									className={`${styles.plateImg} pixelated`}
-								/>
-							</div>
-							<div className={styles.cardBody}>
-								<div className={styles.metaTop}>
-									<span>{card.roman}</span>
-									<span>{SUIT_LABELS[locale][card.suit]}</span>
-								</div>
-								<h2 className={styles.cardTitle}>{card.copy.name}</h2>
-								<p className={styles.cardEpithet}>{card.copy.epithet}</p>
-							</div>
-						</Link>
+							image={card.image}
+							roman={card.roman}
+							name={card.copy.name}
+							suitLabel={SUIT_LABELS[locale][card.suit]}
+							epithet={card.copy.epithet}
+							variant="codex"
+						/>
 					))}
 				</div>
 			)}

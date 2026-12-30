@@ -1,9 +1,17 @@
 'use client';
 
+import type {ReactNode} from 'react';
 import {useTranslations} from 'next-intl';
 import {Link, usePathname} from '@/i18n/navigation';
 import type {Locale} from '@/i18n/routing';
 import {AlchemicalMark} from '@/components/brand/Sigils';
+import {
+	PixelBookIcon,
+	PixelCodexIcon,
+	PixelMoonIcon,
+	PixelScrollIcon,
+	PixelSparkIcon,
+} from '@/components/brand/PixelIcons';
 import {PreferencesControls} from '@/components/layout/PreferencesControls';
 import {SITE} from '@/lib/site';
 import {triggerHaptic} from '@/lib/telegram';
@@ -18,21 +26,36 @@ export function Header({locale, lunarSummary}: HeaderProps) {
 	const t = useTranslations('nav');
 	const pathname = usePathname();
 
-	const navItems = [
-		{href: '/', label: t('altar'), glyph: '✦', match: (p: string) => p === '/'},
+	const navItems: Array<{
+		href: string;
+		label: string;
+		icon: ReactNode;
+		match: (p: string) => boolean;
+	}> = [
+		{
+			href: '/',
+			label: t('altar'),
+			icon: <PixelSparkIcon size={16} />,
+			match: (p) => p === '/',
+		},
 		{
 			href: '/deck',
 			label: t('deck'),
-			glyph: '◈',
-			match: (p: string) => p === '/deck' || p.startsWith('/deck/'),
+			icon: <PixelCodexIcon size={16} />,
+			match: (p) => p === '/deck' || p.startsWith('/deck/'),
 		},
 		{
 			href: '/grimoire',
 			label: t('grimoire'),
-			glyph: '☽',
-			match: (p: string) => p === '/grimoire',
+			icon: <PixelBookIcon size={16} />,
+			match: (p) => p === '/grimoire',
 		},
-		{href: '/credits', label: t('credits'), glyph: '§', match: (p: string) => p === '/credits'},
+		{
+			href: '/credits',
+			label: t('credits'),
+			icon: <PixelScrollIcon size={16} />,
+			match: (p) => p === '/credits',
+		},
 	];
 
 	return (
@@ -40,10 +63,13 @@ export function Header({locale, lunarSummary}: HeaderProps) {
 			<header className={styles.header} id="top">
 				<div className={`container ${styles.inner}`}>
 					<Link href="/" className={styles.brand}>
-						<AlchemicalMark size={26} />
+						<AlchemicalMark size={28} />
 						<span className={styles.brandText}>
 							<span className={styles.brandTitle}>{SITE.brand[locale]}</span>
-							<span className={styles.lunarReadout}>{lunarSummary}</span>
+							<span className={styles.lunarReadout}>
+								<PixelMoonIcon size={11} />
+								<span>{lunarSummary}</span>
+							</span>
 						</span>
 					</Link>
 
@@ -63,11 +89,25 @@ export function Header({locale, lunarSummary}: HeaderProps) {
 						})}
 					</nav>
 
-					<div className={styles.controlsWrap}>
+					<div className={styles.controlsDesktop}>
 						<PreferencesControls locale={locale} variant="header" />
+					</div>
+					<div className={styles.controlsMobile}>
+						<PreferencesControls locale={locale} variant="compact" />
 					</div>
 				</div>
 			</header>
+
+			{/* Compact top utility bar displayed exclusively inside Telegram Mini App */}
+			<div className={styles.tgUtilityBar}>
+				<div className={`container ${styles.tgUtilityInner}`}>
+					<span className={styles.tgLunar}>
+						<PixelMoonIcon size={12} />
+						<span>{lunarSummary}</span>
+					</span>
+					<PreferencesControls locale={locale} variant="compact" />
+				</div>
+			</div>
 
 			<nav className={styles.mobileDock} aria-label="Mobile navigation">
 				{navItems.map((item) => {
@@ -81,7 +121,7 @@ export function Header({locale, lunarSummary}: HeaderProps) {
 							aria-current={active ? 'page' : undefined}
 						>
 							<span className={styles.dockGlyph} aria-hidden="true">
-								{item.glyph}
+								{item.icon}
 							</span>
 							<span>{item.label}</span>
 						</Link>

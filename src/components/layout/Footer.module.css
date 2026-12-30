@@ -86,10 +86,11 @@
 }
 
 .metaRow {
-	font-family: var(--font-mono);
-	font-size: 0.7rem;
-	letter-spacing: 0.08em;
+	font-family: var(--font-pixel);
+	font-size: 0.85rem;
+	letter-spacing: 0.05em;
 	text-transform: uppercase;
+	font-variant-numeric: tabular-nums;
 	color: var(--muted);
 	display: flex;
 	flex-wrap: wrap;

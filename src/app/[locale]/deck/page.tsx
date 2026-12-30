@@ -4,7 +4,8 @@ import {getTranslations, setRequestLocale} from 'next-intl/server';
 import {routing, type Locale} from '@/i18n/routing';
 import {getDeck} from '@/content/tarot';
 import {DeckBrowser} from '@/components/deck/DeckBrowser';
-import {PixelType} from '@/components/brand/PixelType';
+import {PixelCodexIcon} from '@/components/brand/PixelIcons';
+import {PageHeader} from '@/components/ui/PageHeader';
 import {pageMetadata} from '@/lib/seo';
 
 type DeckPageProps = {
@@ -39,15 +40,18 @@ export default async function DeckPage({params}: DeckPageProps) {
 	return (
 		<section className="section">
 			<div className="container">
-				<header style={{maxWidth: '48rem', marginBottom: '2.25rem'}}>
-					<span className="eyebrow">◈ {t('eyebrow')}</span>
-					<div style={{marginBlock: '0.5rem 0.75rem'}}>
-						<PixelType name="page.deck" locale={locale} text={t('title')} as="h1" />
-					</div>
-					<p style={{fontSize: 'var(--text-base)', color: 'var(--fg-dim)'}}>
-						{t('intro')}
-					</p>
-				</header>
+				<PageHeader
+					locale={locale}
+					eyebrow={
+						<>
+							<PixelCodexIcon size={14} />
+							<span>{t('eyebrow')}</span>
+						</>
+					}
+					title={t('title')}
+					typeName="page.deck"
+					intro={t('intro')}
+				/>
 
 				<DeckBrowser cards={cards} locale={locale} />
 			</div>

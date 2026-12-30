@@ -2,17 +2,16 @@
 	"meta": {
 		"siteName": "Arcanum",
 		"homeTitle": "Arcanum — Tarot & AI Stargazer Aurelius",
-		"homeDescription": "Trilingual Tarot Telegram Mini App and sanctuary: 78 pixel-etched 1909 plates in amethyst and gold, two clear rituals (card spread or direct dialogue), AI Magician Aurelius, and a local Grimoire.",
+		"homeDescription": "Trilingual Tarot Telegram Mini App and pixel-art observatory: 78 16-bit 1909 plates in amethyst and gold, two clear rituals (card spread or direct dialogue), AI Magician Aurelius, and a local Grimoire.",
 		"deckTitle": "Compendium of 78 Arcana",
-		"deckDescription": "Complete reference for all 78 cards of Pamela Colman Smith’s 1909 Tarot in gilded nocturnal etching: upright and reversed meanings, symbolism, and counsel.",
+		"deckDescription": "Complete reference for all 78 pixel-art cards of Pamela Colman Smith’s 1909 Tarot: upright and reversed meanings, symbolism, astrology, and counsel.",
 		"grimoireTitle": "Personal Grimoire",
 		"grimoireDescription": "Your local browser-only journal of saved Tarot spreads and dialogues with Stargazer Aurelius.",
 		"creditsTitle": "Sources & Attribution",
-		"creditsDescription": "Public-domain provenance of the December 1909 Tarot plates, open font licences, and studio-generated astrolabe engravings.",
+		"creditsDescription": "Public-domain provenance of the December 1909 Tarot plates, open font licences, and 16-bit pixel-art observatory craft.",
 		"privacyTitle": "Privacy Policy",
 		"privacyDescription": "Zero cookies, zero analytics, and zero server storage of readings: transparent AI Stargazer processing and local-only Grimoire persistence.",
-		"notFoundTitle": "Arcana Not Found",
-		"ogAlt": "Arcanum — Tarot & AI Stargazer Aurelius · 78 Engraved Arcana"
+		"ogAlt": "Arcanum — Tarot & AI Magician Aurelius · 78 Pixel-Art 1909 Arcana"
 	},
 	"nav": {
 		"skipToContent": "Skip to altar",
@@ -24,34 +23,35 @@
 		"themeDark": "Night",
 		"themeLight": "Vellum",
 		"switchToLight": "Switch to daylight vellum theme",
-		"switchToDark": "Switch to night ink theme",
+		"switchToDark": "Switch to obsidian night theme",
 		"languageLabel": "Language",
-		"preferencesLabel": "Language and theme",
-		"menuOpen": "Open menu",
-		"menuClose": "Close menu",
-		"telegramBadge": "Telegram"
+		"preferencesLabel": "Language and theme"
 	},
 	"altar": {
 		"eyebrow": "Arcanum · Pixel Observatory",
 		"title": "Arcanum",
-		"subtitle": "Two rituals before Aurelius’s observatory: draw pixel-etched 1909 Arcana or ask the Magician directly.",
-		"telegramGreeting": "The stars welcome you, {name}! ✨",
-		"wizardGreeting": "Hail, traveler. I am Aurelius, keeper of the 78 Arcana. Choose a ritual below — draw from the deck or speak with me directly.",
+		"subtitle": "Two rituals before Aurelius’s observatory: draw 16-bit 1909 Arcana or ask the Magician directly.",
+		"wizardGreeting": "Hail, traveller. I am Aurelius, keeper of the 78 Arcana. Choose a ritual below — draw from the deck or speak with me directly.",
 		"wizardGreetingNamed": "Welcome back, {name}. Choose a ritual below — draw pixel Arcana or ask me directly.",
 		"ritualModeLabel": "Choose a ritual",
 		"ritualModeSpread": "Card Spread",
 		"ritualModeAsk": "Direct Question",
+		"stepIntent": "Intent",
+		"stepDraw": "Draw Plates",
+		"stepReading": "Prophecy",
 		"directAskIntro": "Ask anything in your own words — I will answer right away without a spread. Want deeper sight? Switch your question onto the cards in one tap.",
 		"directAskLabel": "Direct question for Aurelius",
-		"directAskPlaceholder": "e.g., what deserves my focus this week?",
+		"directAskPlaceholder": "What deserves my focus this week?",
 		"directAskBtn": "Ask",
 		"directAskSuggestions": [
-			"What should I release before this next chapter?",
-			"Which Arcana best reflects my current mood?",
+			"What should I release before my next chapter?",
+			"Which Arcana best reflects my mood?",
 			"How are Arcanum and its 78 plates built?"
 		],
 		"drawForQuestionBtn": "Draw cards for this question",
 		"clearConversation": "Clear chat",
+		"showMorePrompts": "Prompt ideas",
+		"hidePrompts": "Hide prompts",
 		"wizardStatusIdle": "READY FOR RITUAL",
 		"wizardStatusShuffling": "SHUFFLING DECK…",
 		"wizardStatusPicking": "CHOOSE PLATES",
@@ -59,68 +59,66 @@
 		"wizardStatusSpeaking": "SPEAKING",
 		"wizardTapAria": "Tap Magician Aurelius",
 		"wizardTapWhispers": [
-			"The stars favor honest questions. ✨",
-			"Switch to “Direct Question” for a quick conversation. 🔮",
-			"Reversed cards aren’t curses — they invite a closer look. 🌙",
-			"Ask about your next step, not someone else’s will. 🕯️"
+			"The stars favour honest questions.",
+			"Switch to “Direct Question” for an instant conversation.",
+			"Reversed cards are not curses — they invite a closer inward look.",
+			"Ask about your next step, not someone else’s will."
 		],
-		"askDirectlyBtn": "Just Ask",
 		"skipAnimationBtn": "Skip typing",
-		"drawnPlatesLabel": "Drawn Arcana",
 		"showBreakdownLabel": "Position notes",
-		"hideBreakdownLabel": "Hide notes",
-		"quickPromptPrefix": "Ask Aurelius",
-		"lunarPrefix": "Moon",
 		"spreadLabel": "Choose spread size",
 		"questionLabel": "Question for the spread",
-		"questionPlaceholder": "e.g., should I launch a new project this winter?",
+		"questionPlaceholder": "What would you ask the cards?",
 		"sampleQuestionsLabel": "Prompt ideas",
 		"clearQuestion": "Clear",
 		"beginShuffleBtn": "Shuffle & Draw",
-		"shufflingStatus": "Shuffling and cutting the engraved deck…",
+		"shufflingStatus": "Shuffling and cutting the 78-card deck…",
 		"deckReadyPrompt": "Draw plates from the ribbon: {picked} of {total}",
+		"plateAria": "Plate {index}",
+		"scrollLeftAria": "Scroll deck left",
+		"scrollRightAria": "Scroll deck right",
 		"autoPickBtn": "Let Fate Draw",
 		"resetBtn": "New Ritual",
 		"tapCardToReveal": "Reveal",
 		"revealAllBtn": "Reveal All Plates",
 		"uprightTag": "Upright",
 		"reversedTag": "Reversed",
-		"consultWizardBtn": "Consult Stargazer Aurelius",
-		"consultingStatus": "Aurelius weighs elemental dignities and engraved correspondences…",
+		"inspectCardBtn": "Inspect plate lore",
+		"closeInspectAria": "Close plate details",
+		"openFullCodexBtn": "Open in 78 Codex",
+		"consultWizardBtn": "Consult Magician Aurelius",
+		"consultingStatus": "Aurelius weighs elemental dignities and plate correspondences…",
+		"oracleErrorTitle": "Observatory link interrupted",
+		"oracleErrorBody": "Could not reach the Oracle right now. Retry below — your drawn plates remain intact.",
+		"retryBtn": "Retry",
 		"wizardName": "Aurelius",
-		"wizardTitle": "AI Stargazer · Keeper of the 78 Plates",
-		"engineLiveTag": "Live LLM Oracle",
-		"engineSymbolicTag": "Symbolic Synthesis",
-		"readingHeading": "Reading of the Spread",
-		"positionsHeading": "Voices of the Positions",
-		"synthesisHeading": "Alchemical Synthesis",
-		"counselHeading": "Stargazer’s Counsel",
-		"verdictHeading": "Scales of the Oracle",
+		"wizardTitle": "AI Magician · Keeper of the 78 Arcana",
 		"verdictYes": "Yes · The Path Opens",
 		"verdictNo": "No · Not Under Current Terms",
 		"verdictConditional": "Conditional · Requires a Key",
 		"elementalHeading": "Elemental Balance",
 		"saveGrimoireBtn": "Save to Grimoire",
-		"savedGrimoireTag": "Saved in Grimoire",
+		"savedGrimoireTag": "Saved",
 		"shareTelegramBtn": "Share on Telegram",
 		"copyReadingBtn": "Copy",
 		"copiedTag": "Copied",
-		"shareTextIntro": "✦ Arcanum · Reading by Stargazer Aurelius",
-		"followUpHeading": "Ask Stargazer Aurelius Further",
-		"followUpPlaceholder": "Ask about a specific card, timing, or hidden shadow…",
+		"shareTextIntro": "✦ Arcanum · Reading by Magician Aurelius",
+		"followUpHeading": "Ask Magician Aurelius Further",
+		"followUpPlaceholder": "Ask about a card, timing, or shadow…",
 		"followUpSendBtn": "Ask",
 		"followUpThinking": "Aurelius studies the plates…",
 		"followUpSuggestions": [
-			"What is the chief warning hidden in this spread?",
+			"What is the chief warning in this spread?",
 			"Which practical step should I take first?",
-			"What do these plates suggest about timing and pace?",
-			"Illuminate the final card of this spread more deeply."
+			"What do these plates say about timing?",
+			"Illuminate the final card more deeply."
 		]
 	},
 	"home": {
 		"featuredNumber": "01",
 		"featuredTitle": "The Pixel 1909 Deck",
-		"featuredIntro": "All 78 plates of Pamela Colman Smith and Arthur Edward Waite’s London edition are border-trimmed, denoised, and rendered as crisp 16-bit pixel art in obsidian, parchment, amethyst, and gold.",
+		"featuredIntro": "All 78 plates of Pamela Colman Smith and Arthur Edward Waite’s London edition are margin-trimmed and rendered as crisp 16-bit pixel art (120×206) in obsidian, parchment, amethyst, and gold.",
+		"featuredStats": "22 Major · 56 Minor · 1909 Public Domain",
 		"featuredCta": "Explore All 78 Arcana",
 		"featuredSlugs": [
 			"00-the-fool",
@@ -151,7 +149,7 @@
 		"disclaimer": "Readings are crafted for cultural entertainment, symbolic reflection, and personal contemplation, never as medical, legal, or financial advice."
 	},
 	"deckPage": {
-		"eyebrow": "Complete Compendium · 78 Etchings",
+		"eyebrow": "Complete Compendium · 78 Pixel Plates",
 		"title": "Codex of the Seventy-Eight Arcana",
 		"intro": "Study the iconography, astrological attributions, and upright and reversed facets of every Major and Minor Arcana plate.",
 		"searchPlaceholder": "Search name or keyword…",
@@ -161,9 +159,11 @@
 		"filterCups": "Cups (14)",
 		"filterSwords": "Swords (14)",
 		"filterPentacles": "Pentacles (14)",
+		"elementFilterLabel": "Filter by element",
+		"elementAll": "All elements",
+		"randomCardBtn": "Random Arcana",
 		"countLabel": "Plates shown: {count}",
-		"cardLinkLabel": "Read plate",
-		"noResults": "No engraved plate matched your query. Try clearing the search or switching suit tabs."
+		"noResults": "No plate matched your query. Try clearing the search or switching filters."
 	},
 	"cardPage": {
 		"backToDeck": "Back to 78 Arcana Codex",
@@ -179,7 +179,10 @@
 		"keywordsTitle": "Key Facets",
 		"uprightTitle": "Upright Position",
 		"reversedTitle": "Reversed Position",
-		"counselTitle": "Counsel of Stargazer Aurelius",
+		"flipReversedBtn": "Flip Plate Reversed",
+		"flipUprightBtn": "Return Upright",
+		"viewingReversedTag": "Reversed View",
+		"counselTitle": "Counsel of Magician Aurelius",
 		"symbolismTitle": "1909 Plate Iconography",
 		"askWithCardCta": "Draw With This Arcana at the Altar",
 		"prevLabel": "Previous",
@@ -188,24 +191,32 @@
 	"grimoirePage": {
 		"eyebrow": "Local Archive · Device Only",
 		"title": "Personal Grimoire of Readings",
-		"intro": "Your saved prophecies and follow-up dialogues with Aurelius rest here. Entries never leave your browser; export them as JSON or clear the ledger anytime.",
+		"intro": "Your saved prophecies and follow-up dialogues with Aurelius rest here. Entries never leave your browser; export or import JSON backups or clear the ledger anytime.",
 		"emptyTitle": "Your Grimoire Pages Are Still Blank",
-		"emptyBody": "Complete a spread at the Altar and tap “Save to Grimoire” to record the drawn plates and the Stargazer’s counsel.",
+		"emptyBody": "Complete a spread at the Altar and tap “Save to Grimoire” to record the drawn plates and the Magician’s counsel.",
 		"emptyCta": "Enter the Altar",
 		"countLabel": "Saved readings: {count}",
+		"searchPlaceholder": "Search question or card…",
+		"filterAllSpreads": "All spreads",
 		"exportBtn": "Export JSON",
-		"clearAllBtn": "Clear Grimoire",
+		"importBtn": "Import JSON",
+		"importSuccess": "Grimoire backup imported.",
+		"importError": "Could not read that Grimoire JSON file.",
+		"clearAllBtn": "Clear All",
 		"clearConfirmBtn": "Confirm Clear",
 		"cancelBtn": "Cancel",
 		"deleteBtn": "Delete",
+		"copyBtn": "Copy",
+		"copiedTag": "Copied",
+		"shareBtn": "Telegram",
 		"noQuestionLabel": "Silent inquiry before the mirror",
-		"spreadTag": "Spread",
-		"followUpsCount": "Follow-up exchanges recorded: {count}"
+		"followUpsCount": "Dialogue turns: {count}",
+		"showFollowUps": "Expand dialogue with Aurelius"
 	},
 	"creditsPage": {
 		"eyebrow": "Provenance & Licences",
 		"title": "Image & Typography Credits",
-		"intro": "Arcanum is built exclusively upon verified public-domain historical artworks, open-source fonts, and studio-generated geometric engravings.",
+		"intro": "Arcanum is built exclusively upon verified public-domain historical artworks, open-source fonts, and studio-generated pixel art.",
 		"sections": [
 			{
 				"number": "01",
@@ -214,18 +225,18 @@
 			},
 			{
 				"number": "02",
-				"title": "16-bit Pixel Art & Border-Free Magician Aurelius",
-				"body": "A reproducible Python + Pillow pipeline (scripts/generate-tarot-art.py) trims crooked 1909 scan margins, denoises paper grain, and renders all 78 plates as crisp 90×154 16-bit pixel art (×4 nearest-neighbour, 0.27 MiB total) in one unified Amethyst & Gold palette (obsidian, parchment, #9b63e8, #f0c43e). The signature Magician artwork was created in Nano Banana 3, cropped free of its decorative border, and anchors Aurelius’s animation, icons, greeting banners, and Open Graph plates."
+				"title": "16-bit Pixel Art (120×206) & Border-Free Magician Aurelius",
+				"body": "A reproducible Python + Pillow pipeline (scripts/generate-tarot-art.py) trims outer 1909 scan margins, separates chroma grain from pen inkwork, and renders all 78 plates as crisp 120×206 16-bit pixel art (×3 nearest-neighbour, 0.59 MiB total) in one 14-tone Amethyst & Gold palette (obsidian, stone, parchment, #9b63e8, #f0c43e). The signature Magician scene was created in Nano Banana 3, cropped border-free, and anchors Aurelius’s pixel-grid animation, icons, and Open Graph plates."
 			},
 			{
 				"number": "03",
 				"title": "Typography (SIL Open Font License 1.1)",
-				"body": "Pixel UI face Handjet (Google Fonts), pixel-serif display masks rasterized from Cormorant Garamond (Christian Thalmann), reading voice Cormorant Garamond, Golos Text (ParaType), and JetBrains Mono are self-hosted at build time with zero external CDN requests."
+				"body": "A disciplined three-voice stack: self-hosted Handjet for pixel UI, headings, and telemetry; build-time pixel-serif masks rasterized from Cormorant Garamond (Christian Thalmann) for monumental headings and Aurelius’s voice; and Golos Text (ParaType) for comfortable UI prose and form input."
 			},
 			{
 				"number": "04",
 				"title": "Engineering — Digital Belarus",
-				"body": "Application architecture, hybrid Symbolic Arcana Engine, and trilingual 78-card compendium crafted by Digital Belarus (Daniel Kuzmin, Minsk)."
+				"body": "Application architecture, custom SVG pixel icon suite, hybrid Symbolic Arcana Engine, and trilingual 78-card compendium crafted by Digital Belarus (Daniel Kuzmin, Minsk)."
 			}
 		],
 		"backHome": "Return to Altar"
@@ -233,7 +244,7 @@
 	"privacyPage": {
 		"eyebrow": "Data Policy",
 		"title": "Privacy & AI Transparency",
-		"updated": "Updated 29 December 2026",
+		"updated": "Updated 30 December 2026",
 		"intro": "Arcanum is engineered around zero personal data collection: there is no user database, no advertising pixel, no analytics tracker, and no cookie.",
 		"sections": [
 			{
@@ -244,7 +255,7 @@
 			{
 				"number": "02",
 				"title": "Device-Only Browser Storage (localStorage)",
-				"body": "Your visual theme preference (arcanum-theme) and saved Grimoire readings (arcanum-grimoire-v1) reside strictly inside your browser or Telegram WebView localStorage and may be cleared at any moment."
+				"body": "Your visual theme preference (arcanum-theme) and saved Grimoire readings (arcanum-grimoire-v1) reside strictly inside your browser or Telegram WebView localStorage and may be exported or cleared at any moment."
 			},
 			{
 				"number": "03",
@@ -267,12 +278,13 @@
 	"notFound": {
 		"code": "Error 404 · Uninscribed Plate",
 		"title": "This Page Rests Beyond the Veil",
-		"body": "The requested route or Arcana slug does not exist in the observatory codex. Return to the main altar to begin a fresh reading.",
-		"cta": "Return to Altar"
+		"body": "The requested route or Arcana slug does not exist in the observatory codex. Return to the main altar or explore the 78 Arcana Codex.",
+		"cta": "Return to Altar",
+		"deckCta": "Explore 78 Codex"
 	},
 	"footer": {
-		"tagline": "Trilingual Tarot sanctuary and AI Stargazer Aurelius for Telegram and the web.",
-		"attribution": "Card artwork: Pamela Colman Smith & A. E. Waite, December 1909 (Public Domain, Wikimedia Commons). 4×4 Bayer pixel art & code: Digital Belarus.",
+		"tagline": "Trilingual pixel-art Tarot sanctuary and AI Magician Aurelius for Telegram and the web.",
+		"attribution": "Card artwork: Pamela Colman Smith & A. E. Waite, December 1909 (Public Domain, Wikimedia Commons). 16-bit pixel art & code: Digital Belarus.",
 		"creditsLink": "Sources & Licences",
 		"privacyLink": "Privacy",
 		"studioLabel": "Digital Belarus",

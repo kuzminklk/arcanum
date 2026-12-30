@@ -3,9 +3,11 @@ import {hasLocale} from 'next-intl';
 import {getTranslations, setRequestLocale} from 'next-intl/server';
 import {Link} from '@/i18n/navigation';
 import {routing, type Locale} from '@/i18n/routing';
-import {getCardBySlug} from '@/content/tarot';
+import {SUIT_LABELS, getCardBySlug} from '@/content/tarot';
 import {RitualAltar} from '@/components/altar/RitualAltar';
 import {PixelType} from '@/components/brand/PixelType';
+import {PixelArrowIcon, PixelCodexIcon} from '@/components/brand/PixelIcons';
+import {CardPlate} from '@/components/ui/CardPlate';
 import {pageMetadata} from '@/lib/seo';
 import styles from './home.module.css';
 
@@ -55,11 +57,17 @@ export default async function HomePage({params, searchParams}: HomePageProps) {
 				initialCardSlug={query.card}
 			/>
 
-			<section className="section on-paper" aria-labelledby="featured-heading">
+			<section className="section section-contrast" aria-labelledby="featured-heading">
 				<div className="container">
 					<div className={styles.sectionMasthead}>
 						<div className={styles.headingBlock}>
-							<span className={styles.indexNum}>[{tHome('featuredNumber')}]</span>
+							<div className={styles.indexRow}>
+								<span className={styles.indexNum}>[{tHome('featuredNumber')}]</span>
+								<span className="tag tag-purple">
+									<PixelCodexIcon size={12} />
+									<span>{tHome('featuredStats')}</span>
+								</span>
+							</div>
 							<PixelType
 								name="home.featured"
 								locale={locale}
@@ -72,33 +80,21 @@ export default async function HomePage({params, searchParams}: HomePageProps) {
 						</div>
 						<Link href="/deck" className="btn btn-gold">
 							<span>{tHome('featuredCta')}</span>
-							<span aria-hidden="true">[↗]</span>
+							<PixelArrowIcon direction="right" size={14} />
 						</Link>
 					</div>
 
 					<div className={styles.featuredGrid}>
 						{featuredCards.map((card) => (
-							<Link
+							<CardPlate
 								key={card.slug}
 								href={`/deck/${card.slug}`}
-								className={`${styles.featuredCard} plate-ticks`}
-							>
-								{/* eslint-disable-next-line @next/next/no-img-element */}
-								<img
-									src={card.image}
-									alt=""
-									width={360}
-									height={620}
-									loading="lazy"
-									className={`${styles.featuredArt} pixelated`}
-								/>
-								<div className={styles.featuredCaption}>
-									<span className="mono" style={{color: 'var(--accent-text)'}}>
-										{card.roman}
-									</span>
-									<h3 className={styles.featuredTitle}>{card.copy.name}</h3>
-								</div>
-							</Link>
+								image={card.image}
+								roman={card.roman}
+								name={card.copy.name}
+								suitLabel={SUIT_LABELS[locale][card.suit]}
+								variant="compact"
+							/>
 						))}
 					</div>
 				</div>
@@ -107,19 +103,21 @@ export default async function HomePage({params, searchParams}: HomePageProps) {
 			<section className="section" aria-labelledby="oracle-about-heading">
 				<div className="container">
 					<div className={styles.oracleGrid}>
-						{/* eslint-disable-next-line @next/next/no-img-element */}
-						<img
-							src="/brand/magician-card.webp"
-							alt=""
-							width={480}
-							height={640}
-							loading="lazy"
-							className={`${styles.oraclePlate} pixelated`}
-						/>
+						<div className={`${styles.oraclePlateWrap} plate-ticks`}>
+							{/* eslint-disable-next-line @next/next/no-img-element */}
+							<img
+								src="/brand/magician-card.webp"
+								alt=""
+								width={480}
+								height={640}
+								loading="lazy"
+								className={`${styles.oraclePlate} pixelated`}
+							/>
+						</div>
 
-						<div>
+						<div className={styles.oracleCopy}>
 							<span className={styles.indexNum}>[{tHome('oracleNumber')}]</span>
-							<div style={{marginBlock: '0.45rem 0.9rem'}}>
+							<div className={styles.oracleTitleWrap}>
 								<PixelType
 									name="home.oracle"
 									locale={locale}
@@ -129,38 +127,27 @@ export default async function HomePage({params, searchParams}: HomePageProps) {
 									className={styles.sectionTitle}
 								/>
 							</div>
-							<p className="oracle-voice" style={{marginBottom: '0.85rem'}}>
-								{tHome('oracleLead')}
-							</p>
-							<p style={{color: 'var(--fg-dim)'}}>{tHome('oracleBody')}</p>
+							<p className="oracle-voice">{tHome('oracleLead')}</p>
+							<p className={styles.oracleBody}>{tHome('oracleBody')}</p>
 
-							<div className={styles.pillarsGrid}>
+							<ol className={styles.pillarsList}>
 								{pillars.map((pillar, idx) => (
-									<div key={pillar.title} className="panel">
+									<li key={pillar.title} className={`panel ${styles.pillarRow}`}>
 										<span
-											className="coord"
+											className={styles.pillarIndex}
 											style={{
 												color: pillarAccents[idx % pillarAccents.length],
-												display: 'block',
-												marginBottom: '0.35rem',
 											}}
 										>
 											[0{idx + 1}]
 										</span>
-										<h3 style={{fontSize: '1.15rem', marginBottom: '0.4rem'}}>
-											{pillar.title}
-										</h3>
-										<p
-											style={{
-												fontSize: 'var(--text-sm)',
-												color: 'var(--fg-dim)',
-											}}
-										>
-											{pillar.body}
-										</p>
-									</div>
+										<div className={styles.pillarText}>
+											<h3 className={styles.pillarTitle}>{pillar.title}</h3>
+											<p className={styles.pillarBody}>{pillar.body}</p>
+										</div>
+									</li>
 								))}
-							</div>
+							</ol>
 
 							<p className={styles.disclaimer}>{tHome('disclaimer')}</p>
 						</div>

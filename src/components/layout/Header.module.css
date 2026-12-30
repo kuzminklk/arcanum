@@ -19,28 +19,34 @@
 	align-items: center;
 	gap: var(--space-3);
 	color: var(--fg-strong);
+	min-width: 0;
 }
 
 .brandText {
 	display: flex;
 	flex-direction: column;
-	gap: 1px;
+	gap: 2px;
+	min-width: 0;
 }
 
 .brandTitle {
 	font-family: var(--font-pixel);
 	font-weight: 600;
 	font-size: 1.32rem;
-	letter-spacing: 0.1em;
+	letter-spacing: 0.08em;
 	text-transform: uppercase;
 	line-height: 1;
 }
 
 .lunarReadout {
-	font-family: var(--font-mono);
-	font-size: 0.66rem;
-	letter-spacing: 0.06em;
+	display: inline-flex;
+	align-items: center;
+	gap: 0.35rem;
+	font-family: var(--font-pixel);
+	font-size: 0.78rem;
+	letter-spacing: 0.04em;
 	text-transform: uppercase;
+	font-variant-numeric: tabular-nums;
 	color: var(--purple-text);
 }
 
@@ -54,7 +60,7 @@
 	font-family: var(--font-pixel);
 	font-weight: 500;
 	font-size: 0.98rem;
-	letter-spacing: 0.09em;
+	letter-spacing: 0.07em;
 	text-transform: uppercase;
 	color: var(--fg-dim);
 	padding-block: var(--space-2);
@@ -73,9 +79,40 @@
 	border-bottom-color: var(--accent);
 }
 
-.controlsWrap {
+.controlsDesktop {
 	display: flex;
 	align-items: center;
+}
+
+.controlsMobile {
+	display: none;
+	align-items: center;
+}
+
+.tgUtilityBar {
+	display: none;
+	border-bottom: 1px solid var(--line);
+	background-color: var(--bg);
+}
+
+.tgUtilityInner {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--space-3);
+	padding-block: var(--space-2);
+}
+
+.tgLunar {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.35rem;
+	font-family: var(--font-pixel);
+	font-size: 0.84rem;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	font-variant-numeric: tabular-nums;
+	color: var(--purple-text);
 }
 
 .mobileDock {
@@ -87,15 +124,18 @@
 	flex-direction: column;
 	align-items: center;
 	justify-content: center;
-	gap: 2px;
-	min-height: 3.35rem;
-	padding: 0.5rem 0.25rem;
+	gap: 3px;
+	min-height: 3.5rem;
+	padding: 0.45rem 0.25rem;
 	font-family: var(--font-pixel);
 	font-size: 0.82rem;
-	letter-spacing: 0.06em;
+	letter-spacing: 0.05em;
 	text-transform: uppercase;
 	color: var(--muted);
 	border-right: 1px solid var(--line);
+	transition:
+		background-color var(--dur-fast) var(--ease-out),
+		color var(--dur-fast) var(--ease-out);
 }
 
 .dockLink:last-child {
@@ -105,17 +145,22 @@
 .dockLinkActive {
 	color: var(--accent-text);
 	background-color: var(--bg-raised);
+	box-shadow: inset 0 2px 0 0 var(--accent);
 }
 
 .dockGlyph {
-	font-size: 0.9rem;
+	display: inline-flex;
 	line-height: 1;
 }
 
-/* Inside Telegram Mini App, Telegram renders its own top bar — hide our redundant
-   top header and promote the bottom navigation dock at all viewport widths. */
+/* Inside Telegram Mini App, Telegram supplies its own top chrome:
+   hide full web header and show compact utility strip + bottom dock. */
 :global(html[data-telegram='true']) .header {
 	display: none;
+}
+
+:global(html[data-telegram='true']) .tgUtilityBar {
+	display: block;
 }
 
 :global(html[data-telegram='true']) .mobileDock {
@@ -127,15 +172,19 @@
 	display: grid;
 	grid-template-columns: repeat(4, minmax(0, 1fr));
 	background-color: var(--bg);
-	border-top: 1px solid var(--line-strong);
+	border-top: 2px solid var(--line-strong);
 	padding-bottom: var(--safe-bottom);
 }
 
 @media (max-width: 860px) {
 	.navDesktop,
 	.lunarReadout,
-	.controlsWrap {
+	.controlsDesktop {
 		display: none;
+	}
+
+	.controlsMobile {
+		display: flex;
 	}
 
 	.mobileDock {
@@ -147,7 +196,7 @@
 		display: grid;
 		grid-template-columns: repeat(4, minmax(0, 1fr));
 		background-color: var(--bg);
-		border-top: 1px solid var(--line-strong);
+		border-top: 2px solid var(--line-strong);
 		padding-bottom: var(--safe-bottom);
 	}
 }

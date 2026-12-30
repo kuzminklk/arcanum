@@ -2,7 +2,8 @@ import type {Metadata} from 'next';
 import {hasLocale} from 'next-intl';
 import {getTranslations, setRequestLocale} from 'next-intl/server';
 import {Link} from '@/i18n/navigation';
-import {PixelType} from '@/components/brand/PixelType';
+import {PixelArrowIcon, PixelScrollIcon} from '@/components/brand/PixelIcons';
+import {PageHeader} from '@/components/ui/PageHeader';
 import {routing, type Locale} from '@/i18n/routing';
 import {pageMetadata} from '@/lib/seo';
 
@@ -38,27 +39,26 @@ export default async function CreditsPage({params}: CreditsPageProps) {
 	return (
 		<section className="section">
 			<div className="container-narrow">
-				<div style={{marginBottom: '1.5rem'}}>
-					<Link href="/" className="link-underline">
-						← {t('backHome')}
-					</Link>
-				</div>
-
-				<header style={{marginBottom: '2.5rem'}}>
-					<span className="eyebrow">§ {t('eyebrow')}</span>
-					<div style={{marginBlock: '0.5rem 0.75rem'}}>
-						<PixelType name="page.credits" locale={locale} text={t('title')} as="h1" />
-					</div>
-					<p style={{fontSize: 'var(--text-base)', color: 'var(--fg-dim)'}}>
-						{t('intro')}
-					</p>
-				</header>
+				<PageHeader
+					locale={locale}
+					backHref="/"
+					backLabel={t('backHome')}
+					eyebrow={
+						<>
+							<PixelScrollIcon size={14} />
+							<span>{t('eyebrow')}</span>
+						</>
+					}
+					title={t('title')}
+					typeName="page.credits"
+					intro={t('intro')}
+				/>
 
 				<div style={{display: 'flex', flexDirection: 'column', gap: '1.25rem'}}>
 					{sections.map((sec) => (
 						<article key={sec.number} className="panel">
 							<span className="mono" style={{color: 'var(--accent-text)'}}>
-								{sec.number}
+								[{sec.number}]
 							</span>
 							<h2 style={{fontSize: '1.3rem', marginBlock: '0.3rem 0.55rem'}}>
 								{sec.title}
@@ -70,7 +70,8 @@ export default async function CreditsPage({params}: CreditsPageProps) {
 
 				<div style={{marginTop: '2.5rem'}}>
 					<Link href="/" className="link-underline">
-						← {t('backHome')}
+						<PixelArrowIcon direction="left" size={13} />
+						<span>{t('backHome')}</span>
 					</Link>
 				</div>
 			</div>

@@ -1,6 +1,12 @@
 'use client';
 
 import {useEffect, useState} from 'react';
+import {
+	PixelCardsIcon,
+	PixelMoodIcon,
+	PixelSparkIcon,
+	type WizardMood,
+} from '@/components/brand/PixelIcons';
 import {triggerHaptic} from '@/lib/telegram';
 import styles from './WizardStage.module.css';
 
@@ -11,7 +17,7 @@ interface WizardStageProps {
 	name: string;
 	title: string;
 	statusLabel: string;
-	moodEmoji: string;
+	mood: WizardMood;
 	tapAria: string;
 	whispers: string[];
 	onTapWhisper?: (whisper: string) => void;
@@ -23,7 +29,7 @@ export function WizardStage({
 	name,
 	title,
 	statusLabel,
-	moodEmoji,
+	mood,
 	tapAria,
 	whispers,
 	onTapWhisper,
@@ -76,17 +82,21 @@ export function WizardStage({
 		<div className={`${styles.stage} ${compact ? styles.compact : ''} ${stateClass}`}>
 			<div className={styles.frameWrap}>
 				<span className={`${styles.spark} ${styles.sparkA}`} aria-hidden="true">
-					✦
+					<PixelSparkIcon size={12} />
 				</span>
 				<span className={`${styles.spark} ${styles.sparkB}`} aria-hidden="true">
-					⋆
+					<PixelSparkIcon size={10} />
 				</span>
 				<span className={`${styles.spark} ${styles.sparkC}`} aria-hidden="true">
-					✧
+					<PixelSparkIcon size={11} />
 				</span>
 				{state === 'casting' || state === 'shuffling' || tapBurst ? (
 					<span className={`${styles.spark} ${styles.sparkCast}`} aria-hidden="true">
-						{state === 'shuffling' ? '🃏' : '✨'}
+						{state === 'shuffling' ? (
+							<PixelCardsIcon size={15} />
+						) : (
+							<PixelSparkIcon size={15} />
+						)}
 					</span>
 				) : null}
 
@@ -114,7 +124,7 @@ export function WizardStage({
 						className={`${styles.portrait} ${styles.portraitOverlay} pixelated ${activeCastingImage ? '' : styles.portraitHidden}`}
 					/>
 					<span className={styles.moodBadge} aria-hidden="true">
-						{moodEmoji}
+						<PixelMoodIcon mood={mood} size={17} />
 					</span>
 				</button>
 

@@ -1,22 +1,43 @@
-import {useTranslations} from 'next-intl';
+import {hasLocale, useLocale, useTranslations} from 'next-intl';
 import {Link} from '@/i18n/navigation';
+import {routing, type Locale} from '@/i18n/routing';
+import {PixelCodexIcon, PixelSparkIcon} from '@/components/brand/PixelIcons';
+import {PageHeader} from '@/components/ui/PageHeader';
 
 export default function LocaleNotFound() {
 	const t = useTranslations('notFound');
+	const rawLocale = useLocale();
+	const locale: Locale = hasLocale(routing.locales, rawLocale)
+		? rawLocale
+		: routing.defaultLocale;
 
 	return (
 		<section className="section">
-			<div className="container-narrow" style={{textAlign: 'center', paddingBlock: '3rem'}}>
-				<span className="eyebrow">{t('code')}</span>
-				<h1 style={{fontSize: 'var(--text-3xl)', marginBlock: '0.6rem 0.85rem'}}>
-					{t('title')}
-				</h1>
-				<p style={{color: 'var(--fg-dim)', maxWidth: '42ch', marginInline: 'auto'}}>
-					{t('body')}
-				</p>
-				<div style={{marginTop: '1.75rem'}}>
+			<div className="container-narrow" style={{paddingBlock: '2rem'}}>
+				<PageHeader
+					locale={locale}
+					eyebrow={t('code')}
+					title={t('title')}
+					typeName="page.notFound"
+					intro={t('body')}
+					centered
+				/>
+
+				<div
+					style={{
+						display: 'flex',
+						flexWrap: 'wrap',
+						justifyContent: 'center',
+						gap: '0.75rem',
+					}}
+				>
 					<Link href="/" className="btn btn-gold">
-						{t('cta')}
+						<PixelSparkIcon size={15} />
+						<span>{t('cta')}</span>
+					</Link>
+					<Link href="/deck" className="btn btn-purple">
+						<PixelCodexIcon size={15} />
+						<span>{t('deckCta')}</span>
 					</Link>
 				</div>
 			</div>

@@ -3,7 +3,8 @@ import {hasLocale} from 'next-intl';
 import {getTranslations, setRequestLocale} from 'next-intl/server';
 import {routing, type Locale} from '@/i18n/routing';
 import {GrimoireJournal} from '@/components/grimoire/GrimoireJournal';
-import {PixelType} from '@/components/brand/PixelType';
+import {PixelBookIcon} from '@/components/brand/PixelIcons';
+import {PageHeader} from '@/components/ui/PageHeader';
 import {pageMetadata} from '@/lib/seo';
 
 type GrimoirePageProps = {
@@ -37,15 +38,18 @@ export default async function GrimoirePage({params}: GrimoirePageProps) {
 	return (
 		<section className="section">
 			<div className="container-narrow">
-				<header style={{marginBottom: '2.25rem'}}>
-					<span className="eyebrow">☽ {t('eyebrow')}</span>
-					<div style={{marginBlock: '0.5rem 0.75rem'}}>
-						<PixelType name="page.grimoire" locale={locale} text={t('title')} as="h1" />
-					</div>
-					<p style={{fontSize: 'var(--text-base)', color: 'var(--fg-dim)'}}>
-						{t('intro')}
-					</p>
-				</header>
+				<PageHeader
+					locale={locale}
+					eyebrow={
+						<>
+							<PixelBookIcon size={14} />
+							<span>{t('eyebrow')}</span>
+						</>
+					}
+					title={t('title')}
+					typeName="page.grimoire"
+					intro={t('intro')}
+				/>
 
 				<GrimoireJournal locale={locale} />
 			</div>
