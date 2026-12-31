@@ -885,7 +885,15 @@ export function RitualAltar({locale, initialSpread, initialCardSlug}: RitualAlta
 						) : null}
 
 						{/* Aurelius Speech Bubble */}
-						<div className={styles.speechBubble} role="status" aria-live="polite">
+						<div
+							className={`${styles.speechBubble} ${
+								ritualMode === 'ask' && (askHistory.length > 0 || askLoading)
+									? styles.speechBubbleChat
+									: ''
+							}`}
+							role="status"
+							aria-live="polite"
+						>
 							<span className={styles.bubblePointer} aria-hidden="true" />
 
 							{ritualMode === 'ask' ? (

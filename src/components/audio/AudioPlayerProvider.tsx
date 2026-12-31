@@ -4,10 +4,7 @@ import {
 	createContext,
 	useCallback,
 	useContext,
-	useEffect,
 	useMemo,
-	useRef,
-	useState,
 	useSyncExternalStore,
 	type ReactNode,
 } from 'react';
@@ -22,16 +19,47 @@ interface StoredAudioPrefs {
 	muted: boolean;
 }
 
+interface AudioEngineSnapshot {
+	trackIndex: number;
+	isPlaying: boolean;
+	isLoading: boolean;
+	currentTime: number;
+	duration: number;
+	volume: number;
+	muted: boolean;
+}
+
 const DEFAULT_PREFS: StoredAudioPrefs = {
 	trackIndex: 0,
 	volume: 0.55,
 	muted: false,
 };
 
-const prefListeners = new Set<() => void>();
-let cachedPrefs: StoredAudioPrefs | null = null;
+const SERVER_SNAPSHOT: AudioEngineSnapshot = {
+	trackIndex: 0,
+	isPlaying: false,
+	isLoading: false,
+	currentTime: 0,
+	duration: AUDIO_TRACKS[0].durationSec,
+	volume: DEFAULT_PREFS.volume,
+	muted: false,
+};
 
-function parseStoredPrefs(): StoredAudioPrefs {
+interface ArcanumAudioSingleton {
+	audio: HTMLAudioElement;
+	listeners: Set<() => void>;
+	snapshot: AudioEngineSnapshot;
+	durations: Record<string, number>;
+	wantPlaying: boolean;
+}
+
+declare global {
+	interface Window {
+		__arcanumAudioEngine?: ArcanumAudioSingleton;
+	}
+}
+
+function readStoredPrefs(): StoredAudioPrefs {
 	if (typeof window === 'undefined') return DEFAULT_PREFS;
 	try {
 		const raw = window.localStorage.getItem(STORAGE_KEY);
@@ -54,52 +82,188 @@ function parseStoredPrefs(): StoredAudioPrefs {
 	}
 }
 
-function getPrefsSnapshot(): StoredAudioPrefs {
-	if (cachedPrefs === null) {
-		cachedPrefs = parseStoredPrefs();
+function writeStoredPrefs(prefs: StoredAudioPrefs): void {
+	if (typeof window === 'undefined') return;
+	try {
+		window.localStorage.setItem(STORAGE_KEY, JSON.stringify(prefs));
+	} catch {
+		// Ignore quota or private-mode localStorage errors
 	}
-	return cachedPrefs;
 }
 
-function getServerPrefsSnapshot(): StoredAudioPrefs {
-	return DEFAULT_PREFS;
+function updateMediaSession(track: AudioTrack): void {
+	if (typeof navigator === 'undefined' || !('mediaSession' in navigator)) return;
+	try {
+		navigator.mediaSession.metadata = new MediaMetadata({
+			title: track.title,
+			artist: 'Arcanum · Lo-Fi Observatory',
+			album: 'Nocturnal Pixel Arcana',
+			artwork: [{src: '/icon-512.png', sizes: '512x512', type: 'image/png'}],
+		});
+	} catch {
+		// Optional Media Session API
+	}
 }
 
-function subscribePrefs(listener: () => void): () => void {
-	prefListeners.add(listener);
-	const handleStorage = (e: StorageEvent) => {
-		if (e.key === STORAGE_KEY) {
-			cachedPrefs = parseStoredPrefs();
-			listener();
-		}
-	};
-	if (typeof window !== 'undefined') {
-		window.addEventListener('storage', handleStorage);
+function emitEngine(engine: ArcanumAudioSingleton, patch: Partial<AudioEngineSnapshot>): void {
+	const next: AudioEngineSnapshot = {...engine.snapshot, ...patch};
+	if (
+		next.trackIndex === engine.snapshot.trackIndex &&
+		next.isPlaying === engine.snapshot.isPlaying &&
+		next.isLoading === engine.snapshot.isLoading &&
+		next.currentTime === engine.snapshot.currentTime &&
+		next.duration === engine.snapshot.duration &&
+		next.volume === engine.snapshot.volume &&
+		next.muted === engine.snapshot.muted
+	) {
+		return;
 	}
-	return () => {
-		prefListeners.delete(listener);
-		if (typeof window !== 'undefined') {
-			window.removeEventListener('storage', handleStorage);
-		}
-	};
-}
-
-function updateStoredPrefs(
-	updater: (prev: StoredAudioPrefs) => StoredAudioPrefs,
-): StoredAudioPrefs {
-	const next = updater(getPrefsSnapshot());
-	cachedPrefs = next;
-	if (typeof window !== 'undefined') {
-		try {
-			window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-		} catch {
-			// Ignore quota or private-mode localStorage errors
-		}
-	}
-	for (const listener of prefListeners) {
+	engine.snapshot = next;
+	for (const listener of engine.listeners) {
 		listener();
 	}
-	return next;
+}
+
+function loadTrackOnEngine(engine: ArcanumAudioSingleton, index: number, autoplay: boolean): void {
+	const normalized = ((index % AUDIO_TRACKS.length) + AUDIO_TRACKS.length) % AUDIO_TRACKS.length;
+	const track = AUDIO_TRACKS[normalized] ?? AUDIO_TRACKS[0];
+	const currentAttr = engine.audio.getAttribute('src');
+
+	writeStoredPrefs({
+		trackIndex: normalized,
+		volume: engine.snapshot.volume,
+		muted: engine.snapshot.muted,
+	});
+	updateMediaSession(track);
+
+	if (currentAttr !== track.src) {
+		engine.audio.setAttribute('src', track.src);
+		engine.audio.load();
+	} else {
+		engine.audio.currentTime = 0;
+	}
+
+	engine.wantPlaying = autoplay;
+	emitEngine(engine, {
+		trackIndex: normalized,
+		currentTime: 0,
+		duration: engine.durations[track.id] ?? track.durationSec,
+		isLoading: autoplay,
+	});
+
+	if (autoplay) {
+		engine.audio
+			.play()
+			.then(() => {
+				emitEngine(engine, {isPlaying: true, isLoading: false});
+			})
+			.catch(() => {
+				engine.wantPlaying = false;
+				emitEngine(engine, {isPlaying: false, isLoading: false});
+			});
+	}
+}
+
+/**
+ * Browser-level singleton HTMLAudioElement persisted on `window.__arcanumAudioEngine`.
+ * Survives Next.js `[locale]` layout remounts (language switch), theme toggles,
+ * Telegram chrome updates, and cross-route navigation without ever interrupting playback.
+ */
+function getAudioEngine(): ArcanumAudioSingleton | null {
+	if (typeof window === 'undefined') return null;
+	if (window.__arcanumAudioEngine) return window.__arcanumAudioEngine;
+
+	const prefs = readStoredPrefs();
+	const initialTrack = AUDIO_TRACKS[prefs.trackIndex] ?? AUDIO_TRACKS[0];
+	const audio = new Audio();
+	audio.preload = 'none';
+	audio.setAttribute('src', initialTrack.src);
+	audio.volume = prefs.volume;
+	audio.muted = prefs.muted;
+
+	const engine: ArcanumAudioSingleton = {
+		audio,
+		listeners: new Set(),
+		durations: {},
+		wantPlaying: false,
+		snapshot: {
+			trackIndex: prefs.trackIndex,
+			isPlaying: false,
+			isLoading: false,
+			currentTime: 0,
+			duration: initialTrack.durationSec,
+			volume: prefs.volume,
+			muted: prefs.muted,
+		},
+	};
+
+	audio.addEventListener('timeupdate', () => {
+		emitEngine(engine, {currentTime: audio.currentTime});
+	});
+
+	audio.addEventListener('loadedmetadata', () => {
+		const track = AUDIO_TRACKS[engine.snapshot.trackIndex] ?? AUDIO_TRACKS[0];
+		if (Number.isFinite(audio.duration) && audio.duration > 0) {
+			engine.durations[track.id] = audio.duration;
+			emitEngine(engine, {duration: audio.duration});
+		}
+	});
+
+	audio.addEventListener('play', () => {
+		engine.wantPlaying = true;
+		emitEngine(engine, {isPlaying: true, isLoading: false});
+	});
+
+	audio.addEventListener('pause', () => {
+		// Ignore pause events fired right before 'ended' advances the track
+		if (audio.ended) return;
+		emitEngine(engine, {isPlaying: false, isLoading: false});
+	});
+
+	audio.addEventListener('waiting', () => {
+		if (engine.wantPlaying) {
+			emitEngine(engine, {isLoading: true});
+		}
+	});
+
+	audio.addEventListener('canplay', () => {
+		emitEngine(engine, {isLoading: false});
+	});
+
+	audio.addEventListener('ended', () => {
+		loadTrackOnEngine(engine, engine.snapshot.trackIndex + 1, true);
+	});
+
+	// Keep playback uninterrupted if Telegram WebView or theme chrome sync momentarily pauses media
+	window.addEventListener('arcanum-theme-change', () => {
+		if (engine.wantPlaying && audio.paused && !audio.ended) {
+			audio.play().catch(() => {
+				// Ignore autoplay rejections
+			});
+		}
+	});
+
+	updateMediaSession(initialTrack);
+	window.__arcanumAudioEngine = engine;
+	return engine;
+}
+
+function subscribeEngine(listener: () => void): () => void {
+	const engine = getAudioEngine();
+	if (!engine) return () => {};
+	engine.listeners.add(listener);
+	return () => {
+		engine.listeners.delete(listener);
+	};
+}
+
+function getEngineSnapshot(): AudioEngineSnapshot {
+	const engine = getAudioEngine();
+	return engine ? engine.snapshot : SERVER_SNAPSHOT;
+}
+
+function getServerEngineSnapshot(): AudioEngineSnapshot {
+	return SERVER_SNAPSHOT;
 }
 
 interface AudioPlayerContextValue {
@@ -124,166 +288,116 @@ interface AudioPlayerContextValue {
 const AudioPlayerContext = createContext<AudioPlayerContextValue | null>(null);
 
 export function AudioPlayerProvider({children}: {children: ReactNode}) {
-	const audioRef = useRef<HTMLAudioElement | null>(null);
-	const shouldPlayOnLoadRef = useRef(false);
-
-	const prefs = useSyncExternalStore(subscribePrefs, getPrefsSnapshot, getServerPrefsSnapshot);
-	const {trackIndex, volume, muted} = prefs;
-	const currentTrack = AUDIO_TRACKS[trackIndex] ?? AUDIO_TRACKS[0];
-
-	const [isPlaying, setIsPlaying] = useState(false);
-	const [isLoading, setIsLoading] = useState(false);
-	const [currentTime, setCurrentTime] = useState(0);
-	const [loadedDurations, setLoadedDurations] = useState<Record<string, number>>({});
-
-	const duration = loadedDurations[currentTrack.id] ?? currentTrack.durationSec;
-
-	// Sync HTMLAudioElement volume & mute properties
-	useEffect(() => {
-		const audio = audioRef.current;
-		if (!audio) return;
-		audio.volume = volume;
-		audio.muted = muted;
-	}, [volume, muted]);
-
-	// Load & optionally autoplay when track source changes
-	useEffect(() => {
-		const audio = audioRef.current;
-		if (!audio) return;
-		if (shouldPlayOnLoadRef.current) {
-			shouldPlayOnLoadRef.current = false;
-			audio.load();
-			audio.play().catch(() => {
-				setIsPlaying(false);
-				setIsLoading(false);
-			});
-		}
-	}, [currentTrack.src]);
-
-	// Update OS / browser Media Session metadata
-	useEffect(() => {
-		if (typeof navigator === 'undefined' || !('mediaSession' in navigator)) return;
-		try {
-			navigator.mediaSession.metadata = new MediaMetadata({
-				title: currentTrack.title,
-				artist: 'Arcanum · Lo-Fi Observatory',
-				album: 'Nocturnal Pixel Arcana',
-				artwork: [{src: '/icon-512.png', sizes: '512x512', type: 'image/png'}],
-			});
-		} catch {
-			// MediaSession optional
-		}
-	}, [currentTrack]);
+	const snap = useSyncExternalStore(subscribeEngine, getEngineSnapshot, getServerEngineSnapshot);
+	const currentTrack = AUDIO_TRACKS[snap.trackIndex] ?? AUDIO_TRACKS[0];
 
 	const togglePlay = useCallback(() => {
-		const audio = audioRef.current;
-		if (!audio) return;
+		const engine = getAudioEngine();
+		if (!engine) return;
 		triggerHaptic({type: 'selection'});
 
-		if (!audio.paused) {
-			audio.pause();
-			setIsPlaying(false);
+		if (!engine.audio.paused) {
+			engine.wantPlaying = false;
+			engine.audio.pause();
+			emitEngine(engine, {isPlaying: false, isLoading: false});
 			return;
 		}
 
-		setIsLoading(true);
-		audio
+		const activeTrack = AUDIO_TRACKS[engine.snapshot.trackIndex] ?? AUDIO_TRACKS[0];
+		if (!engine.audio.getAttribute('src')) {
+			engine.audio.setAttribute('src', activeTrack.src);
+		}
+		engine.wantPlaying = true;
+		emitEngine(engine, {isLoading: true});
+		engine.audio
 			.play()
 			.then(() => {
-				setIsPlaying(true);
-				setIsLoading(false);
+				emitEngine(engine, {isPlaying: true, isLoading: false});
 			})
 			.catch(() => {
-				setIsPlaying(false);
-				setIsLoading(false);
+				engine.wantPlaying = false;
+				emitEngine(engine, {isPlaying: false, isLoading: false});
 			});
 	}, []);
 
 	const selectTrack = useCallback((index: number, autoplay = true) => {
-		const normalized =
-			((index % AUDIO_TRACKS.length) + AUDIO_TRACKS.length) % AUDIO_TRACKS.length;
+		const engine = getAudioEngine();
+		if (!engine) return;
 		triggerHaptic({type: 'selection'});
-		const prevIndex = getPrefsSnapshot().trackIndex;
-		setCurrentTime(0);
-
-		if (prevIndex === normalized) {
-			const audio = audioRef.current;
-			if (audio) {
-				audio.currentTime = 0;
-				if (autoplay) {
-					setIsLoading(true);
-					audio
-						.play()
-						.then(() => {
-							setIsPlaying(true);
-							setIsLoading(false);
-						})
-						.catch(() => {
-							setIsPlaying(false);
-							setIsLoading(false);
-						});
-				}
-			}
-			return;
-		}
-
-		shouldPlayOnLoadRef.current = autoplay;
-		if (autoplay) setIsLoading(true);
-		updateStoredPrefs((prev) => ({...prev, trackIndex: normalized}));
+		loadTrackOnEngine(engine, index, autoplay);
 	}, []);
 
 	const nextTrack = useCallback(() => {
-		selectTrack(trackIndex + 1, true);
-	}, [trackIndex, selectTrack]);
+		const engine = getAudioEngine();
+		if (!engine) return;
+		triggerHaptic({type: 'selection'});
+		loadTrackOnEngine(engine, engine.snapshot.trackIndex + 1, true);
+	}, []);
 
 	const prevTrack = useCallback(() => {
-		const audio = audioRef.current;
-		if (audio && audio.currentTime > 4) {
-			audio.currentTime = 0;
-			setCurrentTime(0);
+		const engine = getAudioEngine();
+		if (!engine) return;
+		triggerHaptic({type: 'selection'});
+		if (engine.audio.currentTime > 4) {
+			engine.audio.currentTime = 0;
+			emitEngine(engine, {currentTime: 0});
 			return;
 		}
-		selectTrack(trackIndex - 1, true);
-	}, [trackIndex, selectTrack]);
+		loadTrackOnEngine(engine, engine.snapshot.trackIndex - 1, true);
+	}, []);
 
-	const seekTo = useCallback(
-		(seconds: number) => {
-			const audio = audioRef.current;
-			if (!audio || !Number.isFinite(seconds)) return;
-			const maxDur =
-				Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : duration;
-			const clamped = Math.max(0, Math.min(seconds, maxDur));
-			audio.currentTime = clamped;
-			setCurrentTime(clamped);
-		},
-		[duration],
-	);
+	const seekTo = useCallback((seconds: number) => {
+		const engine = getAudioEngine();
+		if (!engine || !Number.isFinite(seconds)) return;
+		const maxDur =
+			Number.isFinite(engine.audio.duration) && engine.audio.duration > 0
+				? engine.audio.duration
+				: engine.snapshot.duration;
+		const clamped = Math.max(0, Math.min(seconds, maxDur));
+		engine.audio.currentTime = clamped;
+		emitEngine(engine, {currentTime: clamped});
+	}, []);
 
 	const setVolume = useCallback((next: number) => {
+		const engine = getAudioEngine();
+		if (!engine) return;
 		const clamped = Math.max(0, Math.min(1, next));
-		updateStoredPrefs((prev) => ({
-			...prev,
+		const nextMuted = clamped > 0 ? false : engine.snapshot.muted;
+		engine.audio.volume = clamped;
+		engine.audio.muted = nextMuted;
+		writeStoredPrefs({
+			trackIndex: engine.snapshot.trackIndex,
 			volume: clamped,
-			muted: clamped > 0 ? false : prev.muted,
-		}));
+			muted: nextMuted,
+		});
+		emitEngine(engine, {volume: clamped, muted: nextMuted});
 	}, []);
 
 	const toggleMute = useCallback(() => {
+		const engine = getAudioEngine();
+		if (!engine) return;
 		triggerHaptic({type: 'selection'});
-		updateStoredPrefs((prev) => ({...prev, muted: !prev.muted}));
+		const nextMuted = !engine.snapshot.muted;
+		engine.audio.muted = nextMuted;
+		writeStoredPrefs({
+			trackIndex: engine.snapshot.trackIndex,
+			volume: engine.snapshot.volume,
+			muted: nextMuted,
+		});
+		emitEngine(engine, {muted: nextMuted});
 	}, []);
 
 	const value = useMemo<AudioPlayerContextValue>(
 		() => ({
 			tracks: AUDIO_TRACKS,
-			trackIndex,
+			trackIndex: snap.trackIndex,
 			currentTrack,
-			isPlaying,
-			isLoading,
-			currentTime,
-			duration,
-			volume,
-			muted,
+			isPlaying: snap.isPlaying,
+			isLoading: snap.isLoading,
+			currentTime: snap.currentTime,
+			duration: snap.duration,
+			volume: snap.volume,
+			muted: snap.muted,
 			togglePlay,
 			selectTrack,
 			nextTrack,
@@ -293,14 +407,14 @@ export function AudioPlayerProvider({children}: {children: ReactNode}) {
 			toggleMute,
 		}),
 		[
-			trackIndex,
+			snap.trackIndex,
 			currentTrack,
-			isPlaying,
-			isLoading,
-			currentTime,
-			duration,
-			volume,
-			muted,
+			snap.isPlaying,
+			snap.isLoading,
+			snap.currentTime,
+			snap.duration,
+			snap.volume,
+			snap.muted,
 			togglePlay,
 			selectTrack,
 			nextTrack,
@@ -311,42 +425,7 @@ export function AudioPlayerProvider({children}: {children: ReactNode}) {
 		],
 	);
 
-	return (
-		<AudioPlayerContext.Provider value={value}>
-			<audio
-				ref={audioRef}
-				src={currentTrack.src}
-				preload="none"
-				onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
-				onLoadedMetadata={(e) => {
-					const dur = e.currentTarget.duration;
-					if (Number.isFinite(dur) && dur > 0) {
-						setLoadedDurations((prev) =>
-							prev[currentTrack.id] === dur
-								? prev
-								: {...prev, [currentTrack.id]: dur},
-						);
-					}
-				}}
-				onPlay={() => {
-					setIsPlaying(true);
-					setIsLoading(false);
-				}}
-				onPause={() => setIsPlaying(false)}
-				onWaiting={() => setIsLoading(true)}
-				onCanPlay={() => setIsLoading(false)}
-				onEnded={() => {
-					shouldPlayOnLoadRef.current = true;
-					setCurrentTime(0);
-					updateStoredPrefs((prev) => ({
-						...prev,
-						trackIndex: (prev.trackIndex + 1) % AUDIO_TRACKS.length,
-					}));
-				}}
-			/>
-			{children}
-		</AudioPlayerContext.Provider>
-	);
+	return <AudioPlayerContext.Provider value={value}>{children}</AudioPlayerContext.Provider>;
 }
 
 export function useAudioPlayer(): AudioPlayerContextValue {

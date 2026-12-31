@@ -1,5 +1,5 @@
 export interface AudioTrack {
-	id: 'mystic-draw' | 'golden-horizon';
+	id: 'mystic-draw' | 'golden-horizon' | 'velvet-eclipse' | 'starlight-drift';
 	title: string;
 	src: string;
 	durationSec: number;
@@ -19,6 +19,18 @@ export const AUDIO_TRACKS: readonly AudioTrack[] = [
 		title: 'Golden Horizon',
 		src: `/audio/golden-horizon.mp3?v=${AUDIO_ASSET_VERSION}`,
 		durationSec: 171,
+	},
+	{
+		id: 'velvet-eclipse',
+		title: 'Velvet Eclipse',
+		src: `/audio/velvet-eclipse.mp3?v=${AUDIO_ASSET_VERSION}`,
+		durationSec: 139,
+	},
+	{
+		id: 'starlight-drift',
+		title: 'Starlight Drift',
+		src: `/audio/starlight-drift.mp3?v=${AUDIO_ASSET_VERSION}`,
+		durationSec: 144,
 	},
 ] as const;
 

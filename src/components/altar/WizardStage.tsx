@@ -19,8 +19,6 @@ interface WizardStageProps {
 	compact?: boolean;
 }
 
-const BRAND_ASSET_VERSION = '7';
-
 // 20-frame 5-pose pixel-grid sprite sheet (3200×240 = 5 poses × 4 frames @ 160×240 exact 2:3):
 //   0..3  idle      (classic upright wand, halo float, chalice flicker, blink on frame 3)
 //   4..7  picking   (attentive lowered wand catching violet starlight, blink on frame 7)
@@ -35,17 +33,8 @@ const FRAME_SEQUENCES: Record<WizardState, {frames: readonly number[]; intervalM
 	speaking: {frames: [16, 17, 18, 19], intervalMs: 240},
 };
 
-const ANIM_CLIPS = {
-	fire: `/brand/aurelius-anim-fire.webp?v=${BRAND_ASSET_VERSION}`,
-	galaxy: `/brand/aurelius-anim-galaxy.webp?v=${BRAND_ASSET_VERSION}`,
-	cosmos: `/brand/aurelius-anim-cosmos.webp?v=${BRAND_ASSET_VERSION}`,
-	orb: `/brand/aurelius-anim-orb.webp?v=${BRAND_ASSET_VERSION}`,
-} as const;
-
-type AnimClipId = keyof typeof ANIM_CLIPS;
-
-const TAP_SPELL_ORDER: readonly AnimClipId[] = ['orb', 'cosmos', 'fire', 'galaxy'];
-const CLIP_DURATION_MS = 4000;
+const TAP_POSE_CYCLE: readonly WizardState[] = ['casting', 'shuffling', 'speaking', 'picking'];
+const TAP_POSE_HOLD_MS = 2600;
 
 export function WizardStage({
 	state,
@@ -61,14 +50,12 @@ export function WizardStage({
 	const [seqStep, setSeqStep] = useState(0);
 	const [tapBurst, setTapBurst] = useState(false);
 	const [whisperIdx, setWhisperIdx] = useState(0);
-	const [tapSpellIdx, setTapSpellIdx] = useState(0);
+	const [tapPoseIdx, setTapPoseIdx] = useState(0);
+	const [tapPoseOverride, setTapPoseOverride] = useState<WizardState | null>(null);
 	const [reducedMotion, setReducedMotion] = useState(false);
-	const [oneShotClip, setOneShotClip] = useState<{clip: AnimClipId; runId: number} | null>(null);
 
-	const clipTimerRef = useRef<number | null>(null);
 	const burstTimerRef = useRef<number | null>(null);
-	const prevStateRef = useRef<WizardState>(state);
-	const runIdRef = useRef(0);
+	const poseTimerRef = useRef<number | null>(null);
 
 	useEffect(() => {
 		if (typeof window === 'undefined') return;
@@ -81,58 +68,25 @@ export function WizardStage({
 
 	useEffect(() => {
 		return () => {
-			if (clipTimerRef.current !== null) window.clearTimeout(clipTimerRef.current);
 			if (burstTimerRef.current !== null) window.clearTimeout(burstTimerRef.current);
+			if (poseTimerRef.current !== null) window.clearTimeout(poseTimerRef.current);
 		};
 	}, []);
 
+	const effectivePose: WizardState =
+		state === 'idle' && tapPoseOverride ? tapPoseOverride : state;
+
 	useEffect(() => {
 		if (reducedMotion) return;
-		const {intervalMs} = FRAME_SEQUENCES[state];
+		const {intervalMs} = FRAME_SEQUENCES[effectivePose];
 		const timer = window.setInterval(() => {
 			setSeqStep((prev) => prev + 1);
 		}, intervalMs);
 		return () => window.clearInterval(timer);
-	}, [state, reducedMotion]);
+	}, [effectivePose, reducedMotion]);
 
-	// Play a 4-second cosmic revelation animation whenever Aurelius begins speaking a new answer
-	useEffect(() => {
-		const prev = prevStateRef.current;
-		prevStateRef.current = state;
-		if (reducedMotion) return;
-
-		if (state === 'speaking' && prev !== 'speaking') {
-			if (clipTimerRef.current !== null) window.clearTimeout(clipTimerRef.current);
-			runIdRef.current += 1;
-			const runId = runIdRef.current;
-			setOneShotClip({clip: 'cosmos', runId});
-			clipTimerRef.current = window.setTimeout(() => {
-				setOneShotClip((cur) => (cur?.runId === runId ? null : cur));
-				clipTimerRef.current = null;
-			}, CLIP_DURATION_MS);
-		} else if (state === 'idle' && prev !== 'idle' && prev !== 'speaking') {
-			setOneShotClip(null);
-		}
-	}, [state, reducedMotion]);
-
-	const activeSeq = FRAME_SEQUENCES[state].frames;
-	const frameIndex = reducedMotion
-		? activeSeq[0]
-		: tapBurst
-			? 14
-			: activeSeq[seqStep % activeSeq.length];
-
-	// Determine whether a full-motion pixel-aligned WebP animation should layer over the pose frame
-	let activeAnim: {clip: AnimClipId; key: string} | null = null;
-	if (!reducedMotion) {
-		if (oneShotClip) {
-			activeAnim = {clip: oneShotClip.clip, key: `oneshot-${oneShotClip.runId}`};
-		} else if (state === 'shuffling') {
-			activeAnim = {clip: 'fire', key: 'state-shuffling'};
-		} else if (state === 'casting') {
-			activeAnim = {clip: 'galaxy', key: 'state-casting'};
-		}
-	}
+	const activeSeq = FRAME_SEQUENCES[effectivePose].frames;
+	const frameIndex = reducedMotion ? activeSeq[0] : activeSeq[seqStep % activeSeq.length];
 
 	const handleTap = () => {
 		triggerHaptic({type: 'impact', style: 'light'});
@@ -147,33 +101,30 @@ export function WizardStage({
 		setWhisperIdx((prev) => (prev + 1) % whispers.length);
 		if (msg && onTapWhisper) onTapWhisper(msg);
 
-		if (!reducedMotion) {
-			const clip = TAP_SPELL_ORDER[tapSpellIdx % TAP_SPELL_ORDER.length];
-			setTapSpellIdx((prev) => (prev + 1) % TAP_SPELL_ORDER.length);
-			if (clipTimerRef.current !== null) window.clearTimeout(clipTimerRef.current);
-			runIdRef.current += 1;
-			const runId = runIdRef.current;
-			setOneShotClip({clip, runId});
-			clipTimerRef.current = window.setTimeout(() => {
-				setOneShotClip((cur) => (cur?.runId === runId ? null : cur));
-				clipTimerRef.current = null;
-			}, CLIP_DURATION_MS);
-		}
+		// Instant 0ms locked-archway pose showcase directly from the preloaded 20-frame sprite sheet
+		const nextPose = TAP_POSE_CYCLE[tapPoseIdx % TAP_POSE_CYCLE.length];
+		setTapPoseIdx((prev) => (prev + 1) % TAP_POSE_CYCLE.length);
+		setTapPoseOverride(nextPose);
+		if (poseTimerRef.current !== null) window.clearTimeout(poseTimerRef.current);
+		poseTimerRef.current = window.setTimeout(() => {
+			setTapPoseOverride(null);
+			poseTimerRef.current = null;
+		}, TAP_POSE_HOLD_MS);
 	};
 
 	const statusDotClass =
-		state === 'casting' || state === 'shuffling' || activeAnim !== null
+		effectivePose === 'casting' || effectivePose === 'shuffling'
 			? 'status-dot status-dot--purple'
 			: 'status-dot status-dot--gold';
 
 	const stateClass =
-		state === 'casting'
+		effectivePose === 'casting'
 			? styles.stateCasting
-			: state === 'speaking'
+			: effectivePose === 'speaking'
 				? styles.stateSpeaking
-				: state === 'shuffling'
+				: effectivePose === 'shuffling'
 					? styles.stateShuffling
-					: state === 'picking'
+					: effectivePose === 'picking'
 						? styles.statePicking
 						: styles.stateIdle;
 
@@ -181,7 +132,7 @@ export function WizardStage({
 		'--frame-idx': frameIndex,
 	} as CSSProperties;
 
-	const isEnergized = state === 'casting' || state === 'shuffling' || tapBurst;
+	const isEnergized = effectivePose === 'casting' || effectivePose === 'shuffling' || tapBurst;
 
 	return (
 		<div className={`${styles.stage} ${compact ? styles.compact : ''} ${stateClass}`}>
@@ -190,7 +141,7 @@ export function WizardStage({
 					type="button"
 					onClick={handleTap}
 					aria-label={tapAria}
-					className={`${styles.avatarBtn} ${tapBurst ? styles.tapPulse : ''} ${activeAnim ? styles.animActive : ''} plate-ticks`}
+					className={`${styles.avatarBtn} ${tapBurst ? styles.tapPulse : ''} plate-ticks`}
 				>
 					<span className="sr-only">
 						{name} — {title}
@@ -202,21 +153,6 @@ export function WizardStage({
 						style={spriteStyle}
 						aria-hidden="true"
 					/>
-
-					{/* Seamless pixel-aligned full-motion spell animation during active rituals & taps */}
-					{activeAnim ? (
-						// eslint-disable-next-line @next/next/no-img-element
-						<img
-							key={activeAnim.key}
-							src={ANIM_CLIPS[activeAnim.clip]}
-							alt=""
-							width={160}
-							height={240}
-							decoding="async"
-							className={`${styles.animLayer} pixelated`}
-							aria-hidden="true"
-						/>
-					) : null}
 
 					{/* Native 160×240 pixel-grid synchronized ambient VFX overlay */}
 					<svg
@@ -234,7 +170,7 @@ export function WizardStage({
 						</g>
 
 						{/* Rising chalice & arcane embers when energized or speaking */}
-						{isEnergized || state === 'speaking' ? (
+						{isEnergized || effectivePose === 'speaking' ? (
 							<g className={styles.risingEmbers}>
 								<rect
 									x="59"

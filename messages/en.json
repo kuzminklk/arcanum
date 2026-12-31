@@ -245,8 +245,8 @@
 			},
 			{
 				"number": "02",
-				"title": "Archival Plates (360×620), Multi-Pose Animated Aurelius & Lo-Fi Soundtrack",
-				"body": "A reproducible Python + NumPy + Pillow pipeline (scripts/generate-tarot-art.py) trims outer 1909 scan margins and renders all 78 plates as unified high-precision 360×620 archival stipple engravings in obsidian, warm vellum, twilight amethyst, and burnished gold. Magician Aurelius comes alive across a 20-frame 5-pose pixel-grid sprite sheet (160×240, scripts/generate-brand-assets.py) and four seamless spell animations (scripts/generate-magician-animations.py), paired with two original ambient Lo-Fi tracks (“Mystic Draw” and “Golden Horizon”)."
+				"title": "Archival Plates (360×620), 5-Pose Sprite Aurelius & Lo-Fi Soundtrack",
+				"body": "A reproducible Python + NumPy + Pillow pipeline (scripts/generate-tarot-art.py) trims outer 1909 scan margins and renders all 78 plates as unified high-precision 360×620 archival stipple engravings in obsidian, warm vellum, twilight amethyst, and burnished gold. Magician Aurelius is animated on a glitch-free 20-frame 5-pose pixel-grid sprite sheet (160×240, scripts/generate-brand-assets.py) paired with four original ambient Lo-Fi tracks (“Mystic Draw”, “Golden Horizon”, “Velvet Eclipse”, and “Starlight Drift”)."
 			},
 			{
 				"number": "03",

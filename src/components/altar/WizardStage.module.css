@@ -61,18 +61,6 @@
 	image-rendering: crisp-edges;
 }
 
-/* Full-motion pixel-aligned WebP animation layer locked over the exact same archway */
-.animLayer {
-	position: absolute;
-	inset: 0;
-	width: 100%;
-	height: 100%;
-	object-fit: cover;
-	pointer-events: none;
-	image-rendering: pixelated;
-	image-rendering: crisp-edges;
-}
-
 /* Pixel-grid synchronized ambient VFX overlay */
 .vfxOverlay {
 	position: absolute;
@@ -120,13 +108,6 @@
 	border-color: var(--accent-bright);
 }
 
-.animActive {
-	border-color: var(--purple-bright);
-	box-shadow:
-		4px 4px 0 0 var(--pixel-shadow),
-		0 0 0 1px var(--purple-line);
-}
-
 .stateCasting .avatarBtn {
 	border-color: var(--purple-bright);
 	box-shadow:
@@ -157,8 +138,7 @@
 	box-shadow: 2px 2px 0 0 var(--pixel-shadow);
 }
 
-.stateCasting .moodBadge,
-.animActive .moodBadge {
+.stateCasting .moodBadge {
 	border-color: var(--purple-line);
 	color: var(--purple-text);
 }

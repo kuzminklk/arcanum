@@ -43,9 +43,20 @@ export function useTelegram(): TelegramContextValue {
 const THEME_STORAGE_KEY = 'arcanum-theme';
 const THEME_EVENT = 'arcanum-theme-change';
 
+function readStoredTheme(): ThemeMode {
+	if (typeof window === 'undefined') return 'dark';
+	try {
+		return window.localStorage.getItem(THEME_STORAGE_KEY) === 'light' ? 'light' : 'dark';
+	} catch {
+		return 'dark';
+	}
+}
+
 function getThemeSnapshot(): ThemeMode {
 	if (typeof document === 'undefined') return 'dark';
-	return document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+	const attr = document.documentElement.getAttribute('data-theme');
+	if (attr === 'light' || attr === 'dark') return attr;
+	return readStoredTheme();
 }
 
 function subscribeTheme(callback: () => void): () => void {
@@ -111,6 +122,10 @@ export function TelegramProvider({children}: {children: ReactNode}) {
 
 	useEffect(() => {
 		const root = document.documentElement;
+		const savedTheme = readStoredTheme();
+		if (root.getAttribute('data-theme') !== savedTheme) {
+			root.setAttribute('data-theme', savedTheme);
+		}
 		const webApp = getTelegramWebApp();
 		if (tgState.insideTelegram) {
 			root.setAttribute('data-telegram', 'true');
@@ -124,7 +139,7 @@ export function TelegramProvider({children}: {children: ReactNode}) {
 			// Ignore in regular browser contexts
 		}
 
-		syncTelegramChrome(getThemeSnapshot());
+		syncTelegramChrome(savedTheme);
 
 		const applyInsets = () => {
 			const safe = webApp.safeAreaInset;
@@ -146,7 +161,7 @@ export function TelegramProvider({children}: {children: ReactNode}) {
 			webApp.offEvent?.('safeAreaChanged', applyInsets);
 			webApp.offEvent?.('contentSafeAreaChanged', applyInsets);
 		};
-	}, [tgState.insideTelegram]);
+	}, [tgState.insideTelegram, pathname]);
 
 	useEffect(() => {
 		const webApp = getTelegramWebApp();

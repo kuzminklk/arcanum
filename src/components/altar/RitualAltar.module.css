@@ -79,8 +79,15 @@
 @media (max-width: 780px) {
 	.oracleStage {
 		grid-template-columns: 1fr;
-		padding: var(--space-4);
+		padding: var(--space-3);
 		gap: var(--space-4);
+	}
+}
+
+@media (max-width: 480px) {
+	.oracleStage {
+		padding: 0.65rem;
+		gap: var(--space-3);
 	}
 }
 
@@ -205,6 +212,30 @@
 	display: flex;
 	flex-direction: column;
 	gap: var(--space-3);
+}
+
+/* Remove redundant nested outer box when displaying a Direct Ask message thread */
+.speechBubbleChat {
+	padding: 0;
+	border: 0;
+	background-color: transparent;
+	min-height: 0;
+}
+
+.speechBubbleChat .bubblePointer {
+	display: none;
+}
+
+@media (max-width: 640px) {
+	.speechBubble {
+		padding: 0.9rem 0.85rem;
+		min-height: 84px;
+	}
+
+	.speechBubbleChat {
+		padding: 0;
+		min-height: 0;
+	}
 }
 
 .bubblePointer {
@@ -369,6 +400,13 @@
 	grid-template-columns: 112px minmax(0, 1fr) 24px;
 	align-items: center;
 	gap: var(--space-3);
+}
+
+@media (max-width: 480px) {
+	.elementRow {
+		grid-template-columns: 92px minmax(0, 1fr) 20px;
+		gap: var(--space-2);
+	}
 }
 
 .elementLabel {
@@ -938,6 +976,13 @@
 	gap: var(--space-4);
 }
 
+@media (max-width: 640px) {
+	.followUpBox {
+		padding: 0.85rem;
+		gap: var(--space-3);
+	}
+}
+
 .followUpHeader {
 	display: flex;
 	align-items: center;
@@ -952,7 +997,7 @@
 
 .chatBubbleUser {
 	align-self: flex-end;
-	max-width: 84%;
+	max-width: 86%;
 	padding: var(--space-3) var(--space-4);
 	border: 2px solid var(--purple-line);
 	background-color: var(--purple-soft);
@@ -961,15 +1006,32 @@
 }
 
 .chatBubbleWizard {
-	align-self: flex-start;
-	max-width: 92%;
-	padding: var(--space-4);
-	border: 2px solid var(--line-gold);
-	background-color: var(--bg-raised);
+	align-self: stretch;
+	width: 100%;
+	max-width: 100%;
+	padding: var(--space-4) var(--space-5);
+	border: 1px solid var(--line-gold);
+	border-left: 3px solid var(--accent);
+	background-color: var(--bg);
 	font-family: var(--font-oracle);
 	font-size: 1.15rem;
 	line-height: 1.56;
 	color: var(--fg);
+	white-space: pre-line;
+	overflow-wrap: break-word;
+}
+
+@media (max-width: 640px) {
+	.chatBubbleUser {
+		max-width: 92%;
+		padding: 0.6rem 0.85rem;
+	}
+
+	.chatBubbleWizard {
+		padding: 0.85rem 0.9rem;
+		font-size: 1.07rem;
+		line-height: 1.54;
+	}
 }
 
 .followUpForm {
